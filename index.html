@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스프링클 중력장</title>
+<title>Steve Choo — Principal Product Designer & AX/DX Architect</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #F2F2F0;
@@ -60,24 +60,52 @@
     height: 100%;
     display: block;
     touch-action: none;
+    z-index: 1;
   }
+  /* profile copy sits behind the sprinkles, like a printed backdrop */
   .intro {
     position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 28px);
-    left: calc(env(safe-area-inset-left, 0px) + 28px);
-    max-width: 30ch;
-    font-size: 12px;
-    line-height: 1.65;
+    top: calc(env(safe-area-inset-top, 0px) + 40px);
+    left: calc(env(safe-area-inset-left, 0px) + 40px);
+    right: 40px;
+    max-width: 46rem;
     pointer-events: none;
-    z-index: 2;
+    z-index: 0;
   }
   .intro h1 {
-    margin: 0 0 14px;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
+    margin: 0 0 24px;
+    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    font-weight: 400;
+    font-size: clamp(48px, 9vw, 132px);
+    line-height: 0.9;
+    letter-spacing: -0.025em;
+    color: var(--ink);
   }
-  .intro p { margin: 0 0 10px; color: var(--muted); }
+  .intro .role {
+    margin: 0 0 14px;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-weight: 500;
+    font-size: clamp(14px, 1.4vw, 19px);
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .intro .lede {
+    margin: 0;
+    max-width: 42ch;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: clamp(12px, 1.05vw, 15px);
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  .intro .yrs { color: var(--ink); font-weight: 600; }
+  .hint {
+    flex-basis: 100%;
+    margin: 0 0 4px 2px;
+    font-size: 11px;
+    color: var(--muted);
+  }
   .controls {
     position: fixed;
     left: calc(env(safe-area-inset-left, 0px) + 20px);
@@ -140,20 +168,22 @@
   }
   @media (max-width: 640px), (hover: none) {
     .keys { display: none; }
-    .intro { max-width: 24ch; top: calc(env(safe-area-inset-top, 0px) + 20px); left: 20px; }
+    .intro { top: calc(env(safe-area-inset-top, 0px) + 24px); left: 22px; right: 22px; }
+    .intro h1 { margin-bottom: 18px; }
   }
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="중력에 따라 쏟아지는 스프링클 파티클"></canvas>
 
-<div class="intro">
-  <h1>스프링클 중력장</h1>
-  <p>중력은 몇 초마다 90°씩 돌아갑니다.</p>
-  <p id="hint">화면을 클릭하면 글자가 무너져 쏟아집니다.</p>
-</div>
+<header class="intro">
+  <h1>Steve Choo</h1>
+  <p class="role">Principal Product Designer<br>&amp; AX/DX Architect</p>
+  <p class="lede"><span class="yrs">20 yrs</span> Experience in Bridging Complex Tech to Human Experience with Logic and Creative Copywriting</p>
+</header>
 
 <div class="controls">
+  <p id="hint" class="hint">화면을 클릭하면 글자가 무너져 쏟아집니다.</p>
   <div class="compass" title="현재 중력 방향">
     <svg viewBox="0 0 20 20" aria-hidden="true"><path id="arrow" d="M10 3v13M5 11l5 5 5-5" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </div>
@@ -301,11 +331,12 @@
     const lines = W / H < 0.9 ? TEXT_LINES_TALL : TEXT_LINES_WIDE;
     c2.font = `400 100px ${fam}`;
     const widest = Math.max(...lines.map(t => c2.measureText(t).width));
-    const fs = Math.min((W * 0.86 * 100) / widest, (H * 0.46) / lines.length);
+    const fs = Math.min((W * 0.86 * 100) / widest, (H * 0.36) / lines.length);
+    const midY = H * (lines.length > 1 ? 0.64 : 0.62); // sit below the profile block
     c2.font = `400 ${fs}px ${fam}`;
     c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillStyle = '#000';
     const lh = fs * 0.98;
-    lines.forEach((t, k) => c2.fillText(t, W / 2, H / 2 + (k - (lines.length - 1) / 2) * lh));
+    lines.forEach((t, k) => c2.fillText(t, W / 2, midY + (k - (lines.length - 1) / 2) * lh));
     const img = c2.getImageData(0, 0, oc.width, oc.height).data;
     const ow = oc.width, oh = oc.height;
     const inside = (x, y) => {
