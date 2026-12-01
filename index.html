@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>스프링클 중력장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F2F2F0;
+    --ink: #161616;
+    --muted: #5E5E5B;
+    --chip: rgba(242, 242, 240, 0.86);
+    --line: rgba(0, 0, 0, 0.16);
+    --ring: rgba(0, 0, 0, 0.22);
+    color-scheme: light;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #080808;
+      --ink: #EDEDEA;
+      --muted: #9A9A95;
+      --chip: rgba(8, 8, 8, 0.8);
+      --line: rgba(255, 255, 255, 0.18);
+      --ring: rgba(255, 255, 255, 0.28);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #080808;
+    --ink: #EDEDEA;
+    --muted: #9A9A95;
+    --chip: rgba(8, 8, 8, 0.8);
+    --line: rgba(255, 255, 255, 0.18);
+    --ring: rgba(255, 255, 255, 0.28);
+    color-scheme: dark;
+  }
+  html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Nanum Gothic Coding", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: background-color .4s ease;
+  }
+  canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+  .intro {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 28px);
+    left: calc(env(safe-area-inset-left, 0px) + 28px);
+    max-width: 30ch;
+    font-size: 12px;
+    line-height: 1.65;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .intro h1 {
+    margin: 0 0 14px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .intro p { margin: 0 0 10px; color: var(--muted); }
+  .controls {
+    position: fixed;
+    left: calc(env(safe-area-inset-left, 0px) + 20px);
+    bottom: 0;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    z-index: 3;
+  }
+  .compass {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--chip);
+    display: grid;
+    place-items: center;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .compass svg { width: 18px; height: 18px; display: block; }
+  .compass path { stroke: var(--ink); }
+  button {
+    font: inherit;
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--chip);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 13px;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  button:hover { border-color: var(--ring); }
+  button:focus-visible { outline: 2px solid #2F6FE0; outline-offset: 2px; }
+  button[aria-pressed="false"] { color: var(--muted); }
+  .size {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    padding: 5px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--chip);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    transition: opacity .2s ease;
+  }
+  .size.is-auto { opacity: .5; }
+  .size input { width: 110px; accent-color: var(--ink); margin: 0; }
+  .size output { min-width: 3.6ch; text-align: right; font-variant-numeric: tabular-nums; }
+  .keys {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+  @media (max-width: 640px), (hover: none) {
+    .keys { display: none; }
+    .intro { max-width: 24ch; top: calc(env(safe-area-inset-top, 0px) + 20px); left: 20px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="중력에 따라 쏟아지는 스프링클 파티클"></canvas>
+
+<div class="intro">
+  <h1>스프링클 중력장</h1>
+  <p>중력은 몇 초마다 90°씩 돌아갑니다.</p>
+  <p id="hint">화면을 클릭하면 글자가 무너져 쏟아집니다.</p>
+</div>
+
+<div class="controls">
+  <div class="compass" title="현재 중력 방향">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path id="arrow" d="M10 3v13M5 11l5 5 5-5" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <button id="autoBtn" aria-pressed="true">자동 회전 켜짐</button>
+  <button id="pourBtn">글자로 다시 모으기</button>
+  <button id="themeBtn">테마 바꾸기</button>
+  <label class="size" id="sizeBox"><span>커서 크기</span><input type="range" id="radSlider" min="0.4" max="3" step="0.05" value="1" aria-label="커서 반경 배율"><output id="radOut">×1.0</output></label>
+  <button id="radAutoBtn" aria-pressed="false">크기 자동 꺼짐</button>
+  <span class="keys">방향키 중력 · Space 자동 회전 · R 글자로 모으기 · 휠 또는 [ ] 커서 크기 · A 크기 자동</span>
+</div>
+
+<script>
+(() => {
+  const cvs = document.getElementById('c');
+  const ctx = cvs.getContext('2d');
+  const arrow = document.getElementById('arrow');
+  const autoBtn = document.getElementById('autoBtn');
+  const pourBtn = document.getElementById('pourBtn');
+  const themeBtn = document.getElementById('themeBtn');
+  const hint = document.getElementById('hint');
+  const radSlider = document.getElementById('radSlider');
+  const radOut = document.getElementById('radOut');
+  const radAutoBtn = document.getElementById('radAutoBtn');
+  const sizeBox = document.getElementById('sizeBox');
+
+  // cursor radius: manual scale or auto (follows cursor speed)
+  let radScale = 1, radAuto = false, curRad = 0, autoScaleShown = 1;
+  const baseRadius = () => Math.max(60, Math.min(W, H) * 0.085);
+  function setRadScale(v) {
+    radScale = Math.max(0.4, Math.min(3, v));
+    radSlider.value = radScale;
+    radOut.textContent = '×' + radScale.toFixed(1);
+  }
+  function setRadAuto(on) {
+    radAuto = on;
+    radAutoBtn.setAttribute('aria-pressed', String(on));
+    radAutoBtn.textContent = on ? '크기 자동 켜짐' : '크기 자동 꺼짐';
+    sizeBox.classList.toggle('is-auto', on);
+    if (!on) setRadScale(radScale);
+  }
+
+  const COLORS = ['#2F6FE0', '#E5413A', '#F5B81C', '#24A156', '#F2771F'];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouch = window.matchMedia('(hover: none)').matches;
+  const TEXT_LINES_WIDE = ['HealthPro'];
+  const TEXT_LINES_TALL = ['Health', 'Pro'];
+  function setHint() {
+    if (phase === 'text') hint.textContent = isTouch ? '화면을 탭하면 글자가 무너져 쏟아집니다.' : '화면을 클릭하면 글자가 무너져 쏟아집니다.';
+    else hint.textContent = isTouch ? '손가락으로 쓸면 스프링클이 밀려납니다.' : '커서를 대면 밀려나고, 누르고 있으면 커서 쪽으로 끌려옵니다.';
+  }
+
+  // ---------- sizing ----------
+  let W = 0, H = 0, DPR = 1;
+  let R, L, HALF, N, P;
+  let px, py, ox, oy, entered, byColor;
+  let spawned = 0, spawnSide = 'top', pourDone = false;
+  let phase = 'text', T = 0, hx, hy;
+  let fading = false, fadeT0 = 0, fadeA = 1;
+  let releaseT = -1e9, soft = 1; // collisions ease in after the word breaks, so it falls instead of bursting
+
+  function computeSizes() {
+    const m = Math.min(W, H);
+    R = Math.max(2.2, Math.min(4.2, m / 210));   // sprinkle radius (half thickness)
+    L = R * 4.6;                                  // end-to-end length
+    HALF = L / 2;
+    const sprinkleArea = (2 * R) * (L + 2 * R);
+    const cap = W < 700 ? 1500 : 3200;
+    N = Math.min(cap, Math.floor((W * H * 0.52) / sprinkleArea));
+    P = N * 3;
+  }
+
+  function allocate() {
+    px = new Float32Array(P); py = new Float32Array(P);
+    ox = new Float32Array(P); oy = new Float32Array(P);
+    entered = new Uint8Array(P);
+    hx = new Float32Array(P); hy = new Float32Array(P);
+    byColor = COLORS.map(() => []);
+    for (let s = 0; s < N; s++) byColor[s % COLORS.length].push(s);
+  }
+
+  // ---------- spatial grid ----------
+  let cs, cols, rows, cellStart, cellItems, cellOf;
+  function buildGridArrays() {
+    cs = 2 * R;
+    cols = Math.ceil(W / cs) + 2;
+    rows = Math.ceil(H / cs) + 2;
+    cellStart = new Int32Array(cols * rows + 1);
+    cellItems = new Int32Array(P);
+    cellOf = new Int32Array(P);
+  }
+
+  function resize(first) {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
+    if (first) { computeSizes(); allocate(); }
+    buildGridArrays();
+  }
+
+  // ---------- gravity ----------
+  const G = 0.16;                    // px / step^2
+  let gAngle = Math.PI / 2;          // radians, PI/2 = down (screen y)
+  let gFrom = gAngle, gTo = gAngle, gT0 = 0, G_DUR = 1100;
+  let autoRotate = !reduceMotion;
+  let nextTurn = Infinity;
+  const TURN_EVERY = 6500;
+
+  function setGravity(target, now) {
+    // shortest path to target
+    let d = target - gAngle;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    gFrom = gAngle; gTo = gAngle + d; gT0 = now;
+  }
+  function rotateGravity(now) {
+    gFrom = gAngle; gTo = Math.round((gAngle) / (Math.PI / 2)) * (Math.PI / 2) + Math.PI / 2; gT0 = now;
+  }
+  function updateGravity(now) {
+    const t = Math.min(1, (now - gT0) / G_DUR);
+    const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    gAngle = gFrom + (gTo - gFrom) * e;
+    arrow.setAttribute('transform', `rotate(${(gAngle - Math.PI / 2) * 180 / Math.PI} 10 10)`);
+  }
+
+  function setAuto(on, now) {
+    autoRotate = on;
+    autoBtn.setAttribute('aria-pressed', String(on));
+    autoBtn.textContent = on ? '자동 회전 켜짐' : '자동 회전 꺼짐';
+    nextTurn = on && pourDone ? now + TURN_EVERY : Infinity;
+  }
+
+  // ---------- pouring ----------
+  function sideOpposite(angle) {
+    const gx = Math.cos(angle), gy = Math.sin(angle);
+    if (Math.abs(gy) >= Math.abs(gx)) return gy > 0 ? 'top' : 'bottom';
+    return gx > 0 ? 'left' : 'right';
+  }
+
+  // ---------- text formation ----------
+  // place = true: put sprinkles straight on the letters; false: only move their homes (they spring there)
+  function buildText(place) {
+    const oc = document.createElement('canvas');
+    oc.width = Math.max(1, Math.round(W)); oc.height = Math.max(1, Math.round(H));
+    const c2 = oc.getContext('2d');
+    const fam = '"Archivo Black", "Arial Black", Impact, sans-serif';
+    const lines = W / H < 0.9 ? TEXT_LINES_TALL : TEXT_LINES_WIDE;
+    c2.font = `400 100px ${fam}`;
+    const widest = Math.max(...lines.map(t => c2.measureText(t).width));
+    const fs = Math.min((W * 0.86 * 100) / widest, (H * 0.46) / lines.length);
+    c2.font = `400 ${fs}px ${fam}`;
+    c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillStyle = '#000';
+    const lh = fs * 0.98;
+    lines.forEach((t, k) => c2.fillText(t, W / 2, H / 2 + (k - (lines.length - 1) / 2) * lh));
+    const img = c2.getImageData(0, 0, oc.width, oc.height).data;
+    const ow = oc.width, oh = oc.height;
+    const inside = (x, y) => {
+      const xi = x | 0, yi = y | 0;
+      return xi >= 0 && yi >= 0 && xi < ow && yi < oh && img[(yi * ow + xi) * 4 + 3] > 110;
+    };
+    const st = R * 3.2;
+    const cand = [];
+    for (let y = st / 2; y < oh; y += st) {
+      for (let x = st / 2; x < ow; x += st) {
+        const jx = x + (Math.random() - 0.5) * st * 0.5, jy = y + (Math.random() - 0.5) * st * 0.5;
+        if (inside(jx, jy)) cand.push(jx, jy);
+      }
+    }
+    // shuffle pairs, keep at most N
+    const cnt = cand.length / 2;
+    const order = Array.from({ length: cnt }, (_, k) => k);
+    for (let k = cnt - 1; k > 0; k--) { const j = (Math.random() * (k + 1)) | 0; [order[k], order[j]] = [order[j], order[k]]; }
+    const newT = Math.min(N, cnt);
+    const shrink = HALF - R * 0.4;
+    for (let s = 0; s < newT; s++) {
+      const x = cand[order[s] * 2], y = cand[order[s] * 2 + 1];
+      // pick an angle that keeps both ends inside the letter
+      let ang = Math.random() * Math.PI;
+      for (let tr = 0; tr < 8; tr++) {
+        const a = Math.random() * Math.PI;
+        const ex = Math.cos(a) * shrink, ey = Math.sin(a) * shrink;
+        if (inside(x + ex, y + ey) && inside(x - ex, y - ey)) { ang = a; break; }
+      }
+      const cx = Math.cos(ang) * HALF, cy = Math.sin(ang) * HALF;
+      const i = s * 3;
+      for (let k = 0; k < 3; k++) {
+        const f = k - 1;
+        hx[i + k] = x + cx * f; hy[i + k] = y + cy * f;
+        if (place || s >= Math.max(T, spawned)) {
+          px[i + k] = ox[i + k] = hx[i + k];
+          py[i + k] = oy[i + k] = hy[i + k];
+        }
+      }
+    }
+    T = newT;
+    if (place) spawned = T;
+  }
+
+  // drop the letters: gravity on, pour the rest from above
+  function release(x, y) {
+    phase = 'live';
+    releaseT = performance.now();
+    gAngle = gFrom = gTo = Math.PI / 2;
+    spawnSide = 'top';
+    pourDone = false; nextTurn = Infinity;
+    entered.fill(1, 0, T * 3);
+    entered.fill(0, T * 3);
+    const reach = Math.max(W, H) * 0.6;
+    for (let s = 0; s < T; s++) {
+      const a = s * 3 + 1;
+      const dx = px[a] - x, dy = py[a] - y;
+      const d = Math.hypot(dx, dy) || 1;
+      const k = Math.max(0, 1 - d / reach) * 0.9;
+      const vx = (dx / d) * k + (Math.random() - 0.5) * 0.5;
+      const vy = (dy / d) * k * 0.4 + Math.random() * 0.4;
+      const spin = (Math.random() - 0.5) * 0.5;
+      for (let j = 0; j < 3; j++) {
+        const i = s * 3 + j;
+        ox[i] = px[i] - vx - spin * (j - 1) * (py[s * 3 + 2] - py[s * 3]) * 0.1;
+        oy[i] = py[i] - vy + spin * (j - 1) * (px[s * 3 + 2] - px[s * 3]) * 0.1;
+      }
+    }
+    setHint();
+  }
+
+  // gather everything back into the word
+  function pour() {
+    if (phase === 'text') return;
+    phase = 'text';
+    pourDone = true; nextTurn = Infinity;
+    buildText(false);
+    if (spawned > T) { fading = true; fadeT0 = performance.now(); fadeA = 1; }
+    setHint();
+  }
+
+  function spawnOne(s) {
+    const a = Math.random() * Math.PI * 2;
+    const cx = Math.cos(a) * HALF, cy = Math.sin(a) * HALF;
+    let x, y, vx = 0, vy = 0;
+    const depth = R + HALF + Math.random() * 120;
+    const v = 2 + Math.random() * 2;
+    if (spawnSide === 'top')    { x = R + Math.random() * (W - 2 * R); y = -depth; vy = v; }
+    if (spawnSide === 'bottom') { x = R + Math.random() * (W - 2 * R); y = H + depth; vy = -v; }
+    if (spawnSide === 'left')   { y = R + Math.random() * (H - 2 * R); x = -depth; vx = v; }
+    if (spawnSide === 'right')  { y = R + Math.random() * (H - 2 * R); x = W + depth; vx = -v; }
+    vx += (Math.random() - 0.5) * 1.2; vy += (Math.random() - 0.5) * 1.2;
+    const i = s * 3;
+    for (let k = 0; k < 3; k++) {
+      const f = k - 1; // -1, 0, 1
+      px[i + k] = x + cx * f; py[i + k] = y + cy * f;
+      ox[i + k] = px[i + k] - vx; oy[i + k] = py[i + k] - vy;
+      entered[i + k] = 0;
+    }
+  }
+
+  // ---------- pointer ----------
+  const ptr = { x: -9999, y: -9999, lx: -9999, ly: -9999, vx: 0, vy: 0, inside: false, down: false, type: 'mouse' };
+  function ptrPos(e) { ptr.x = e.clientX; ptr.y = e.clientY; ptr.type = e.pointerType || 'mouse'; }
+  window.addEventListener('pointermove', e => { ptrPos(e); ptr.inside = ptr.type === 'mouse' || ptr.down; });
+  cvs.addEventListener('pointerdown', e => {
+    ptrPos(e); ptr.lx = ptr.x; ptr.ly = ptr.y;
+    ptr.down = true; ptr.inside = true;
+    ptr.suppress = false;
+    if (phase === 'text' && T > 0 && !fading) { release(ptr.x, ptr.y); ptr.suppress = true; }
+    cvs.setPointerCapture(e.pointerId);
+  });
+  const up = e => { ptr.down = false; ptr.suppress = false; if (e.pointerType !== 'mouse') { ptr.inside = false; } };
+  cvs.addEventListener('pointerup', up);
+  cvs.addEventListener('pointercancel', up);
+  document.addEventListener('pointerleave', () => { ptr.inside = false; });
+  document.documentElement.addEventListener('mouseleave', () => { ptr.inside = false; });
+
+  // ---------- simulation ----------
+  const ITER = 3;
+  const DAMP = 0.996;
+
+  function stepText() {
+    const n = T * 3;
+    for (let i = 0; i < n; i++) {
+      let vx = (px[i] - ox[i]) * 0.86, vy = (py[i] - oy[i]) * 0.86;
+      vx += (hx[i] - px[i]) * 0.045; vy += (hy[i] - py[i]) * 0.045;
+      ox[i] = px[i]; oy[i] = py[i];
+      px[i] += vx; py[i] += vy;
+    }
+    applyPointer(n);
+    solve(n, false);
+  }
+
+  function step(now) {
+    if (phase === 'text') { stepText(); return; }
+    const gx = Math.cos(gAngle) * G, gy = Math.sin(gAngle) * G;
+    const n = spawned * 3;
+    const maxV = R * 1.3;
+
+    // integrate
+    for (let i = 0; i < n; i++) {
+      let vx = (px[i] - ox[i]) * DAMP, vy = (py[i] - oy[i]) * DAMP;
+      vx += gx; vy += gy;
+      const v2 = vx * vx + vy * vy;
+      if (v2 > maxV * maxV) { const s = maxV / Math.sqrt(v2); vx *= s; vy *= s; }
+      ox[i] = px[i]; oy[i] = py[i];
+      px[i] += vx; py[i] += vy;
+    }
+
+    applyPointer(n);
+    solve(n, true);
+  }
+
+  function applyPointer(n) {
+    if (ptr.inside) {
+      const attract = ptr.down && ptr.type === 'mouse' && !ptr.suppress && phase === 'live';
+      const base = curRad;
+      const rad = attract ? base * 2.4 : base;
+      const rad2 = rad * rad;
+      const mvx = ptr.vx, mvy = ptr.vy;
+      for (let i = 0; i < n; i++) {
+        const dx = px[i] - ptr.x, dy = py[i] - ptr.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= rad2) continue;
+        const d = Math.sqrt(d2) || 0.001;
+        const nx = dx / d, ny = dy / d;
+        const fall = 1 - d / rad;
+        if (attract) {
+          const pull = 0.25 + 0.55 * fall;
+          px[i] -= nx * Math.min(d, pull); py[i] -= ny * Math.min(d, pull);
+          // calm things down inside the well so they gather instead of orbiting
+          ox[i] += (px[i] - ox[i]) * 0.06; oy[i] += (py[i] - oy[i]) * 0.06;
+        } else {
+          const push = (rad - d) * 0.32;
+          px[i] += nx * push + mvx * 0.35 * fall;
+          py[i] += ny * push + mvy * 0.35 * fall;
+        }
+      }
+    }
+  }
+
+  function solve(n, full) {
+    for (let it = 0; it < ITER; it++) {
+      // rod constraints (3 points per sprinkle, kept straight)
+      for (let s = 0, m = n / 3; s < m; s++) {
+        const a = s * 3, b = a + 1, c = a + 2;
+        rod(a, c, L); rod(a, b, HALF); rod(b, c, HALF);
+      }
+      if (!full) continue;
+      if (it === 0) buildGrid(n);
+      collide(n);
+      walls(n);
+    }
+  }
+
+  function rod(i, j, rest) {
+    const dx = px[j] - px[i], dy = py[j] - py[i];
+    const d = Math.sqrt(dx * dx + dy * dy) || 0.0001;
+    const k = (d - rest) / d * 0.5;
+    px[i] += dx * k; py[i] += dy * k;
+    px[j] -= dx * k; py[j] -= dy * k;
+  }
+
+  function buildGrid(n) {
+    cellStart.fill(0);
+    for (let i = 0; i < n; i++) {
+      let cx = ((px[i] / cs) | 0) + 1, cy = ((py[i] / cs) | 0) + 1;
+      if (cx < 0) cx = 0; else if (cx >= cols) cx = cols - 1;
+      if (cy < 0) cy = 0; else if (cy >= rows) cy = rows - 1;
+      const c = cy * cols + cx;
+      cellOf[i] = c; cellStart[c + 1]++;
+    }
+    for (let c = 0; c < cols * rows; c++) cellStart[c + 1] += cellStart[c];
+    const fill = cellStart.slice(0, cols * rows);
+    for (let i = 0; i < n; i++) cellItems[fill[cellOf[i]]++] = i;
+  }
+
+  function collide(n) {
+    const minD = 2 * R, minD2 = minD * minD;
+    const FR = 0.14; // contact friction
+    for (let i = 0; i < n; i++) {
+      const c = cellOf[i];
+      const cy = (c / cols) | 0, cx = c - cy * cols;
+      const gi = (i / 3) | 0;
+      for (let yy = cy - 1; yy <= cy + 1; yy++) {
+        if (yy < 0 || yy >= rows) continue;
+        for (let xx = cx - 1; xx <= cx + 1; xx++) {
+          if (xx < 0 || xx >= cols) continue;
+          const cc = yy * cols + xx;
+          for (let k = cellStart[cc], e = cellStart[cc + 1]; k < e; k++) {
+            const j = cellItems[k];
+            if (j <= i) continue;
+            if (j - i < 3 && ((j / 3) | 0) === gi) continue;
+            const dx = px[j] - px[i], dy = py[j] - py[i];
+            const d2 = dx * dx + dy * dy;
+            if (d2 >= minD2 || d2 === 0) continue;
+            const d = Math.sqrt(d2);
+            const nx = dx / d, ny = dy / d;
+            const pen = (minD - d) * 0.5 * soft;
+            px[i] -= nx * pen; py[i] -= ny * pen;
+            px[j] += nx * pen; py[j] += ny * pen;
+            // tangential friction
+            const rvx = (px[i] - ox[i]) - (px[j] - ox[j]);
+            const rvy = (py[i] - oy[i]) - (py[j] - oy[j]);
+            const rn = rvx * nx + rvy * ny;
+            const tx = (rvx - rn * nx) * FR * 0.5, ty = (rvy - rn * ny) * FR * 0.5;
+            ox[i] += tx; oy[i] += ty;
+            ox[j] -= tx; oy[j] -= ty;
+          }
+        }
+      }
+    }
+  }
+
+  function walls(n) {
+    const minX = R, maxX = W - R, minY = R, maxY = H - R;
+    const WF = 0.06;
+    for (let i = 0; i < n; i++) {
+      let x = px[i], y = py[i];
+      if (!entered[i]) {
+        if (x >= minX && x <= maxX && y >= minY && y <= maxY) entered[i] = 1;
+        else {
+          // still flying in: only the far walls apply
+          if (spawnSide !== 'left' && x < minX) { px[i] = minX; ox[i] = minX; }
+          if (spawnSide !== 'right' && x > maxX) { px[i] = maxX; ox[i] = maxX; }
+          if (spawnSide !== 'top' && y < minY) { py[i] = minY; oy[i] = minY; }
+          if (spawnSide !== 'bottom' && y > maxY) { py[i] = maxY; oy[i] = maxY; }
+          continue;
+        }
+      }
+      if (x < minX) { px[i] = minX; ox[i] = minX; oy[i] += (py[i] - oy[i]) * WF; }
+      else if (x > maxX) { px[i] = maxX; ox[i] = maxX; oy[i] += (py[i] - oy[i]) * WF; }
+      if (y < minY) { py[i] = minY; oy[i] = minY; ox[i] += (px[i] - ox[i]) * WF; }
+      else if (y > maxY) { py[i] = maxY; oy[i] = maxY; ox[i] += (px[i] - ox[i]) * WF; }
+    }
+  }
+
+  // ---------- render ----------
+  let ringColor = 'rgba(0,0,0,.2)';
+  function readTheme() {
+    ringColor = getComputedStyle(document.documentElement).getPropertyValue('--ring').trim() || ringColor;
+  }
+
+  function draw() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 2 * R;
+    for (let c = 0; c < COLORS.length; c++) {
+      const list = byColor[c];
+      ctx.beginPath();
+      for (let k = 0; k < list.length; k++) {
+        const s = list[k];
+        if (s >= spawned || (fading && s >= T)) continue;
+        const a = s * 3;
+        ctx.moveTo(px[a], py[a]);
+        ctx.lineTo(px[a + 2], py[a + 2]);
+      }
+      ctx.strokeStyle = COLORS[c];
+      ctx.stroke();
+    }
+    if (fading) {
+      ctx.globalAlpha = Math.max(0, fadeA);
+      for (let c = 0; c < COLORS.length; c++) {
+        const list = byColor[c];
+        ctx.beginPath();
+        for (let k = 0; k < list.length; k++) {
+          const s = list[k];
+          if (s < T || s >= spawned) continue;
+          const a = s * 3;
+          ctx.moveTo(px[a], py[a]);
+          ctx.lineTo(px[a + 2], py[a + 2]);
+        }
+        ctx.strokeStyle = COLORS[c];
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (ptr.inside && ptr.type === 'mouse') {
+      const base = curRad;
+      ctx.beginPath();
+      const pulling = ptr.down && !ptr.suppress && phase === 'live';
+      ctx.arc(ptr.x, ptr.y, pulling ? base * 2.4 : base, 0, Math.PI * 2);
+      ctx.lineWidth = 1;
+      ctx.setLineDash(pulling ? [3, 5] : []);
+      ctx.strokeStyle = ringColor;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  // ---------- loop ----------
+  const STEP_MS = 1000 / 120;
+  let acc = 0, last = performance.now();
+  function frame(now) {
+    let dt = now - last; last = now;
+    if (dt > 100) dt = 100;
+    acc += dt;
+
+    // pointer velocity per physics step
+    const steps = Math.max(1, Math.floor(acc / STEP_MS));
+
+    // cursor radius
+    const baseR = baseRadius();
+    let targetR;
+    if (radAuto) {
+      const sp = ptr.lx > -9000 ? Math.hypot(ptr.x - ptr.lx, ptr.y - ptr.ly) / Math.max(dt, 1) : 0; // px per ms
+      targetR = baseR * (0.45 + Math.min(2.55, sp * 1.1));
+      // grow quickly when moving fast, shrink back slowly
+      curRad += (targetR - curRad) * (targetR > curRad ? 0.25 : 0.04);
+      const shown = curRad / baseR;
+      if (Math.abs(shown - autoScaleShown) > 0.05) {
+        autoScaleShown = shown;
+        radSlider.value = shown;
+        radOut.textContent = '×' + shown.toFixed(1);
+      }
+    } else {
+      targetR = baseR * radScale;
+      curRad = curRad === 0 ? targetR : curRad + (targetR - curRad) * 0.3;
+    }
+    if (ptr.lx > -9000) { ptr.vx = (ptr.x - ptr.lx) / steps; ptr.vy = (ptr.y - ptr.ly) / steps; }
+    ptr.lx = ptr.x; ptr.ly = ptr.y;
+    const cap = R * 2;
+    ptr.vx = Math.max(-cap, Math.min(cap, ptr.vx));
+    ptr.vy = Math.max(-cap, Math.min(cap, ptr.vy));
+
+    soft = Math.min(1, 0.06 + (now - releaseT) / 1400);
+
+    // fade out the extra sprinkles while the word re-forms
+    if (fading) {
+      fadeA = 1 - (now - fadeT0) / 500;
+      if (fadeA <= 0) { fading = false; fadeA = 1; spawned = T; }
+    }
+
+    // pour
+    if (phase === 'live' && !pourDone) {
+      const rate = Math.ceil(N / 160);
+      const end = Math.min(N, spawned + rate);
+      for (let s = spawned; s < end; s++) spawnOne(s);
+      spawned = end;
+      if (spawned >= N) {
+        pourDone = true;
+        if (autoRotate) nextTurn = now + TURN_EVERY;
+      }
+    }
+
+    if (autoRotate && now >= nextTurn) {
+      rotateGravity(now);
+      nextTurn = now + TURN_EVERY;
+    }
+    updateGravity(now);
+
+    let guard = 0;
+    while (acc >= STEP_MS && guard < 3) { step(now); acc -= STEP_MS; guard++; }
+    if (guard >= 3) acc = 0;
+
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- UI ----------
+  function toggleTheme() {
+    const root = document.documentElement;
+    const cur = root.getAttribute('data-theme') ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('sprinkle-theme', next); } catch (e) {}
+    readTheme();
+  }
+  try {
+    const saved = localStorage.getItem('sprinkle-theme');
+    if (saved === 'dark' || saved === 'light') document.documentElement.setAttribute('data-theme', saved);
+  } catch (e) {}
+
+  autoBtn.addEventListener('click', () => setAuto(!autoRotate, performance.now()));
+  pourBtn.addEventListener('click', pour);
+  themeBtn.addEventListener('click', toggleTheme);
+  radSlider.addEventListener('input', () => { if (radAuto) setRadAuto(false); setRadScale(parseFloat(radSlider.value)); });
+  radAutoBtn.addEventListener('click', () => setRadAuto(!radAuto));
+  cvs.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (radAuto) setRadAuto(false);
+    setRadScale(radScale * Math.exp(-e.deltaY * 0.0015));
+  }, { passive: false });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readTheme);
+
+  window.addEventListener('keydown', e => {
+    const now = performance.now();
+    const map = { ArrowDown: Math.PI / 2, ArrowUp: -Math.PI / 2, ArrowLeft: Math.PI, ArrowRight: 0 };
+    if (e.key in map) {
+      e.preventDefault();
+      setGravity(map[e.key], now);
+      if (autoRotate) nextTurn = now + TURN_EVERY;
+    } else if (e.key === ' ' && e.target === document.body) {
+      e.preventDefault(); setAuto(!autoRotate, now);
+    } else if (e.key === 'r' || e.key === 'R') {
+      pour();
+    } else if (e.key === 't' || e.key === 'T') {
+      toggleTheme();
+    } else if (e.key === '[' || e.key === ']') {
+      if (radAuto) setRadAuto(false);
+      setRadScale(radScale + (e.key === ']' ? 0.15 : -0.15));
+    } else if (e.key === 'a' || e.key === 'A') {
+      setRadAuto(!radAuto);
+    }
+  });
+
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { resize(false); if (phase === 'text') buildText(false); }, 120); });
+
+  resize(true);
+  readTheme();
+  setAuto(autoRotate, performance.now());
+  setHint();
+  const fontReady = (document.fonts && document.fonts.load)
+    ? Promise.race([document.fonts.load('400 100px "Archivo Black"'), new Promise(r => setTimeout(r, 1500))])
+    : Promise.resolve();
+  fontReady.catch(() => {}).then(() => {
+    buildText(true);
+    last = performance.now();
+    requestAnimationFrame(frame);
+  });
+})();
+</script>
+</body>
+</html>
