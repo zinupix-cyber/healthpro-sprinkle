@@ -365,6 +365,8 @@
   button:focus-visible { outline: 2px solid #2F6FE0; outline-offset: 2px; }
   button, a { -webkit-tap-highlight-color: transparent; }
   @media (hover: none) {
+    /* touch: section pages take the touch so they can scroll */
+    .view:not(.view-home) { pointer-events: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
     .effects .fx { padding: 10px 0; }
     .pages a { padding: 5px 0; }
   }
@@ -529,7 +531,6 @@
       <svg viewBox="0 0 20 20" aria-hidden="true"><path id="arrow" d="M10 3v13M5 11l5 5 5-5" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <button id="autoBtn" aria-pressed="true">자동 회전 켜짐</button>
-    <button id="tiltBtn" aria-pressed="false" hidden>기울기 중력 꺼짐</button>
     <button id="pourBtn">글자로 다시 모으기</button>
     <label class="size" id="sizeBox"><span>커서 크기</span><input type="range" id="radSlider" min="0.4" max="3" step="0.05" value="1" aria-label="커서 반경 배율"><output id="radOut">×1.0</output></label>
     <button id="radAutoBtn" aria-pressed="false">크기 자동 꺼짐</button>
@@ -637,7 +638,7 @@
 
   // ---------- gravity ----------
   const G = 0.16;                    // px / step^2
-  let gMag = 1;                      // gravity strength factor (tilt sensor lowers it when the phone lies flat)
+  const gMag = 1;                    // gravity strength factor
   let gAngle = Math.PI / 2;          // radians, PI/2 = down (screen y)
   let gFrom = gAngle, gTo = gAngle, gT0 = 0, G_DUR = 1100;
   let autoRotate = !reduceMotion;
@@ -665,62 +666,6 @@
     autoBtn.setAttribute('aria-pressed', String(on));
     autoBtn.textContent = on ? '자동 회전 켜짐' : '자동 회전 꺼짐';
     nextTurn = on && (effect === 'gumball' ? gum.isDone() : effect === 'vine' ? vine.isDone() : pourDone) ? now + TURN_EVERY : Infinity;
-  }
-
-  // ---------- tilt gravity (phones) ----------
-  // gravity follows how the phone is held; flat on a table = almost weightless
-  const tiltBtn = document.getElementById('tiltBtn');
-  const hasTilt = isTouch && typeof window.DeviceOrientationEvent !== 'undefined';
-  const needsPermission = hasTilt && typeof DeviceOrientationEvent.requestPermission === 'function';
-  let tiltOn = false, tiltData = false, listening = false, tgx = 0, tgy = 1;
-  function onOrient(e) {
-    if (e.beta == null || e.gamma == null) return;
-    tiltData = true;
-    const b = e.beta * Math.PI / 180, g = e.gamma * Math.PI / 180;
-    const x = Math.sin(g) * Math.cos(b), y = Math.sin(b);
-    const ang = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0);
-    const a = -ang * Math.PI / 180;
-    const sx = x * Math.cos(a) - y * Math.sin(a), sy = x * Math.sin(a) + y * Math.cos(a);
-    tgx += (sx - tgx) * 0.3; tgy += (sy - tgy) * 0.3;
-  }
-  function setTilt(on, label) {
-    tiltOn = on;
-    tiltBtn.setAttribute('aria-pressed', String(on));
-    tiltBtn.textContent = label || (on ? '기울기 중력 켜짐' : '기울기 중력 꺼짐');
-    autoBtn.hidden = on;
-    if (!on) {
-      gMag = 1;
-      const now = performance.now();
-      setGravity(Math.PI / 2, now);
-      if (autoRotate) nextTurn = now + TURN_EVERY;
-    }
-  }
-  async function enableTilt() {
-    if (!hasTilt) return;
-    if (needsPermission) {
-      try {
-        const res = await DeviceOrientationEvent.requestPermission();
-        if (res !== 'granted') { setTilt(false, '기울기 권한 없음'); return; }
-      } catch (err) { setTilt(false); return; }
-    }
-    if (!listening) { window.addEventListener('deviceorientation', onOrient); listening = true; }
-    setTilt(true);
-  }
-  function applyTilt() {
-    if (!tiltOn || !tiltData) return;
-    const m = Math.hypot(tgx, tgy);
-    gAngle = gFrom = gTo = Math.atan2(tgy, tgx);
-    gMag = Math.min(1, m * 1.4);
-  }
-  if (hasTilt) {
-    tiltBtn.hidden = false;
-    tiltBtn.addEventListener('click', () => { if (tiltOn) setTilt(false); else enableTilt(); });
-    if (needsPermission) {
-      // iOS only asks from a real tap; the first touch on the page doubles as that tap
-      document.addEventListener('touchend', () => { if (!tiltOn) enableTilt(); }, { once: true });
-    } else {
-      enableTilt();
-    }
   }
 
   // ---------- pouring ----------
@@ -1508,11 +1453,10 @@
       }
     }
 
-    if (autoRotate && !tiltOn && now >= nextTurn) {
+    if (autoRotate && now >= nextTurn) {
       rotateGravity(now);
       nextTurn = now + TURN_EVERY;
     }
-    applyTilt();
     updateGravity(now);
 
     let guard = 0;
