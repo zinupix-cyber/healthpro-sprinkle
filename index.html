@@ -395,6 +395,7 @@
     transition: opacity .2s ease;
   }
   .size.is-auto { opacity: .5; }
+  .panel [hidden] { display: none !important; }
   .size input { width: 110px; accent-color: var(--ink); margin: 0; }
   .size output { min-width: 3.6ch; text-align: right; font-variant-numeric: tabular-nums; }
   @media (max-width: 640px), (hover: none) {
@@ -540,13 +541,16 @@
     <svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
   </button>
   <div class="panel" id="panel">
-    <div class="compass" title="현재 중력 방향">
+    <div class="compass" title="현재 중력 방향" data-for="sprinkle">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path id="arrow" d="M10 3v13M5 11l5 5 5-5" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
-    <button id="autoBtn" aria-pressed="true">자동 회전 켜짐</button>
+    <button id="autoBtn" aria-pressed="true" data-for="sprinkle gumball needle">자동 회전 켜짐</button>
+    <label class="size" data-for="gumball"><span>회전 속도</span><input type="range" id="spinRange" min="0" max="2.5" step="0.05" value="1" aria-label="구 회전 속도"><output id="spinOut">×1.0</output></label>
+    <label class="size" data-for="gumball"><span>퍼짐</span><input type="range" id="spreadRange" min="0.6" max="1.6" step="0.05" value="1" aria-label="공이 퍼진 정도"><output id="spreadOut">×1.0</output></label>
+    <label class="size" data-for="vine"><span>바람</span><input type="range" id="windRange" min="0" max="3" step="0.1" value="1" aria-label="바람 세기"><output id="windOut">×1.0</output></label>
     <button id="pourBtn">글자로 다시 모으기</button>
-    <label class="size" id="sizeBox"><span>커서 크기</span><input type="range" id="radSlider" min="0.4" max="3" step="0.05" value="1" aria-label="커서 반경 배율"><output id="radOut">×1.0</output></label>
-    <button id="radAutoBtn" aria-pressed="false">크기 자동 꺼짐</button>
+    <label class="size" id="sizeBox" hidden><span>커서 크기</span><input type="range" id="radSlider" min="0.4" max="3" step="0.05" value="1" aria-label="커서 반경 배율"><output id="radOut">×1.0</output></label>
+    <button id="radAutoBtn" aria-pressed="false" hidden>크기 자동 꺼짐</button>
   </div>
 </div>
 
@@ -652,6 +656,7 @@
   // ---------- gravity ----------
   const G = 0.16;                    // px / step^2
   const gMag = 1;                    // gravity strength factor
+  let spinMul = 1, spreadMul = 1, windMul = 1; // per-effect options from the control panel
   let gAngle = Math.PI / 2;          // radians, PI/2 = down (screen y)
   let gFrom = gAngle, gTo = gAngle, gT0 = 0, G_DUR = 1100;
   let autoRotate = !reduceMotion;
@@ -677,8 +682,16 @@
   function setAuto(on, now) {
     autoRotate = on;
     autoBtn.setAttribute('aria-pressed', String(on));
-    autoBtn.textContent = on ? '자동 회전 켜짐' : '자동 회전 꺼짐';
+    labelAuto();
     nextTurn = on && (effect === 'gumball' ? gum.isDone() : effect === 'vine' ? vine.isDone() : pourDone) ? now + TURN_EVERY : Infinity;
+  }
+  const AUTO_LABEL = { sprinkle: '중력 회전', gumball: '구 회전', needle: '자동 전환', vine: '자동 회전' };
+  function labelAuto() {
+    autoBtn.textContent = (AUTO_LABEL[effect] || '자동 회전') + (autoRotate ? ' 켜짐' : ' 꺼짐');
+  }
+  function syncPanel() {
+    document.querySelectorAll('#panel [data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(effect); });
+    labelAuto();
   }
 
   // ---------- pouring ----------
@@ -1071,7 +1084,7 @@
     let ready = false, active = false;
     let T, renderer, scene, camera, group, mesh, glc, hemi;
     let N = 0, dist = 1000, Rc = 200, builtW = 0;
-    let p, v, r, m, colIdx;
+    let p, v, r, m, colIdx, hm, Rv = 600;
     let dq, qi, eul, vec, mtx, col, scl, qId;
     let avX = 0, avY = 0, themeMode = '', lastT = 0, camX = 0, camY = 0;
 
@@ -1120,9 +1133,9 @@
     function build() {
       const mn = Math.min(W, H);
       builtW = W;
-      Rc = mn * (W < 700 ? 0.36 : 0.3);
-      const rMin = Rc * 0.075, rMax = Rc * 0.16;
-      N = W < 700 ? 220 : 380;
+      Rv = Math.max(W, H) * (W < 700 ? 0.62 : 0.5);   // radius of the spread-out sphere
+      const rMin = mn * 0.012, rMax = mn * 0.034;
+      N = W < 700 ? 150 : 260;
       if (mesh) { group.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
       const geo = W < 700 ? new T.SphereGeometry(1, 22, 16) : new T.SphereGeometry(1, 32, 24);
       const mat = new T.MeshPhysicalMaterial({ roughness: 0.2, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.1 });
@@ -1130,7 +1143,7 @@
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       mesh.frustumCulled = false;
       group.add(mesh);
-      p = new Float32Array(N * 3); v = new Float32Array(N * 3);
+      p = new Float32Array(N * 3); v = new Float32Array(N * 3); hm = new Float32Array(N * 3);
       r = new Float32Array(N); m = new Float32Array(N); colIdx = new Uint8Array(N);
       for (let i = 0; i < N; i++) {
         const t = Math.random();
@@ -1141,13 +1154,15 @@
       themeMode = '';
     }
 
-    // fling everything out, then let the centre pull it back together
+    // new resting spots spread through a big sphere, then burst out to them from the centre
     function scatter() {
       for (let i = 0; i < N; i++) {
-        vec.set(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).normalize()
-          .multiplyScalar(Rc * (2 + Math.random() * 2.5));
-        p[i * 3] = vec.x; p[i * 3 + 1] = vec.y; p[i * 3 + 2] = vec.z;
-        v[i * 3] = -vec.y * 0.004; v[i * 3 + 1] = vec.x * 0.004; v[i * 3 + 2] = 0;
+        // golden-spiral directions keep the balls evenly apart; the radius bias keeps the sphere readable
+        const y = 1 - ((i + 0.5) / N) * 2, rr = Math.sqrt(1 - y * y), th = i * 2.399963;
+        const rad = Rv * (0.3 + 0.7 * Math.cbrt(Math.random()));
+        hm[i * 3] = Math.cos(th) * rr * rad; hm[i * 3 + 1] = y * rad; hm[i * 3 + 2] = Math.sin(th) * rr * rad;
+        p[i * 3] = hm[i * 3] * 0.04; p[i * 3 + 1] = hm[i * 3 + 1] * 0.04; p[i * 3 + 2] = hm[i * 3 + 2] * 0.04;
+        v[i * 3] = v[i * 3 + 1] = v[i * 3 + 2] = 0;
       }
     }
 
@@ -1177,22 +1192,22 @@
 
     function step() {
       if (!ready || !active) return;
-      const kc = 0.0011, damp = 0.985;
+      const kh = 0.0035, damp = 0.955, sp = spreadMul;
       const cx = ptr.x - W / 2, cy = H / 2 - ptr.y;
       const hover = ptr.inside && !ptr.down;
       const rad = curRad, gq = group.quaternion, gp = group.position;
       qi.copy(gq).conjugate();
       for (let i = 0; i < N; i++) {
         const i3 = i * 3;
-        v[i3] = v[i3] * damp - p[i3] * kc;
-        v[i3 + 1] = v[i3 + 1] * damp - p[i3 + 1] * kc;
-        v[i3 + 2] = v[i3 + 2] * damp - p[i3 + 2] * kc;
+        v[i3] = v[i3] * damp + (hm[i3] * sp - p[i3]) * kh;
+        v[i3 + 1] = v[i3 + 1] * damp + (hm[i3 + 1] * sp - p[i3 + 1]) * kh;
+        v[i3 + 2] = v[i3 + 2] * damp + (hm[i3 + 2] * sp - p[i3 + 2]) * kh;
         if (hover) {
           vec.set(p[i3], p[i3 + 1], p[i3 + 2]).applyQuaternion(gq).add(gp);
           const f = dist / Math.max(1, dist - vec.z);
           const dx = vec.x * f - cx, dy = vec.y * f - cy, d2 = dx * dx + dy * dy, reach = rad + r[i] * f;
           if (d2 < reach * reach) {
-            const d = Math.sqrt(d2) || 1, fall = 1 - d / reach, k = (reach - d) * 0.012;
+            const d = Math.sqrt(d2) || 1, fall = 1 - d / reach, k = (reach - d) * 0.03;
             vec.set((dx / d) * k + ptr.vx * 0.05 * fall, (dy / d) * k - ptr.vy * 0.05 * fall, k * 0.4).applyQuaternion(qi);
             v[i3] += vec.x; v[i3 + 1] += vec.y; v[i3 + 2] += vec.z;
           }
@@ -1242,14 +1257,16 @@
       // drag to spin, otherwise a slow turn in space
       if (ptr.down && ptr.inside) { avY += ptr.vx * 0.03; avX += -ptr.vy * 0.03; }
       const k = Math.exp(-dt * 2.2); avX *= k; avY *= k;
-      eul.set((autoRotate ? 0.06 : 0) * dt + avX * dt, (autoRotate ? 0.32 : 0) * dt + avY * dt, 0);
+      const spin = autoRotate ? spinMul : 0;
+      eul.set(0.05 * spin * dt + avX * dt, 0.22 * spin * dt + avY * dt, 0);
       dq.setFromEuler(eul);
       group.quaternion.premultiply(dq).normalize();
 
       const follow = 1 - Math.exp(-dt * 3);
-      const tx = W < 700 ? 0 : W * 0.12, ty = W < 700 ? -H * 0.16 : -H * 0.03;
+      const tx = W < 700 ? 0 : W * 0.06, ty = 0, tz = -Rv * 0.45 * spreadMul;
       group.position.x += (tx - group.position.x) * follow;
       group.position.y += (ty - group.position.y) * follow;
+      group.position.z += (tz - group.position.z) * follow;
 
       const pcx = ptr.inside ? (ptr.x - W / 2) * 0.04 : 0, pcy = ptr.inside ? (H / 2 - ptr.y) * 0.04 : 0;
       camX += (pcx - camX) * follow; camY += (pcy - camY) * follow;
@@ -1367,7 +1384,7 @@
       const t = performance.now() * 0.001;
       for (let i = 0; i < n; i++) {
         if (pin[i]) continue;
-        const wind = Math.sin(t * 0.9 + py[i] * 0.012 + px[i] * 0.004) * 0.012; // a slow living sway
+        const wind = Math.sin(t * 0.9 + py[i] * 0.012 + px[i] * 0.004) * 0.012 * windMul; // a slow living sway
         const vx = (px[i] - ox[i]) * 0.98 + gx + wind, vy = (py[i] - oy[i]) * 0.98 + gy;
         ox[i] = px[i]; oy[i] = py[i];
         px[i] += vx; py[i] += vy;
@@ -1791,7 +1808,7 @@
   const fxBtns = Array.from(document.querySelectorAll('.effects .fx'));
   const FX_LABEL = {
     sprinkle: { reset: '글자로 다시 모으기', aria: '중력에 따라 쏟아지는 스프링클 파티클' },
-    gumball: { reset: '다시 채우기', aria: '중력에 따라 굴러다니는 검볼' },
+    gumball: { reset: '다시 흩뿌리기', aria: '공간에 퍼져 구 형태로 회전하는 검볼' },
     vine: { reset: '다시 자라기', aria: '위에서 자라나 흔들리는 덩굴 줄기' },
     needle: { reset: '구체로 모으기', aria: '커서를 따라다니다 3D로 흩어지는 바늘 구체' }
   };
@@ -1804,6 +1821,7 @@
     gAngle = gFrom = gTo = Math.PI / 2;
     nextTurn = Infinity;
     cvs.style.cursor = '';
+    syncPanel();
     if (name !== 'needle') needle.hide();
     if (name !== 'gumball') gum.hide();
     if (name === 'gumball') {
@@ -1818,6 +1836,16 @@
     }
   }
   fxBtns.forEach(b => b.addEventListener('click', () => setEffect(b.dataset.fx)));
+
+  // per-effect options
+  const bindRange = (id, outId, fn) => {
+    const el = document.getElementById(id), out = document.getElementById(outId);
+    el.addEventListener('input', () => { const v = parseFloat(el.value); out.textContent = '×' + v.toFixed(1); fn(v); });
+  };
+  bindRange('spinRange', 'spinOut', v => { spinMul = v; });
+  bindRange('spreadRange', 'spreadOut', v => { spreadMul = v; });
+  bindRange('windRange', 'windOut', v => { windMul = v; });
+  syncPanel();
   // leaving home breaks the word so the page copy isn't sitting on top of it
   window.addEventListener('pagechange', e => {
     if (e.detail !== 'home' && effect === 'sprinkle' && phase === 'text' && T > 0 && !fading) release(W / 2, H * 0.78);
