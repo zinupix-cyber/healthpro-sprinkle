@@ -1039,168 +1039,224 @@
     ctx.setLineDash([]);
   }
 
-  const gum = (() => {
-    let cap = 0, count = 0, done = true, rMax = 20;
-    let x, y, qx, qy, rr, cl, ent;
-    let gcs, gcols, grows, gStart, gItems, gCell;
+  // shared three.js loader for the 3D effects
+  let threeLoading = null;
+  function loadThree() {
+    if (window.THREE) return Promise.resolve();
+    if (!threeLoading) threeLoading = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+      s.onload = res;
+      s.onerror = () => { threeLoading = null; rej(new Error('three.js load failed')); };
+      document.head.appendChild(s);
+    });
+    return threeLoading;
+  }
 
-    function allocate() {
-      const m = Math.min(W, H);
-      rMax = Math.max(12, Math.min(30, m / 24));
-      const rMin = rMax * 0.5, avg = (rMax + rMin) / 2;
-      cap = Math.min(W < 700 ? 420 : 900, Math.floor((W * H * 0.5) / (Math.PI * avg * avg * 1.15)));
-      x = new Float32Array(cap); y = new Float32Array(cap);
-      qx = new Float32Array(cap); qy = new Float32Array(cap);
-      rr = new Float32Array(cap); cl = new Uint8Array(cap); ent = new Uint8Array(cap);
-      for (let i = 0; i < cap; i++) {
-        const t = Math.random();
-        rr[i] = rMin + (rMax - rMin) * t * t; // more small balls than big ones
-        cl[i] = i % COLORS.length;
-      }
-      grid();
+  // glossy 3D gumballs: a cluster held to its centre that turns in space with perspective.
+  // hover pushes balls out of the cluster; press and drag to spin the whole cluster.
+  const gum = (() => {
+    let ready = false, active = false;
+    let T, renderer, scene, camera, group, mesh, glc, hemi;
+    let N = 0, dist = 1000, Rc = 200, builtW = 0;
+    let p, v, r, m, colIdx;
+    let dq, qi, eul, vec, mtx, col, scl, qId;
+    let avX = 0, avY = 0, themeMode = '', lastT = 0, camX = 0, camY = 0;
+
+    function init() {
+      T = window.THREE;
+      glc = document.createElement('canvas');
+      glc.setAttribute('aria-hidden', 'true');
+      glc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:none;z-index:1;pointer-events:none;';
+      cvs.parentNode.insertBefore(glc, cvs);
+      renderer = new T.WebGLRenderer({ canvas: glc, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      renderer.outputEncoding = T.sRGBEncoding;
+      renderer.toneMapping = T.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.0;
+      renderer.setClearColor(0x000000, 0);
+      scene = new T.Scene();
+      camera = new T.PerspectiveCamera(35, 1, 1, 10000);
+
+      // a small studio of soft light panels baked into reflections
+      const pm = new T.PMREMGenerator(renderer);
+      const env = new T.Scene();
+      env.add(new T.Mesh(new T.BoxGeometry(12, 12, 12), new T.MeshBasicMaterial({ color: 0x15171a, side: T.BackSide })));
+      const panel = (w, h, x, y, z, k) => {
+        const mm = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k), side: T.DoubleSide }));
+        mm.position.set(x, y, z); mm.lookAt(0, 0, 0); env.add(mm);
+      };
+      panel(6, 3, -2.5, 4.5, 2, 5);
+      panel(1.6, 6, 5, 0.5, 1, 2.4);
+      panel(4, 2, 0, -5, -2, 0.7);
+      panel(3, 3, 0.5, 2, -5, 1.4);
+      scene.environment = pm.fromScene(env, 0.03).texture;
+      pm.dispose();
+
+      hemi = new T.HemisphereLight(0xffffff, 0x222222, 0.35); scene.add(hemi);
+      const key = new T.DirectionalLight(0xffffff, 1.1); key.position.set(-1, 1.4, 1.2); scene.add(key);
+      scene.fog = new T.Fog(0x000000, 1, 2);
+      group = new T.Group(); scene.add(group);
+
+      dq = new T.Quaternion(); qi = new T.Quaternion(); qId = new T.Quaternion();
+      eul = new T.Euler(); vec = new T.Vector3(); mtx = new T.Matrix4(); col = new T.Color(); scl = new T.Vector3();
+      ready = true;
+      resize();
+      build();
     }
-    function grid() {
-      if (!cap) return;
-      gcs = 2 * rMax;
-      gcols = Math.ceil(W / gcs) + 2; grows = Math.ceil(H / gcs) + 2;
-      gStart = new Int32Array(gcols * grows + 1);
-      gItems = new Int32Array(cap); gCell = new Int32Array(cap);
-    }
-    function refill() {
-      if (!cap) allocate();
-      gAngle = gFrom = gTo = Math.PI / 2;
-      nextTurn = Infinity;
-      count = 0; done = false;
-    }
-    function spawn(i) {
-      const r = rr[i];
-      x[i] = r + Math.random() * (W - 2 * r);
-      y[i] = -r - Math.random() * 160;
-      const v = 1.5 + Math.random() * 2;
-      qx[i] = x[i] - (Math.random() - 0.5) * 1.5; qy[i] = y[i] - v;
-      ent[i] = 0;
-    }
-    function update(now) {
-      if (done) return;
-      const end = Math.min(cap, count + Math.ceil(cap / 110));
-      for (let i = count; i < end; i++) spawn(i);
-      count = end;
-      if (count >= cap) { done = true; if (autoRotate) nextTurn = now + TURN_EVERY; }
-    }
+
     function build() {
-      gStart.fill(0);
-      for (let i = 0; i < count; i++) {
-        let cx = ((x[i] / gcs) | 0) + 1, cy = ((y[i] / gcs) | 0) + 1;
-        if (cx < 0) cx = 0; else if (cx >= gcols) cx = gcols - 1;
-        if (cy < 0) cy = 0; else if (cy >= grows) cy = grows - 1;
-        const c = cy * gcols + cx;
-        gCell[i] = c; gStart[c + 1]++;
+      const mn = Math.min(W, H);
+      builtW = W;
+      Rc = mn * (W < 700 ? 0.36 : 0.3);
+      const rMin = Rc * 0.075, rMax = Rc * 0.16;
+      N = W < 700 ? 220 : 380;
+      if (mesh) { group.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
+      const geo = W < 700 ? new T.SphereGeometry(1, 22, 16) : new T.SphereGeometry(1, 32, 24);
+      const mat = new T.MeshPhysicalMaterial({ roughness: 0.2, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.1 });
+      mesh = new T.InstancedMesh(geo, mat, N);
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      mesh.frustumCulled = false;
+      group.add(mesh);
+      p = new Float32Array(N * 3); v = new Float32Array(N * 3);
+      r = new Float32Array(N); m = new Float32Array(N); colIdx = new Uint8Array(N);
+      for (let i = 0; i < N; i++) {
+        const t = Math.random();
+        r[i] = rMin + (rMax - rMin) * t * t; // more small balls than big ones
+        m[i] = r[i] * r[i] * r[i];
+        colIdx[i] = i % COLORS.length;
       }
-      for (let c = 0; c < gcols * grows; c++) gStart[c + 1] += gStart[c];
-      const fill = gStart.slice(0, gcols * grows);
-      for (let i = 0; i < count; i++) gItems[fill[gCell[i]]++] = i;
+      themeMode = '';
     }
-    function collide() {
-      for (let i = 0; i < count; i++) {
-        const c = gCell[i];
-        const cy = (c / gcols) | 0, cx = c - cy * gcols;
-        const ri = rr[i], mi = ri * ri;
-        for (let yy = cy - 1; yy <= cy + 1; yy++) {
-          if (yy < 0 || yy >= grows) continue;
-          for (let xx = cx - 1; xx <= cx + 1; xx++) {
-            if (xx < 0 || xx >= gcols) continue;
-            const cc = yy * gcols + xx;
-            for (let k = gStart[cc], e = gStart[cc + 1]; k < e; k++) {
-              const j = gItems[k];
-              if (j <= i) continue;
-              const rs = ri + rr[j];
-              const dx = x[j] - x[i], dy = y[j] - y[i];
-              const d2 = dx * dx + dy * dy;
-              if (d2 >= rs * rs || d2 === 0) continue;
-              const d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
-              const pen = rs - d, mj = rr[j] * rr[j];
-              const wi = mj / (mi + mj), wj = mi / (mi + mj); // big balls shove small ones
-              x[i] -= nx * pen * wi; y[i] -= ny * pen * wi;
-              x[j] += nx * pen * wj; y[j] += ny * pen * wj;
-            }
-          }
-        }
+
+    // fling everything out, then let the centre pull it back together
+    function scatter() {
+      for (let i = 0; i < N; i++) {
+        vec.set(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).normalize()
+          .multiplyScalar(Rc * (2 + Math.random() * 2.5));
+        p[i * 3] = vec.x; p[i * 3 + 1] = vec.y; p[i * 3 + 2] = vec.z;
+        v[i * 3] = -vec.y * 0.004; v[i * 3 + 1] = vec.x * 0.004; v[i * 3 + 2] = 0;
       }
     }
-    function walls() {
-      const E = 0.38, F = 0.02;
-      for (let i = 0; i < count; i++) {
-        const r = rr[i];
-        if (!ent[i] && y[i] >= r) ent[i] = 1;
-        if (x[i] < r) { const v = x[i] - qx[i]; x[i] = r; if (v < 0) qx[i] = r + v * E; qy[i] += (y[i] - qy[i]) * F; }
-        else if (x[i] > W - r) { const v = x[i] - qx[i]; x[i] = W - r; if (v > 0) qx[i] = x[i] + v * E; qy[i] += (y[i] - qy[i]) * F; }
-        if (ent[i] && y[i] < r) { const v = y[i] - qy[i]; y[i] = r; if (v < 0) qy[i] = r + v * E; qx[i] += (x[i] - qx[i]) * F; }
-        else if (y[i] > H - r) { const v = y[i] - qy[i]; y[i] = H - r; if (v > 0) qy[i] = y[i] + v * E; qx[i] += (x[i] - qx[i]) * F; }
-      }
+
+    function refill() {
+      active = true;
+      loadThree().then(() => {
+        if (!ready) init();
+        else if (Math.abs(W - builtW) > 40) build();
+        if (!active) return;
+        glc.style.display = 'block';
+        lastT = performance.now();
+        scatter();
+      }).catch(() => console.warn('three.js failed to load'));
     }
+    function hide() { active = false; if (glc) glc.style.display = 'none'; }
+
+    function resize() {
+      if (!ready) return;
+      renderer.setSize(W, H, false);
+      camera.aspect = W / H;
+      dist = (H / 2) / Math.tan((35 / 2) * Math.PI / 180); // 1 world unit = 1 css px at z = 0
+      camera.near = dist * 0.05; camera.far = dist * 4;
+      camera.position.set(0, 0, dist);
+      camera.updateProjectionMatrix();
+      scene.fog.near = dist * 0.9; scene.fog.far = dist * 2.2;
+    }
+
     function step() {
-      const gx = Math.cos(gAngle) * G * 1.1 * gMag, gy = Math.sin(gAngle) * G * 1.1 * gMag;
-      const maxV = rMax * 0.6;
-      for (let i = 0; i < count; i++) {
-        let vx = (x[i] - qx[i]) * 0.998, vy = (y[i] - qy[i]) * 0.998;
-        vx += gx; vy += gy;
-        const v2 = vx * vx + vy * vy;
-        if (v2 > maxV * maxV) { const s = maxV / Math.sqrt(v2); vx *= s; vy *= s; }
-        qx[i] = x[i]; qy[i] = y[i];
-        x[i] += vx; y[i] += vy;
+      if (!ready || !active) return;
+      const kc = 0.0011, damp = 0.985;
+      const cx = ptr.x - W / 2, cy = H / 2 - ptr.y;
+      const hover = ptr.inside && !ptr.down;
+      const rad = curRad, gq = group.quaternion, gp = group.position;
+      qi.copy(gq).conjugate();
+      for (let i = 0; i < N; i++) {
+        const i3 = i * 3;
+        v[i3] = v[i3] * damp - p[i3] * kc;
+        v[i3 + 1] = v[i3 + 1] * damp - p[i3 + 1] * kc;
+        v[i3 + 2] = v[i3 + 2] * damp - p[i3 + 2] * kc;
+        if (hover) {
+          vec.set(p[i3], p[i3 + 1], p[i3 + 2]).applyQuaternion(gq).add(gp);
+          const f = dist / Math.max(1, dist - vec.z);
+          const dx = vec.x * f - cx, dy = vec.y * f - cy, d2 = dx * dx + dy * dy, reach = rad + r[i] * f;
+          if (d2 < reach * reach) {
+            const d = Math.sqrt(d2) || 1, fall = 1 - d / reach, k = (reach - d) * 0.012;
+            vec.set((dx / d) * k + ptr.vx * 0.05 * fall, (dy / d) * k - ptr.vy * 0.05 * fall, k * 0.4).applyQuaternion(qi);
+            v[i3] += vec.x; v[i3 + 1] += vec.y; v[i3 + 2] += vec.z;
+          }
+        }
+        p[i3] += v[i3]; p[i3 + 1] += v[i3 + 1]; p[i3 + 2] += v[i3 + 2];
       }
-      if (ptr.inside) {
-        const attract = ptr.down && ptr.type === 'mouse' && !ptr.suppress;
-        const rad = attract ? curRad * 2.4 : curRad;
-        for (let i = 0; i < count; i++) {
-          const dx = x[i] - ptr.x, dy = y[i] - ptr.y;
-          const reach = rad + (attract ? 0 : rr[i]);
-          const d2 = dx * dx + dy * dy;
-          if (d2 >= reach * reach) continue;
-          const d = Math.sqrt(d2) || 0.001, nx = dx / d, ny = dy / d, fall = 1 - d / reach;
-          if (attract) {
-            const pull = 0.3 + 0.6 * fall;
-            x[i] -= nx * Math.min(d, pull); y[i] -= ny * Math.min(d, pull);
-            qx[i] += (x[i] - qx[i]) * 0.05; qy[i] += (y[i] - qy[i]) * 0.05;
-          } else {
-            const push = (reach - d) * 0.3;
-            x[i] += nx * push + ptr.vx * 0.4 * fall;
-            y[i] += ny * push + ptr.vy * 0.4 * fall;
+      // ball-to-ball contacts: separate by mass, bounce a little
+      const E = 0.25;
+      for (let i = 0; i < N; i++) {
+        const i3 = i * 3, ri = r[i], mi = m[i];
+        for (let j = i + 1; j < N; j++) {
+          const j3 = j * 3, rs = ri + r[j];
+          const dx = p[j3] - p[i3]; if (dx > rs || dx < -rs) continue;
+          const dy = p[j3 + 1] - p[i3 + 1]; if (dy > rs || dy < -rs) continue;
+          const dz = p[j3 + 2] - p[i3 + 2];
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 >= rs * rs || d2 === 0) continue;
+          const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, nz = dz / d, ov = rs - d, mj = m[j];
+          const wi = mj / (mi + mj), wj = mi / (mi + mj);
+          p[i3] -= nx * ov * wi; p[i3 + 1] -= ny * ov * wi; p[i3 + 2] -= nz * ov * wi;
+          p[j3] += nx * ov * wj; p[j3 + 1] += ny * ov * wj; p[j3 + 2] += nz * ov * wj;
+          const vn = (v[j3] - v[i3]) * nx + (v[j3 + 1] - v[i3 + 1]) * ny + (v[j3 + 2] - v[i3 + 2]) * nz;
+          if (vn < 0) {
+            const J = -(1 + E) * vn / (1 / mi + 1 / mj), ji = J / mi, jj = J / mj;
+            v[i3] -= nx * ji; v[i3 + 1] -= ny * ji; v[i3 + 2] -= nz * ji;
+            v[j3] += nx * jj; v[j3 + 1] += ny * jj; v[j3 + 2] += nz * jj;
           }
         }
       }
-      for (let it = 0; it < 3; it++) {
-        if (it === 0) build();
-        collide();
-        walls();
-      }
     }
+
     function draw() {
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      for (let c = 0; c < COLORS.length; c++) {
-        ctx.beginPath();
-        for (let i = 0; i < count; i++) {
-          if (cl[i] !== c) continue;
-          ctx.moveTo(x[i] + rr[i], y[i]);
-          ctx.arc(x[i], y[i], rr[i], 0, Math.PI * 2);
-        }
-        ctx.fillStyle = COLORS[c];
-        ctx.fill();
+      if (!ready || !active) return;
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000)); lastT = now;
+      const tm = themeBtn.dataset.mode || 'dark';
+      if (tm !== themeMode) {
+        themeMode = tm;
+        for (let i = 0; i < N; i++) { col.set(COLORS[colIdx[i]]).convertSRGBToLinear(); mesh.setColorAt(i, col); }
+        mesh.instanceColor.needsUpdate = true;
+        scene.fog.color.set(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#080808');
+        hemi.groundColor.set(tm === 'dark' ? 0x222222 : 0x8a8a86);
       }
-      // glossy highlight, always on the side facing away from gravity
-      const ha = gAngle + Math.PI - 0.7, hcx = Math.cos(ha), hcy = Math.sin(ha);
-      ctx.beginPath();
-      for (let i = 0; i < count; i++) {
-        const r = rr[i], sx = x[i] + hcx * r * 0.42, sy = y[i] + hcy * r * 0.42;
-        ctx.moveTo(sx + r * 0.22, sy);
-        ctx.arc(sx, sy, r * 0.22, 0, Math.PI * 2);
+
+      // drag to spin, otherwise a slow turn in space
+      if (ptr.down && ptr.inside) { avY += ptr.vx * 0.03; avX += -ptr.vy * 0.03; }
+      const k = Math.exp(-dt * 2.2); avX *= k; avY *= k;
+      eul.set((autoRotate ? 0.06 : 0) * dt + avX * dt, (autoRotate ? 0.32 : 0) * dt + avY * dt, 0);
+      dq.setFromEuler(eul);
+      group.quaternion.premultiply(dq).normalize();
+
+      const follow = 1 - Math.exp(-dt * 3);
+      const tx = W < 700 ? 0 : W * 0.12, ty = W < 700 ? -H * 0.16 : -H * 0.03;
+      group.position.x += (tx - group.position.x) * follow;
+      group.position.y += (ty - group.position.y) * follow;
+
+      const pcx = ptr.inside ? (ptr.x - W / 2) * 0.04 : 0, pcy = ptr.inside ? (H / 2 - ptr.y) * 0.04 : 0;
+      camX += (pcx - camX) * follow; camY += (pcy - camY) * follow;
+      camera.position.set(camX, camY, dist);
+      camera.lookAt(0, 0, 0);
+
+      for (let i = 0; i < N; i++) {
+        vec.set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
+        scl.set(r[i], r[i], r[i]);
+        mtx.compose(vec, qId, scl);
+        mesh.setMatrixAt(i, mtx);
       }
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
-      ctx.fill();
-      drawRing(ptr.down && !ptr.suppress);
+      mesh.instanceMatrix.needsUpdate = true;
+      renderer.render(scene, camera);
+      if (!ptr.down) drawRing(false);
+      cvs.style.cursor = ptr.down && ptr.inside ? 'grabbing' : '';
     }
-    return { refill, update, step, draw, grid, isDone: () => done };
+
+    return { refill, hide, resize, grid: resize, update() {}, step, draw, isDone: () => true };
   })();
 
   // ---------- effect 03: tendrils ----------
@@ -1295,7 +1351,7 @@
 
     function step() {
       if (!n) return;
-      const gx = Math.cos(gAngle) * G * 0.22 * gMag, gy = Math.sin(gAngle) * G * 0.22 * gMag;
+      const gx = 0, gy = G * 0.22 * gMag; // vines always hang straight down
       const t = performance.now() * 0.001;
       for (let i = 0; i < n; i++) {
         if (pin[i]) continue;
@@ -1401,13 +1457,12 @@
   // a sphere of radial needles that follows the cursor; press to burst it into a deep 3D field,
   // press again to pull everything back into the sphere where you pressed.
   const needle = (() => {
-    const THREE_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
     const PAL = {
       dark:  ['#2FE3A8', '#17A57F', '#F3D9BA', '#E7A57E', '#A9D2FF', '#7A5442'],
       light: ['#0E9F77', '#0A7A5B', '#C48A5C', '#B5653E', '#3F6FD1', '#3B2A22']
     };
     const WEIGHTS = [0.3, 0.18, 0.18, 0.1, 0.09, 0.15];
-    let loading = null, ready = false, active = false;
+    let ready = false, active = false;
     let T, renderer, scene, camera, mesh, glc, hemi;
     let N = 0, dist = 1000, Rs = 100, lenBase = 100, thBase = 2;
     let dLoc, qLoc, ePos, qBur, lS, lE, tS, tE, dly, off, colIdx;
@@ -1415,15 +1470,6 @@
     let cX = 0, cY = 0, avX = 0, avY = 0, camX = 0, camY = 0;
     let qSphere, qField, dq, eul, vS, vB, pos, q, qS, qB, scl, mtx, col;
 
-    function loadThree() {
-      if (window.THREE) return Promise.resolve();
-      if (!loading) loading = new Promise((res, rej) => {
-        const s = document.createElement('script');
-        s.src = THREE_SRC; s.onload = res; s.onerror = rej;
-        document.head.appendChild(s);
-      });
-      return loading;
-    }
 
     function init() {
       T = window.THREE;
@@ -1695,7 +1741,7 @@
       }
     }
 
-    if (autoRotate && effect !== 'needle' && now >= nextTurn) {
+    if (autoRotate && effect === 'sprinkle' && now >= nextTurn) {
       rotateGravity(now);
       nextTurn = now + TURN_EVERY;
     }
@@ -1747,6 +1793,7 @@
     nextTurn = Infinity;
     cvs.style.cursor = '';
     if (name !== 'needle') needle.hide();
+    if (name !== 'gumball') gum.hide();
     if (name === 'gumball') {
       gum.refill();
     } else if (name === 'vine') {
