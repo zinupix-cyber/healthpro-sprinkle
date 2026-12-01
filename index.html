@@ -62,15 +62,16 @@
     touch-action: none;
     z-index: 1;
   }
-  /* profile copy sits behind the sprinkles, like a printed backdrop */
+  /* profile copy floats above the sprinkles, semi-transparent so they show through */
   .intro {
+    --type-alpha: 78%;
     position: fixed;
     top: calc(env(safe-area-inset-top, 0px) + 40px);
     left: calc(env(safe-area-inset-left, 0px) + 40px);
     right: 40px;
     max-width: 46rem;
     pointer-events: none;
-    z-index: 0;
+    z-index: 2;
   }
   .intro h1 {
     margin: 0 0 24px;
@@ -80,6 +81,7 @@
     line-height: 0.9;
     letter-spacing: -0.025em;
     color: var(--ink);
+    color: color-mix(in srgb, var(--ink) var(--type-alpha), transparent);
   }
   .intro .role {
     margin: 0 0 14px;
@@ -88,6 +90,7 @@
     font-size: clamp(14px, 1.4vw, 19px);
     line-height: 1.4;
     color: var(--ink);
+    color: color-mix(in srgb, var(--ink) 88%, transparent);
   }
   .intro .lede {
     margin: 0;
@@ -98,8 +101,9 @@
     font-size: clamp(12px, 1.05vw, 15px);
     line-height: 1.65;
     color: var(--muted);
+    color: color-mix(in srgb, var(--muted) 90%, transparent);
   }
-  .intro .yrs { color: var(--ink); font-weight: 600; }
+  .intro .yrs { color: color-mix(in srgb, var(--ink) 92%, transparent); font-weight: 600; }
   .hint {
     flex-basis: 100%;
     margin: 0 0 4px 2px;
