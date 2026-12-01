@@ -242,7 +242,7 @@
     color: color-mix(in srgb, var(--ink) var(--type-alpha), transparent);
     transition: transform .35s cubic-bezier(.2,.8,.2,1);
   }
-  .next span { font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); }
+  .next span { display: none; } /* no numbering, same as the home menu */
   .next:hover { transform: translateX(10px); }
 
   /* Korean: Nanum Gothic throughout (ExtraBold for headings); the name keeps its Latin face */
