@@ -434,6 +434,7 @@
         <button type="button" class="fx" data-fx="vine" aria-current="false" data-ko='<span class="fx-num">03</span>덩굴'><span class="fx-num">03</span>Tendrils</button>
         <button type="button" class="fx" data-fx="needle" aria-current="false" data-ko='<span class="fx-num">04</span>바늘'><span class="fx-num">04</span>Needles</button>
         <button type="button" class="fx" data-fx="flux" aria-current="false" data-ko='<span class="fx-num">05</span>성운'><span class="fx-num">05</span>Nebula</button>
+        <button type="button" class="fx" data-fx="liquid" aria-current="false" data-ko='<span class="fx-num">06</span>물결'><span class="fx-num">06</span>Liquid</button>
       </nav>
     </div>
   </section>
@@ -549,9 +550,12 @@
     <button type="button" class="compass" id="compassBtn" title="누르면 중력이 시계 방향으로 90° 돌아갑니다" aria-label="중력 방향 시계 방향으로 돌리기" data-for="sprinkle">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path id="arrow" d="M10 3v13M5 11l5 5 5-5" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <button id="autoBtn" aria-pressed="true" data-for="gumball needle flux">자동 회전 켜짐</button>
+    <button id="autoBtn" aria-pressed="true" data-for="gumball needle flux liquid">자동 회전 켜짐</button>
     <label class="size" data-for="gumball"><span>회전 속도</span><input type="range" id="spinRange" min="0" max="2.5" step="0.05" value="1" aria-label="구 회전 속도"><output id="spinOut">×1.0</output></label>
     <label class="size" data-for="gumball"><span>퍼짐</span><input type="range" id="spreadRange" min="0.6" max="1.6" step="0.05" value="1" aria-label="공이 퍼진 정도"><output id="spreadOut">×1.0</output></label>
+    <label class="size" data-for="liquid"><span>잔물결 지속</span><input type="range" id="liquidDampRange" min="0" max="1" step="0.05" value="0.5" aria-label="물결이 남아 있는 시간"><output id="liquidDampOut">×0.5</output></label>
+    <label class="size" data-for="liquid"><span>굴절</span><input type="range" id="liquidRefractRange" min="0.3" max="2.5" step="0.05" value="1" aria-label="굴절 세기"><output id="liquidRefractOut">×1.0</output></label>
+    <label class="size" data-for="liquid"><span>물결 크기</span><input type="range" id="liquidScaleRange" min="0.5" max="2.5" step="0.05" value="1" aria-label="물결 크기"><output id="liquidScaleOut">×1.0</output></label>
     <label class="size" data-for="flux"><span>입자 크기</span><input type="range" id="fluxSizeRange" min="0.5" max="2.2" step="0.05" value="1" aria-label="입자 크기"><output id="fluxSizeOut">×1.0</output></label>
     <label class="size" data-for="flux"><span>흐름</span><input type="range" id="fluxFlowRange" min="0" max="3" step="0.1" value="1" aria-label="흐름 세기"><output id="fluxFlowOut">×1.0</output></label>
     <label class="size" data-for="vine"><span>바람</span><input type="range" id="windRange" min="0" max="3" step="0.1" value="1" aria-label="바람 세기"><output id="windOut">×1.0</output></label>
@@ -663,7 +667,8 @@
   // ---------- gravity ----------
   const G = 0.16;                    // px / step^2
   const gMag = 1;                    // gravity strength factor
-  let spinMul = 1, spreadMul = 1, windMul = 1, fluxSize = 1, fluxFlow = 1; // per-effect options from the control panel
+  let spinMul = 1, spreadMul = 1, windMul = 1, fluxSize = 1, fluxFlow = 1;
+  let liquidDamp = 0.98975, liquidRefract = 1, liquidScale = 1; // per-effect options from the control panel
   let gAngle = Math.PI / 2;          // radians, PI/2 = down (screen y)
   let gFrom = gAngle, gTo = gAngle, gT0 = 0, G_DUR = 1100;
   let autoRotate = !reduceMotion;
@@ -692,7 +697,7 @@
     labelAuto();
     nextTurn = on && (effect === 'gumball' ? gum.isDone() : effect === 'vine' ? vine.isDone() : pourDone) ? now + TURN_EVERY : Infinity;
   }
-  const AUTO_LABEL = { sprinkle: '중력 회전', gumball: '구 회전', needle: '자동 전환', vine: '자동 회전', flux: '자동 전환' };
+  const AUTO_LABEL = { sprinkle: '중력 회전', gumball: '구 회전', needle: '자동 전환', vine: '자동 회전', flux: '자동 전환', liquid: '빗방울' };
   function labelAuto() {
     autoBtn.textContent = (AUTO_LABEL[effect] || '자동 회전') + (autoRotate ? ' 켜짐' : ' 꺼짐');
   }
@@ -1988,6 +1993,245 @@
     return { refill, hide, nextShape, draw, resize, update() {}, step() {}, isDone: () => true };
   })();
 
+  // ---------- effect 06: liquid (GPU water surface) ----------
+  // a height-field water simulation: the cursor leaves wakes, a press drops a splash,
+  // and the surface refracts a slow caustic backdrop with light catching every ripple.
+  const liquid = (() => {
+    let ready = false, active = false, failed = false;
+    let T, renderer, glc, cam, quad, simScene, viewScene, rtA, rtB;
+    let dropMat, stepMat, viewMat, clearPending = false;
+    let simW = 0, simH = 0, seen = 0, lastT = 0, themeMode = '', nextRain = 0;
+    let lx = -1, ly = -1;
+    const pending = [];
+
+    const QUAD_VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+    const DROP_FRAG = `
+      uniform sampler2D uTex; uniform vec2 uCenter; uniform float uRadius, uStrength, uAspect; varying vec2 vUv;
+      void main(){
+        vec4 info = texture2D(uTex, vUv);
+        vec2 d = (vUv - uCenter) * vec2(uAspect, 1.0);
+        float drop = max(0.0, 1.0 - length(d) / uRadius);
+        drop = 0.5 - cos(drop * 3.14159) * 0.5;
+        info.r += drop * uStrength;
+        gl_FragColor = info;
+      }`;
+    const STEP_FRAG = `
+      uniform sampler2D uTex; uniform vec2 uDelta; uniform float uDamp; varying vec2 vUv;
+      void main(){
+        vec4 info = texture2D(uTex, vUv);
+        vec2 dx = vec2(uDelta.x, 0.0), dy = vec2(0.0, uDelta.y);
+        float avg = (texture2D(uTex, vUv - dx).r + texture2D(uTex, vUv + dx).r + texture2D(uTex, vUv - dy).r + texture2D(uTex, vUv + dy).r) * 0.25;
+        info.g += (avg - info.r) * 2.0;
+        info.g *= uDamp;
+        info.r += info.g;
+        info.r *= 0.9995;
+        gl_FragColor = info;
+      }`;
+    const VIEW_FRAG = `
+      uniform sampler2D uTex; uniform vec2 uDelta; uniform float uTime, uAspect, uRefract, uDark;
+      uniform vec3 uDeep, uShallow, uSpec, uCaust;
+      varying vec2 vUv;
+      float h(vec2 uv){ return texture2D(uTex, uv).r; }
+      // soft moving light web on the floor of the pool
+      float caustic(vec2 p, float t){
+        vec2 i = p; float c = 0.0;
+        for (int n = 0; n < 4; n++) {
+          float tt = t * (1.0 - 3.5 / float(n + 1));
+          i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
+          c += 1.0 / length(vec2(p.x / (sin(i.x + tt) / 0.005), p.y / (cos(i.y + tt) / 0.005)));
+        }
+        c /= 4.0;
+        c = 1.17 - pow(c, 1.4);
+        return clamp(pow(abs(c), 8.0), 0.0, 1.0);
+      }
+      vec3 backdrop(vec2 uv){
+        float g = smoothstep(-0.1, 1.1, uv.y);
+        vec3 base = mix(uDeep, uShallow, g);
+        vec2 p = mod(vec2(uv.x * uAspect, uv.y) * 6.28318 * 0.9, 6.28318) - 250.0;
+        float c = caustic(p, uTime * 0.35);
+        float glow = smoothstep(1.1, 0.0, length((uv - vec2(0.68, 0.42)) * vec2(uAspect, 1.0)));
+        // dark water glows; pale water takes the tint like light through glass
+        return uDark > 0.5 ? base + uCaust * (c * 0.2 + glow * 0.06) : mix(base, uCaust, c * 0.38 + glow * 0.06);
+      }
+      void main(){
+        float hc = h(vUv);
+        float hl = h(vUv - vec2(uDelta.x, 0.0)), hr = h(vUv + vec2(uDelta.x, 0.0));
+        float hd = h(vUv - vec2(0.0, uDelta.y)), hu = h(vUv + vec2(0.0, uDelta.y));
+        vec3 n = normalize(vec3((hl - hr) * 9.0, (hd - hu) * 9.0, 1.0));
+        vec2 off = n.xy * 0.045 * uRefract;
+        vec3 col;
+        col.r = backdrop(vUv + off).r;
+        col.g = backdrop(vUv + off * 1.07).g;
+        col.b = backdrop(vUv + off * 1.14).b;   // a hint of dispersion at the crests
+        float lap = hl + hr + hd + hu - 4.0 * hc;
+        float foc = clamp(-lap * 26.0, 0.0, 1.0);               // light focusing under crests
+        col = uDark > 0.5 ? col + uCaust * foc * 0.55 : mix(col, uCaust * 0.75, foc * 0.5);
+        col += (dot(n.xy, vec2(-0.55, 0.6))) * (uDark > 0.5 ? 0.16 : 0.3) * vec3(1.0); // relief shading
+        vec3 L = normalize(vec3(-0.45, 0.6, 0.75));
+        vec3 Hh = normalize(L + vec3(0.0, 0.0, 1.0));
+        float spec = pow(max(dot(n, Hh), 0.0), 160.0) * 1.6;
+        float fres = pow(1.0 - n.z, 2.0);
+        col += uSpec * (spec + fres * 0.9);
+        gl_FragColor = vec4(col, 1.0);
+      }`;
+
+    const THEMES = {
+      dark:  { deep: '#020408', shallow: '#08161f', spec: '#e8f6ff', caust: '#4aa3c2' },
+      light: { deep: '#d9e5e9', shallow: '#f3f6f6', spec: '#ffffff', caust: '#5d9fb8' }
+    };
+
+    function makeRT() {
+      return new T.WebGLRenderTarget(simW, simH, {
+        type: T.HalfFloatType, format: T.RGBAFormat,
+        minFilter: T.LinearFilter, magFilter: T.LinearFilter,
+        wrapS: T.ClampToEdgeWrapping, wrapT: T.ClampToEdgeWrapping,
+        depthBuffer: false, stencilBuffer: false
+      });
+    }
+
+    function init() {
+      T = window.THREE;
+      glc = document.createElement('canvas');
+      glc.setAttribute('aria-hidden', 'true');
+      glc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:none;z-index:1;pointer-events:none;';
+      cvs.parentNode.insertBefore(glc, cvs);
+      renderer = new T.WebGLRenderer({ canvas: glc, antialias: false, alpha: false });
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      renderer.autoClear = false;
+      cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      const geo = new T.PlaneGeometry(2, 2);
+      dropMat = new T.ShaderMaterial({
+        uniforms: { uTex: { value: null }, uCenter: { value: new T.Vector2() }, uRadius: { value: 0.03 }, uStrength: { value: 0.5 }, uAspect: { value: 1 } },
+        vertexShader: QUAD_VERT, fragmentShader: DROP_FRAG
+      });
+      stepMat = new T.ShaderMaterial({
+        uniforms: { uTex: { value: null }, uDelta: { value: new T.Vector2() }, uDamp: { value: 0.993 } },
+        vertexShader: QUAD_VERT, fragmentShader: STEP_FRAG
+      });
+      viewMat = new T.ShaderMaterial({
+        uniforms: {
+          uTex: { value: null }, uDelta: { value: new T.Vector2() }, uTime: { value: 0 }, uAspect: { value: 1 },
+          uRefract: { value: 1 }, uDark: { value: 1 },
+          uDeep: { value: new T.Color() }, uShallow: { value: new T.Color() }, uSpec: { value: new T.Color() }, uCaust: { value: new T.Color() }
+        },
+        vertexShader: QUAD_VERT, fragmentShader: VIEW_FRAG
+      });
+      quad = new T.Mesh(geo, stepMat);
+      simScene = new T.Scene(); simScene.add(quad);
+      viewScene = new T.Scene(); viewScene.add(new T.Mesh(geo, viewMat));
+      ready = true;
+      resize();
+    }
+
+    function pass(mat) {
+      mat.uniforms.uTex.value = rtA.texture;
+      quad.material = mat;
+      renderer.setRenderTarget(rtB);
+      renderer.render(simScene, cam);
+      const t = rtA; rtA = rtB; rtB = t;
+    }
+    function clearSurface() {
+      [rtA, rtB].forEach(rt => { renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); });
+      renderer.setRenderTarget(null);
+    }
+
+    function resize() {
+      if (!ready) return;
+      renderer.setSize(W, H, false);
+      const sw = Math.max(64, Math.round(Math.min(W, 1600) / 3)), sh = Math.max(64, Math.round(sw * H / W));
+      if (sw === simW && sh === simH) return;
+      simW = sw; simH = sh;
+      if (rtA) { rtA.dispose(); rtB.dispose(); }
+      rtA = makeRT(); rtB = makeRT();
+      clearSurface();
+      stepMat.uniforms.uDelta.value.set(1 / simW, 1 / simH);
+      viewMat.uniforms.uDelta.value.set(1 / simW, 1 / simH);
+      dropMat.uniforms.uAspect.value = W / H;
+      viewMat.uniforms.uAspect.value = W / H;
+    }
+
+    // queue a drop in screen pixels; applied on the next frame
+    function drop(x, y, radiusPx, strength) {
+      pending.push(x / W, 1 - y / H, radiusPx / H, strength);
+    }
+
+    function refill() {
+      active = true;
+      loadThree().then(() => {
+        if (!ready) init();
+        if (!active) return;
+        glc.style.display = 'block';
+        const now = performance.now();
+        lastT = now; seen = ptr.presses || 0; themeMode = ''; nextRain = now + 300;
+        lx = ly = -1;
+        // open with a few rings so the surface reads as water right away
+        drop(W * 0.62, H * 0.5, 70, -1.2);
+        drop(W * 0.78, H * 0.32, 40, -0.8);
+        drop(W * 0.48, H * 0.7, 30, -0.7);
+      }).catch(() => { failed = true; console.warn('three.js failed to load'); });
+    }
+    function hide() { active = false; if (glc) glc.style.display = 'none'; }
+    function calm() { if (ready) clearPending = true; }
+
+    function draw() {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (!ready || !active) return;
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000)); lastT = now;
+      const tm = themeBtn.dataset.mode || 'dark';
+      if (tm !== themeMode) {
+        themeMode = tm;
+        const th = THEMES[tm] || THEMES.dark, u = viewMat.uniforms;
+        u.uDeep.value.set(th.deep); u.uShallow.value.set(th.shallow); u.uSpec.value.set(th.spec); u.uCaust.value.set(th.caust);
+        u.uDark.value = tm === 'dark' ? 1 : 0;
+      }
+      if (clearPending) { clearSurface(); clearPending = false; pending.length = 0; }
+
+      // wake behind the cursor, sampled along the path so fast strokes stay continuous
+      if (ptr.inside) {
+        if (lx >= 0) {
+          const dx = ptr.x - lx, dy = ptr.y - ly, d = Math.hypot(dx, dy);
+          if (d > 1) {
+            const steps = Math.min(8, Math.ceil(d / 14));
+            const s = Math.min(0.9, d * 0.012) * (ptr.down ? 1.6 : 1);
+            const rad = (ptr.down ? 26 : 16) * liquidScale;
+            for (let k = 1; k <= steps; k++) drop(lx + dx * k / steps, ly + dy * k / steps, rad, -s / steps * 2);
+          }
+        }
+        lx = ptr.x; ly = ptr.y;
+      } else { lx = ly = -1; }
+
+      // a press drops a splash
+      if ((ptr.presses || 0) !== seen) {
+        seen = ptr.presses || 0;
+        drop(ptr.x, ptr.y, 60 * liquidScale, -2.2);
+        drop(ptr.x, ptr.y, 18 * liquidScale, 1.4);
+      }
+      // gentle rain
+      if (autoRotate && now >= nextRain) {
+        drop(Math.random() * W, Math.random() * H, 8 + Math.random() * 18, -(0.4 + Math.random() * 0.7));
+        nextRain = now + 140 + Math.random() * 520;
+      }
+
+      while (pending.length) {
+        const s = pending.splice(0, 4), u = dropMat.uniforms;
+        u.uCenter.value.set(s[0], s[1]); u.uRadius.value = s[2]; u.uStrength.value = s[3];
+        pass(dropMat);
+      }
+      stepMat.uniforms.uDamp.value = liquidDamp;
+      pass(stepMat); pass(stepMat);
+
+      renderer.setRenderTarget(null);
+      viewMat.uniforms.uTex.value = rtA.texture;
+      viewMat.uniforms.uTime.value = now / 1000;
+      viewMat.uniforms.uRefract.value = liquidRefract;
+      renderer.render(viewScene, cam);
+    }
+
+    return { refill, hide, calm, draw, resize, update() {}, step() {}, isDone: () => true };
+  })();
+
   // ---------- loop ----------
   const STEP_MS = 1000 / 120;
   let acc = 0, last = performance.now();
@@ -2053,7 +2297,7 @@
     updateGravity(now);
 
     let guard = 0;
-    const sim = effect === 'gumball' ? gum : effect === 'vine' ? vine : effect === 'needle' ? needle : effect === 'flux' ? flux : null;
+    const sim = effect === 'gumball' ? gum : effect === 'vine' ? vine : effect === 'needle' ? needle : effect === 'flux' ? flux : effect === 'liquid' ? liquid : null;
     while (acc >= STEP_MS && guard < 3) { if (sim) sim.step(); else step(now); acc -= STEP_MS; guard++; }
     if (guard >= 3) acc = 0;
 
@@ -2077,7 +2321,7 @@
   } catch (e) {}
 
   autoBtn.addEventListener('click', () => setAuto(!autoRotate, performance.now()));
-  function resetCurrent() { if (effect === 'gumball') gum.refill(); else if (effect === 'vine') vine.refill(); else if (effect === 'needle') needle.gather(); else if (effect === 'flux') flux.nextShape(); else pour(); }
+  function resetCurrent() { if (effect === 'gumball') gum.refill(); else if (effect === 'vine') vine.refill(); else if (effect === 'needle') needle.gather(); else if (effect === 'flux') flux.nextShape(); else if (effect === 'liquid') liquid.calm(); else pour(); }
   pourBtn.addEventListener('click', resetCurrent);
 
   // ---------- effect menu ----------
@@ -2087,7 +2331,8 @@
     gumball: { reset: '다시 흩뿌리기', aria: '공간에 퍼져 구 형태로 회전하는 검볼' },
     vine: { reset: '다시 자라기', aria: '위에서 자라나 흔들리는 덩굴 줄기' },
     needle: { reset: '구체로 모으기', aria: '커서를 따라다니다 3D로 흩어지는 바늘 구체' },
-    flux: { reset: '다음 형태', aria: '공간 속을 흐르며 형태를 바꾸는 미세 입자 성운' }
+    flux: { reset: '다음 형태', aria: '공간 속을 흐르며 형태를 바꾸는 미세 입자 성운' },
+    liquid: { reset: '잔잔하게', aria: '커서를 따라 물결이 번지는 수면' }
   };
   function setEffect(name) {
     if (name === effect || !FX_LABEL[name]) return;
@@ -2102,10 +2347,13 @@
     if (name !== 'needle') needle.hide();
     if (name !== 'gumball') gum.hide();
     if (name !== 'flux') flux.hide();
+    if (name !== 'liquid') liquid.hide();
     if (name === 'gumball') {
       gum.refill();
     } else if (name === 'vine') {
       vine.refill();
+    } else if (name === 'liquid') {
+      liquid.refill();
     } else if (name === 'flux') {
       flux.refill();
     } else if (name === 'needle') {
@@ -2127,6 +2375,9 @@
   bindRange('windRange', 'windOut', v => { windMul = v; });
   bindRange('fluxSizeRange', 'fluxSizeOut', v => { fluxSize = v; });
   bindRange('fluxFlowRange', 'fluxFlowOut', v => { fluxFlow = v; });
+  bindRange('liquidDampRange', 'liquidDampOut', v => { liquidDamp = 0.982 + v * 0.0155; });
+  bindRange('liquidRefractRange', 'liquidRefractOut', v => { liquidRefract = v; });
+  bindRange('liquidScaleRange', 'liquidScaleOut', v => { liquidScale = v; });
   // tap the compass: gravity turns 90° clockwise right away
   document.getElementById('compassBtn').addEventListener('click', () => {
     const now = performance.now();
@@ -2184,6 +2435,7 @@
     if (effect === 'vine' && widthChanged) vine.refill();
     needle.resize();
     flux.resize();
+    liquid.resize();
     if (effect === 'sprinkle' && phase === 'text') buildText(false);
   }, 120); });
 
