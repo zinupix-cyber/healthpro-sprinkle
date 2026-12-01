@@ -47,7 +47,7 @@
     overflow: hidden;
     background: var(--bg);
     color: var(--ink);
-    font-family: "Nanum Gothic", -apple-system, "Apple SD Gothic Neo", sans-serif;
+    font-family: "IBM Plex Mono", "Nanum Gothic", -apple-system, "Apple SD Gothic Neo", sans-serif;
     overscroll-behavior: none;
     -webkit-user-select: none;
     user-select: none;
@@ -254,8 +254,10 @@
   html[lang="ko"] .timeline h3,
   html[lang="ko"] .sub,
   html[lang="ko"] .next {
-    font-family: "Nanum Gothic", "Apple SD Gothic Neo", sans-serif;
+    /* Latin letters keep Archivo Black; only Hangul falls through to Nanum Gothic */
+    font-family: "Archivo Black", "Nanum Gothic", "Apple SD Gothic Neo", sans-serif;
     font-weight: 800;
+    font-synthesis: none;
     letter-spacing: -0.03em;
   }
   html[lang="ko"] .page-title { letter-spacing: -0.05em; line-height: 1.05; }
@@ -265,7 +267,7 @@
   html[lang="ko"] .effects .fx,
   html[lang="ko"] .timeline .r,
   html[lang="ko"] .meta dt {
-    font-family: "Nanum Gothic", -apple-system, "Apple SD Gothic Neo", sans-serif;
+    font-family: "IBM Plex Mono", "Nanum Gothic", -apple-system, "Apple SD Gothic Neo", sans-serif;
     letter-spacing: -0.01em;
   }
   html[lang="ko"] .body { line-height: 1.8; }
