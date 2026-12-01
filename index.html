@@ -363,6 +363,11 @@
   }
   button:hover { border-color: var(--ring); }
   button:focus-visible { outline: 2px solid #2F6FE0; outline-offset: 2px; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  @media (hover: none) {
+    .effects .fx { padding: 10px 0; }
+    .pages a { padding: 5px 0; }
+  }
   button[aria-pressed="false"] { color: var(--muted); }
   .size {
     display: flex;
@@ -406,9 +411,9 @@
         <a href="#contact"><span class="n">04</span>Contact<span class="arr">&rarr;</span></a>
       </nav>
       <nav class="effects rv" aria-label="모션 효과">
-        <span class="fx-label">Motion</span>
         <button type="button" class="fx" data-fx="sprinkle" aria-current="true"><span class="fx-num">01</span>Sprinkles</button>
         <button type="button" class="fx" data-fx="gumball" aria-current="false"><span class="fx-num">02</span>Gumballs</button>
+        <button type="button" class="fx" data-fx="vine" aria-current="false"><span class="fx-num">03</span>Tendrils</button>
       </nav>
     </div>
   </section>
@@ -524,6 +529,7 @@
       <svg viewBox="0 0 20 20" aria-hidden="true"><path id="arrow" d="M10 3v13M5 11l5 5 5-5" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <button id="autoBtn" aria-pressed="true">자동 회전 켜짐</button>
+    <button id="tiltBtn" aria-pressed="false" hidden>기울기 중력 꺼짐</button>
     <button id="pourBtn">글자로 다시 모으기</button>
     <label class="size" id="sizeBox"><span>커서 크기</span><input type="range" id="radSlider" min="0.4" max="3" step="0.05" value="1" aria-label="커서 반경 배율"><output id="radOut">×1.0</output></label>
     <button id="radAutoBtn" aria-pressed="false">크기 자동 꺼짐</button>
@@ -631,6 +637,7 @@
 
   // ---------- gravity ----------
   const G = 0.16;                    // px / step^2
+  let gMag = 1;                      // gravity strength factor (tilt sensor lowers it when the phone lies flat)
   let gAngle = Math.PI / 2;          // radians, PI/2 = down (screen y)
   let gFrom = gAngle, gTo = gAngle, gT0 = 0, G_DUR = 1100;
   let autoRotate = !reduceMotion;
@@ -657,7 +664,63 @@
     autoRotate = on;
     autoBtn.setAttribute('aria-pressed', String(on));
     autoBtn.textContent = on ? '자동 회전 켜짐' : '자동 회전 꺼짐';
-    nextTurn = on && (effect === 'gumball' ? gum.isDone() : pourDone) ? now + TURN_EVERY : Infinity;
+    nextTurn = on && (effect === 'gumball' ? gum.isDone() : effect === 'vine' ? vine.isDone() : pourDone) ? now + TURN_EVERY : Infinity;
+  }
+
+  // ---------- tilt gravity (phones) ----------
+  // gravity follows how the phone is held; flat on a table = almost weightless
+  const tiltBtn = document.getElementById('tiltBtn');
+  const hasTilt = isTouch && typeof window.DeviceOrientationEvent !== 'undefined';
+  const needsPermission = hasTilt && typeof DeviceOrientationEvent.requestPermission === 'function';
+  let tiltOn = false, tiltData = false, listening = false, tgx = 0, tgy = 1;
+  function onOrient(e) {
+    if (e.beta == null || e.gamma == null) return;
+    tiltData = true;
+    const b = e.beta * Math.PI / 180, g = e.gamma * Math.PI / 180;
+    const x = Math.sin(g) * Math.cos(b), y = Math.sin(b);
+    const ang = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0);
+    const a = -ang * Math.PI / 180;
+    const sx = x * Math.cos(a) - y * Math.sin(a), sy = x * Math.sin(a) + y * Math.cos(a);
+    tgx += (sx - tgx) * 0.3; tgy += (sy - tgy) * 0.3;
+  }
+  function setTilt(on, label) {
+    tiltOn = on;
+    tiltBtn.setAttribute('aria-pressed', String(on));
+    tiltBtn.textContent = label || (on ? '기울기 중력 켜짐' : '기울기 중력 꺼짐');
+    autoBtn.hidden = on;
+    if (!on) {
+      gMag = 1;
+      const now = performance.now();
+      setGravity(Math.PI / 2, now);
+      if (autoRotate) nextTurn = now + TURN_EVERY;
+    }
+  }
+  async function enableTilt() {
+    if (!hasTilt) return;
+    if (needsPermission) {
+      try {
+        const res = await DeviceOrientationEvent.requestPermission();
+        if (res !== 'granted') { setTilt(false, '기울기 권한 없음'); return; }
+      } catch (err) { setTilt(false); return; }
+    }
+    if (!listening) { window.addEventListener('deviceorientation', onOrient); listening = true; }
+    setTilt(true);
+  }
+  function applyTilt() {
+    if (!tiltOn || !tiltData) return;
+    const m = Math.hypot(tgx, tgy);
+    gAngle = gFrom = gTo = Math.atan2(tgy, tgx);
+    gMag = Math.min(1, m * 1.4);
+  }
+  if (hasTilt) {
+    tiltBtn.hidden = false;
+    tiltBtn.addEventListener('click', () => { if (tiltOn) setTilt(false); else enableTilt(); });
+    if (needsPermission) {
+      // iOS only asks from a real tap; the first touch on the page doubles as that tap
+      document.addEventListener('touchend', () => { if (!tiltOn) enableTilt(); }, { once: true });
+    } else {
+      enableTilt();
+    }
   }
 
   // ---------- pouring ----------
@@ -819,7 +882,7 @@
 
   function step(now) {
     if (phase === 'text') { stepText(); return; }
-    const gx = Math.cos(gAngle) * G, gy = Math.sin(gAngle) * G;
+    const gx = Math.cos(gAngle) * G * gMag, gy = Math.sin(gAngle) * G * gMag;
     const n = spawned * 3;
     const maxV = R * 1.3;
 
@@ -1003,7 +1066,7 @@
       }
       ctx.globalAlpha = 1;
     }
-    if (ptr.inside && ptr.type === 'mouse') {
+    if (ptr.inside && (ptr.type === 'mouse' || ptr.down)) {
       const base = curRad;
       ctx.beginPath();
       const pulling = ptr.down && !ptr.suppress && phase === 'live';
@@ -1019,7 +1082,7 @@
   // ---------- effect 02: gumballs ----------
   // round candies of mixed sizes: bouncy walls, mass-weighted collisions, same gravity + cursor
   function drawRing(pulling) {
-    if (!(ptr.inside && ptr.type === 'mouse')) return;
+    if (!(ptr.inside && (ptr.type === 'mouse' || ptr.down))) return;
     ctx.beginPath();
     ctx.arc(ptr.x, ptr.y, pulling ? curRad * 2.4 : curRad, 0, Math.PI * 2);
     ctx.lineWidth = 1;
@@ -1129,7 +1192,7 @@
       }
     }
     function step() {
-      const gx = Math.cos(gAngle) * G * 1.1, gy = Math.sin(gAngle) * G * 1.1;
+      const gx = Math.cos(gAngle) * G * 1.1 * gMag, gy = Math.sin(gAngle) * G * 1.1 * gMag;
       const maxV = rMax * 0.6;
       for (let i = 0; i < count; i++) {
         let vx = (x[i] - qx[i]) * 0.998, vy = (y[i] - qy[i]) * 0.998;
@@ -1193,6 +1256,200 @@
     return { refill, update, step, draw, grid, isDone: () => done };
   })();
 
+  // ---------- effect 03: tendrils ----------
+  // hanging root-like vines: Verlet ropes with bending stiffness that grow in from the top.
+  // hover brushes them aside; press near a strand to grab it, drag, and let go to fling.
+  const vine = (() => {
+    let n = 0, ns = 0, endAt = 0;
+    let px, py, ox, oy, pin;
+    let sa, sb, sr, sk;
+    let strands = [];
+    let t0 = 0, done = true, grabbed = -1, wasDown = false;
+
+    function build() {
+      const P = [], S = [];
+      strands = [];
+      endAt = 0;
+      const add = (x, y, pinned) => { P.push(x, y, pinned ? 1 : 0); return P.length / 3 - 1; };
+      const stick = (a, b, k) => {
+        S.push(a, b, Math.hypot(P[b * 3] - P[a * 3], P[b * 3 + 1] - P[a * 3 + 1]), k);
+      };
+      const seg = Math.max(9, Math.min(15, Math.min(W, H) / 60));
+      function chain(start, ang, count, curl, bend, jitter) {
+        const ids = [start];
+        let x = P[start * 3], y = P[start * 3 + 1];
+        for (let k = 0; k < count; k++) {
+          ang += curl + (Math.random() - 0.5) * jitter;
+          x += Math.cos(ang) * seg; y += Math.sin(ang) * seg;
+          const i = add(x, y, false);
+          stick(ids[ids.length - 1], i, 1);
+          if (ids.length >= 2) stick(ids[ids.length - 2], i, bend);
+          ids.push(i);
+        }
+        return ids;
+      }
+      const count = Math.max(2, Math.min(5, Math.round(W / 360)));
+      for (let v = 0; v < count; v++) {
+        const x0 = W * (0.14 + 0.8 * (v + 0.5) / count) + (Math.random() - 0.5) * W * 0.05;
+        const a0 = add(x0, -seg * 1.5, true);
+        const a1 = add(x0, -seg * 0.5, true);
+        stick(a0, a1, 1);
+        const len = Math.round((H * (0.42 + Math.random() * 0.3)) / seg);
+        const stem = chain(a1, Math.PI / 2, len, 0, 0.85, 0.06);
+        stem.unshift(a0);
+        const vDelay = v * 140 + Math.random() * 120;
+        const stemDur = 900 + len * 18;
+        strands.push({ ids: stem, green: Math.random() < 0.25, w: 1.9, birth: vDelay, dur: stemDur, root: false, big: true });
+        endAt = Math.max(endAt, vDelay + stemDur);
+        let side = Math.random() < 0.5 ? 1 : -1;
+        for (let k = 3; k < stem.length - 1; k++) {
+          if (Math.random() > 0.8) continue;
+          side = -side;
+          const f = k / stem.length;
+          const ang = Math.PI / 2 - side * (0.45 + Math.random() * 0.9);
+          const bl = Math.max(4, Math.round((8 + Math.random() * 20) * (1 - f * 0.5)));
+          const ids = chain(stem[k], ang, bl, side * (0.02 + Math.random() * 0.05), 0.5, 0.25);
+          stick(stem[k - 1], ids[1], 0.65); // holds the branch angle against the stem
+          const birth = vDelay + stemDur * f, dur = 260 + bl * 30;
+          strands.push({ ids, green: Math.random() < 0.45, w: 1.25, birth, dur, root: true });
+          endAt = Math.max(endAt, birth + dur);
+          if (bl > 6 && Math.random() < 0.6) {
+            const at = 2 + ((Math.random() * (bl - 4)) | 0);
+            const sub = chain(ids[at], ang + side * (0.3 + Math.random() * 0.5), 3 + ((Math.random() * 8) | 0), side * 0.05, 0.45, 0.3);
+            stick(ids[at - 1], sub[1], 0.55);
+            const sb0 = birth + 200 + at * 30;
+            strands.push({ ids: sub, green: Math.random() < 0.5, w: 1, birth: sb0, dur: 300, root: true });
+            endAt = Math.max(endAt, sb0 + 300);
+          }
+        }
+      }
+      n = P.length / 3;
+      px = new Float32Array(n); py = new Float32Array(n);
+      ox = new Float32Array(n); oy = new Float32Array(n); pin = new Uint8Array(n);
+      for (let i = 0; i < n; i++) {
+        px[i] = ox[i] = P[i * 3]; py[i] = oy[i] = P[i * 3 + 1]; pin[i] = P[i * 3 + 2];
+      }
+      ns = S.length / 4;
+      sa = new Int32Array(ns); sb = new Int32Array(ns); sr = new Float32Array(ns); sk = new Float32Array(ns);
+      for (let s = 0; s < ns; s++) { sa[s] = S[s * 4]; sb[s] = S[s * 4 + 1]; sr[s] = S[s * 4 + 2]; sk[s] = S[s * 4 + 3]; }
+      strands.forEach(s => { s.ids = Int32Array.from(s.ids); });
+    }
+
+    function refill() {
+      build();
+      t0 = performance.now();
+      done = false; grabbed = -1;
+      gAngle = gFrom = gTo = Math.PI / 2;
+      nextTurn = Infinity;
+    }
+    function update(now) {
+      if (!done && now - t0 > endAt) { done = true; if (autoRotate) nextTurn = now + TURN_EVERY; }
+    }
+
+    function step() {
+      if (!n) return;
+      const gx = Math.cos(gAngle) * G * 0.22 * gMag, gy = Math.sin(gAngle) * G * 0.22 * gMag;
+      const t = performance.now() * 0.001;
+      for (let i = 0; i < n; i++) {
+        if (pin[i]) continue;
+        const wind = Math.sin(t * 0.9 + py[i] * 0.012 + px[i] * 0.004) * 0.012; // a slow living sway
+        const vx = (px[i] - ox[i]) * 0.98 + gx + wind, vy = (py[i] - oy[i]) * 0.98 + gy;
+        ox[i] = px[i]; oy[i] = py[i];
+        px[i] += vx; py[i] += vy;
+      }
+
+      // grab the nearest node on press
+      if (ptr.down && !wasDown) {
+        grabbed = -1;
+        let best = Math.max(36, curRad * 0.9); best *= best;
+        for (let i = 0; i < n; i++) {
+          if (pin[i]) continue;
+          const dx = px[i] - ptr.x, dy = py[i] - ptr.y, d2 = dx * dx + dy * dy;
+          if (d2 < best) { best = d2; grabbed = i; }
+        }
+      }
+      if (!ptr.down) grabbed = -1;
+      wasDown = ptr.down;
+
+      if (grabbed >= 0) {
+        px[grabbed] = ptr.x; py[grabbed] = ptr.y;
+        ox[grabbed] = ptr.x - ptr.vx; oy[grabbed] = ptr.y - ptr.vy; // keeps momentum for the fling
+      } else if (ptr.inside) {
+        const rad = curRad, rad2 = rad * rad;
+        for (let i = 0; i < n; i++) {
+          if (pin[i]) continue;
+          const dx = px[i] - ptr.x, dy = py[i] - ptr.y, d2 = dx * dx + dy * dy;
+          if (d2 >= rad2) continue;
+          const d = Math.sqrt(d2) || 0.001, fall = 1 - d / rad;
+          px[i] += (dx / d) * (rad - d) * 0.16 + ptr.vx * 0.5 * fall;
+          py[i] += (dy / d) * (rad - d) * 0.16 + ptr.vy * 0.5 * fall;
+        }
+      }
+
+      for (let it = 0; it < 10; it++) {
+        for (let s = 0; s < ns; s++) {
+          const a = sa[s], b = sb[s];
+          const wa = pin[a] || a === grabbed ? 0 : 1, wb = pin[b] || b === grabbed ? 0 : 1;
+          const tot = wa + wb;
+          if (!tot) continue;
+          const dx = px[b] - px[a], dy = py[b] - py[a];
+          const d = Math.sqrt(dx * dx + dy * dy) || 0.0001;
+          const k = ((d - sr[s]) / d) * sk[s] / tot;
+          px[a] += dx * k * wa; py[a] += dy * k * wa;
+          px[b] -= dx * k * wb; py[b] -= dy * k * wb;
+        }
+      }
+    }
+
+    function draw() {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const dark = themeBtn.dataset.mode === 'dark';
+      const COL = [dark ? 'rgba(236, 236, 230, 0.92)' : 'rgba(40, 40, 38, 0.82)', dark ? '#62D83A' : '#2E9E45'];
+      const el = performance.now() - t0;
+      const tips = [[], []], roots = [[], []];
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (const s of strands) {
+        const prog = Math.min(1, (el - s.birth) / s.dur);
+        if (prog <= 0) continue;
+        const ids = s.ids, L = ids.length;
+        const e = prog * (L - 1), m = Math.floor(e), fr = e - m;
+        let ex, ey;
+        if (m >= L - 1) { ex = px[ids[L - 1]]; ey = py[ids[L - 1]]; }
+        else {
+          const a = ids[m], b = ids[m + 1];
+          ex = px[a] + (px[b] - px[a]) * fr; ey = py[a] + (py[b] - py[a]) * fr;
+        }
+        ctx.beginPath();
+        ctx.moveTo(px[ids[0]], py[ids[0]]);
+        for (let k = 1; k < m; k++) {
+          const c = ids[k], d = ids[k + 1];
+          ctx.quadraticCurveTo(px[c], py[c], (px[c] + px[d]) / 2, (py[c] + py[d]) / 2);
+        }
+        ctx.lineTo(ex, ey);
+        const ci = s.green ? 1 : 0;
+        ctx.lineWidth = s.w;
+        ctx.strokeStyle = COL[ci];
+        ctx.stroke();
+        tips[ci].push(ex, ey, s.big ? 2.8 : 2.1);
+        if (s.root) roots[ci].push(px[ids[0]], py[ids[0]]);
+      }
+      for (let ci = 0; ci < 2; ci++) {
+        ctx.beginPath();
+        const t = tips[ci];
+        for (let k = 0; k < t.length; k += 3) { ctx.moveTo(t[k] + t[k + 2], t[k + 1]); ctx.arc(t[k], t[k + 1], t[k + 2], 0, Math.PI * 2); }
+        const r = roots[ci];
+        for (let k = 0; k < r.length; k += 2) { ctx.moveTo(r[k] + 1.5, r[k + 1]); ctx.arc(r[k], r[k + 1], 1.5, 0, Math.PI * 2); }
+        ctx.fillStyle = COL[ci];
+        ctx.fill();
+      }
+      if (grabbed < 0) drawRing(false);
+      cvs.style.cursor = grabbed >= 0 ? 'grabbing' : '';
+    }
+
+    return { refill, update, step, draw, isDone: () => done };
+  })();
+
   // ---------- loop ----------
   const STEP_MS = 1000 / 120;
   let acc = 0, last = performance.now();
@@ -1237,6 +1494,7 @@
     }
 
     if (effect === 'gumball') gum.update(now);
+    else if (effect === 'vine') vine.update(now);
 
     // pour
     if (effect === 'sprinkle' && phase === 'live' && !pourDone) {
@@ -1250,18 +1508,19 @@
       }
     }
 
-    if (autoRotate && now >= nextTurn) {
+    if (autoRotate && !tiltOn && now >= nextTurn) {
       rotateGravity(now);
       nextTurn = now + TURN_EVERY;
     }
+    applyTilt();
     updateGravity(now);
 
     let guard = 0;
-    const gumOn = effect === 'gumball';
-    while (acc >= STEP_MS && guard < 3) { if (gumOn) gum.step(); else step(now); acc -= STEP_MS; guard++; }
+    const sim = effect === 'gumball' ? gum : effect === 'vine' ? vine : null;
+    while (acc >= STEP_MS && guard < 3) { if (sim) sim.step(); else step(now); acc -= STEP_MS; guard++; }
     if (guard >= 3) acc = 0;
 
-    if (gumOn) gum.draw(); else draw();
+    if (sim) sim.draw(); else draw();
     requestAnimationFrame(frame);
   }
 
@@ -1281,14 +1540,15 @@
   } catch (e) {}
 
   autoBtn.addEventListener('click', () => setAuto(!autoRotate, performance.now()));
-  function resetCurrent() { if (effect === 'gumball') gum.refill(); else pour(); }
+  function resetCurrent() { if (effect === 'gumball') gum.refill(); else if (effect === 'vine') vine.refill(); else pour(); }
   pourBtn.addEventListener('click', resetCurrent);
 
   // ---------- effect menu ----------
   const fxBtns = Array.from(document.querySelectorAll('.effects .fx'));
   const FX_LABEL = {
     sprinkle: { reset: '글자로 다시 모으기', aria: '중력에 따라 쏟아지는 스프링클 파티클' },
-    gumball: { reset: '다시 채우기', aria: '중력에 따라 굴러다니는 검볼' }
+    gumball: { reset: '다시 채우기', aria: '중력에 따라 굴러다니는 검볼' },
+    vine: { reset: '다시 자라기', aria: '위에서 자라나 흔들리는 덩굴 줄기' }
   };
   function setEffect(name) {
     if (name === effect || !FX_LABEL[name]) return;
@@ -1298,8 +1558,11 @@
     cvs.setAttribute('aria-label', FX_LABEL[name].aria);
     gAngle = gFrom = gTo = Math.PI / 2;
     nextTurn = Infinity;
+    cvs.style.cursor = '';
     if (name === 'gumball') {
       gum.refill();
+    } else if (name === 'vine') {
+      vine.refill();
     } else {
       phase = 'text'; fading = false; fadeA = 1; pourDone = true;
       buildText(true);
@@ -1345,8 +1608,15 @@
     }
   });
 
-  let rt;
-  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { resize(false); gum.grid(); if (effect === 'sprinkle' && phase === 'text') buildText(false); }, 120); });
+  let rt, lastW = window.innerWidth;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => {
+    // phone toolbars change only the height: keep vines, just resize the canvas
+    const widthChanged = Math.abs(window.innerWidth - lastW) > 40;
+    lastW = window.innerWidth;
+    resize(false); gum.grid();
+    if (effect === 'vine' && widthChanged) vine.refill();
+    if (effect === 'sprinkle' && phase === 'text') buildText(false);
+  }, 120); });
 
   resize(true);
   readTheme();
