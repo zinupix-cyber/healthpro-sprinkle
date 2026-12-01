@@ -6,7 +6,7 @@
 <title>Steve Choo — Principal Product Designer & AX/DX Architect</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;500;600&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #F2F2F0;
@@ -47,7 +47,7 @@
     overflow: hidden;
     background: var(--bg);
     color: var(--ink);
-    font-family: "Nanum Gothic Coding", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-family: "Nanum Gothic", -apple-system, "Apple SD Gothic Neo", sans-serif;
     overscroll-behavior: none;
     -webkit-user-select: none;
     user-select: none;
@@ -82,7 +82,7 @@
   .view-home nav { pointer-events: auto; width: fit-content; max-width: 100%; } /* only the links catch clicks, the rest reaches the canvas */
   .display {
     margin: 0;
-    font-family: "Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif;
     font-weight: 400;
     font-size: clamp(48px, 9vw, 132px);
     line-height: 0.9;
@@ -94,7 +94,7 @@
   .view-home .display { margin-bottom: 22px; }
   .role {
     margin: 0 0 36px;
-    font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
     font-weight: 500;
     font-size: clamp(14px, 1.4vw, 19px);
     line-height: 1.4;
@@ -106,7 +106,7 @@
     align-items: baseline;
     gap: 14px;
     padding: 2px 0;
-    font-family: "Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif;
     font-size: clamp(24px, 2.8vw, 38px);
     line-height: 1.15;
     letter-spacing: -0.01em;
@@ -115,7 +115,7 @@
     transition: transform .35s cubic-bezier(.2,.8,.2,1), color .2s ease;
   }
   .pages a .n {
-    font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
     font-size: 12px;
     letter-spacing: 0;
     color: var(--muted);
@@ -131,7 +131,7 @@
     display: inline-flex;
     gap: 8px;
     margin-bottom: 26px;
-    font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
     font-size: 12px;
     letter-spacing: .04em;
     color: var(--muted);
@@ -140,7 +140,7 @@
   .back:hover { color: var(--ink); }
   .page-title { font-size: clamp(40px, 8vw, 120px); margin-bottom: 36px; }
   .body {
-    font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
     font-size: clamp(13px, 1.05vw, 15px);
     line-height: 1.7;
     color: color-mix(in srgb, var(--ink) 90%, transparent);
@@ -151,7 +151,7 @@
   .lead {
     max-width: 30ch;
     margin: 0 0 22px !important;
-    font-family: "Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif;
     font-size: clamp(20px, 2.4vw, 32px);
     line-height: 1.2;
     letter-spacing: -0.01em;
@@ -164,7 +164,7 @@
   .pillar .n, .tag { display: block; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
   .pillar h3, .timeline h3, .sub {
     margin: 0 0 6px;
-    font-family: "Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif;
     font-weight: 400;
     font-size: clamp(17px, 1.6vw, 21px);
     line-height: 1.2;
@@ -174,7 +174,7 @@
   .quote {
     max-width: 24ch;
     margin: 0 !important;
-    font-family: "Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif;
     font-size: clamp(22px, 2.8vw, 38px);
     line-height: 1.15;
     color: color-mix(in srgb, var(--ink) var(--type-alpha), transparent);
@@ -194,9 +194,30 @@
   .sub { margin-bottom: 12px; }
   .list li { display: grid; grid-template-columns: 3.2rem 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
   .list .yr { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .list .src { display: inline-block; margin-left: .7em; font-style: normal; font-size: .86em; color: var(--muted); } /* who gave it, as a quiet tag */
+  /* recognition: one clean table per section — year | title | source */
+  .view[data-view="recognition"] .col { max-width: 64rem; }
+  .view[data-view="recognition"] .cols2 { display: block; }
+  .view[data-view="recognition"] .cols2 > div + div { margin-top: 56px; }
+  .view[data-view="recognition"] .sub { margin-bottom: 14px; }
+  .view[data-view="recognition"] .list { border-bottom: 1px solid var(--line); }
+  .view[data-view="recognition"] .list li {
+    grid-template-columns: 3.4rem minmax(0, 1fr) minmax(9rem, 15rem);
+    gap: 4px 24px;
+    align-items: baseline;
+    padding: 13px 0;
+  }
+  .view[data-view="recognition"] .list li > span:last-child { display: contents; } /* title and source become their own columns */
+  .view[data-view="recognition"] .list .src {
+    display: block;
+    margin: 0;
+    text-align: right;
+    font-size: 12px;
+    line-height: 1.5;
+  }
   .contact-links { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 48px; }
   .big-link {
-    font-family: "Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif;
     font-size: clamp(24px, 3.6vw, 50px);
     line-height: 1.1;
     letter-spacing: -0.015em;
@@ -215,14 +236,42 @@
     align-items: baseline;
     gap: 12px;
     margin-top: 60px;
-    font-family: "Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif;
     font-size: clamp(20px, 2.2vw, 28px);
     text-decoration: none;
     color: color-mix(in srgb, var(--ink) var(--type-alpha), transparent);
     transition: transform .35s cubic-bezier(.2,.8,.2,1);
   }
-  .next span { font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); }
+  .next span { font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); }
   .next:hover { transform: translateX(10px); }
+
+  /* Korean: Nanum Gothic throughout (ExtraBold for headings); the name keeps its Latin face */
+  html[lang="ko"] .page-title,
+  html[lang="ko"] .pages a,
+  html[lang="ko"] .lead,
+  html[lang="ko"] .quote,
+  html[lang="ko"] .pillar h3,
+  html[lang="ko"] .timeline h3,
+  html[lang="ko"] .sub,
+  html[lang="ko"] .next {
+    font-family: "Nanum Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  html[lang="ko"] .page-title { letter-spacing: -0.05em; line-height: 1.05; }
+  html[lang="ko"] .lead, html[lang="ko"] .quote { font-weight: 700; line-height: 1.45; }
+  html[lang="ko"] .body,
+  html[lang="ko"] .role,
+  html[lang="ko"] .effects .fx,
+  html[lang="ko"] .timeline .r,
+  html[lang="ko"] .meta dt {
+    font-family: "Nanum Gothic", -apple-system, "Apple SD Gothic Neo", sans-serif;
+    letter-spacing: -0.01em;
+  }
+  html[lang="ko"] .body { line-height: 1.8; }
+  html[lang="ko"] .timeline .yr, html[lang="ko"] .list .yr, html[lang="ko"] .fx-num, html[lang="ko"] .back {
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
 
   /* page transitions: letters rise in, blocks follow in a stagger */
   .split .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
@@ -259,14 +308,14 @@
     background: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
     font-size: 13px;
     letter-spacing: 0.01em;
     color: var(--muted);
     transition: color .2s ease;
   }
   .effects .fx:hover { color: var(--ink); }
-  .effects .fx-label { font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace; font-size: 11px; color: var(--muted); margin-right: 2px; }
+  .effects .fx-label { font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace; font-size: 11px; color: var(--muted); margin-right: 2px; }
   .effects .fx-num { font-size: 11px; opacity: .65; font-variant-numeric: tabular-nums; }
   .effects .fx::after {
     content: "";
@@ -339,7 +388,7 @@
     top: calc(env(safe-area-inset-top, 0px) + 20px);
     right: calc(env(safe-area-inset-right, 0px) + 68px);
     z-index: 3;
-    font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: .04em;
@@ -410,6 +459,8 @@
     .timeline li { grid-template-columns: 1fr; gap: 2px; }
     .meta { grid-template-columns: 1fr; gap: 2px; }
     .meta dd { margin-bottom: 12px; }
+    .view[data-view="recognition"] .list li { grid-template-columns: 2.6rem minmax(0, 1fr); gap: 2px 14px; padding: 12px 0; }
+    .view[data-view="recognition"] .list .src { grid-column: 2; text-align: left; }
   }
 </style>
 </head>
@@ -485,24 +536,35 @@
         <div>
           <h3 class="sub rv" data-ko="수상">Awards</h3>
           <ul class="list">
-            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;22</span><span>LG CNS DX 아이디어 공모전 &mdash; 우승</span>"><span class="yr">&rsquo;22</span><span>LG CNS DX Ideas Contest &mdash; Winner</span></li>
-            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;21</span><span>대한민국공익광고제 &mdash; 일반부 금상 (KOBACO)</span>"><span class="yr">&rsquo;21</span><span>Korea Public Service Ad Festival &mdash; Gold (KOBACO)</span></li>
-            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;21</span><span>휴먼테크놀로지 어워드 &mdash; 이용자 부문 우수상 (꼬리)</span>"><span class="yr">&rsquo;21</span><span>Human Technology Award &mdash; Excellence (Cori)</span></li>
-            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;15</span><span>창조 디자인 어워드 &mdash; 동상 (미래창조과학부)</span>"><span class="yr">&rsquo;15</span><span>Creative Design Award &mdash; Bronze (MSIP)</span></li>
-            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;14</span><span>Google Partners All-Stars &mdash; 우승</span>"><span class="yr">&rsquo;14</span><span>Google Partners All-Stars &mdash; Winner</span></li>
-            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;14</span><span>올해의 광고상 SP부문 &mdash; 대상 (유니세프)</span>"><span class="yr">&rsquo;14</span><span>Ad of the Year, SP &mdash; Grand Prize (UNICEF)</span></li>
-            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;13</span><span>AD STARS &mdash; 파이널리스트</span>"><span class="yr">&rsquo;13</span><span>AD STARS &mdash; Finalist</span></li>
-            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;09</span><span>칸 국제광고제 한국대표 선발전 사이버부문 &mdash; 금상</span>"><span class="yr">&rsquo;09</span><span>Cannes Young Lions Korea, Cyber &mdash; Gold</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;22</span><span>LG CNS DX 아이디어 공모전 &mdash; 우승<em class=&quot;src&quot;>LG CNS</em></span>"><span class="yr">&rsquo;22</span><span>LG CNS DX Ideas Contest &mdash; Winner<em class="src">LG CNS</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;21</span><span>휴먼테크놀로지 어워드 이용자 부문 &mdash; 우수상<em class=&quot;src&quot;>한겨레</em></span>"><span class="yr">&rsquo;21</span><span>Human Technology Award, User &mdash; Excellence<em class="src">Hankyoreh</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;21</span><span>대한민국공익광고제 일반부 &mdash; 금상<em class=&quot;src&quot;>한국방송광고진흥공사</em></span>"><span class="yr">&rsquo;21</span><span>Korea Public Service Ad Festival, General &mdash; Gold<em class="src">KOBACO</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;15</span><span>크리에이티브 디자인 어워즈 &mdash; 동상<em class=&quot;src&quot;>미래창조과학부</em></span>"><span class="yr">&rsquo;15</span><span>Creative Design Awards &mdash; Bronze<em class="src">MSIP</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;14</span><span>구글 올스타 컴피티션 &mdash; 위너<em class=&quot;src&quot;>Google</em></span>"><span class="yr">&rsquo;14</span><span>Google All-Stars Competition &mdash; Winner<em class="src">Google</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;13</span><span>대한민국 광고대상 옥외광고/신유형광고 부문 &mdash; 특별상<em class=&quot;src&quot;>대한민국광고협회</em></span>"><span class="yr">&rsquo;13</span><span>Korea Advertising Awards, Outdoor &amp; New Media &mdash; Special Prize<em class="src">KFAA</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;13</span><span>올해의 광고상 SP 부문 &mdash; 최우수상<em class=&quot;src&quot;>대한민국광고협회</em></span>"><span class="yr">&rsquo;13</span><span>Ad of the Year, SP &mdash; Top Prize<em class="src">KFAA</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;13</span><span>스파익스아시아 미디어 부문 &mdash; 파이널리스트<em class=&quot;src&quot;>IAF &amp; Haymarket</em></span>"><span class="yr">&rsquo;13</span><span>Spikes Asia, Media &mdash; Finalist<em class="src">IAF &amp; Haymarket</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;13</span><span>AD STARS &mdash; 파이널리스트<em class=&quot;src&quot;>부산국제광고제</em></span>"><span class="yr">&rsquo;13</span><span>AD STARS &mdash; Finalist<em class="src">AD STARS</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;09</span><span>대한민국공익광고제 일반부 인터넷 부문 &mdash; 장려상<em class=&quot;src&quot;>한국방송광고진흥공사</em></span>"><span class="yr">&rsquo;09</span><span>Korea Public Service Ad Festival, Internet &mdash; Honorable Mention<em class="src">KOBACO</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;09</span><span>칸국제광고제 한국대표 선발전(YLC) 사이버 부문 &mdash; 금상<em class=&quot;src&quot;>한국방송광고진흥공사</em></span>"><span class="yr">&rsquo;09</span><span>Cannes Young Lions Korea (YLC), Cyber &mdash; Gold<em class="src">KOBACO</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;06</span><span>한국도로공사 광고공모전 &mdash; 장려상<em class=&quot;src&quot;>한국도로공사</em></span>"><span class="yr">&rsquo;06</span><span>Korea Expressway Ad Contest &mdash; Honorable Mention<em class="src">Korea Expressway Corp.</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;05</span><span>KT&amp;G 상상예찬 광고&amp;마케팅리그 광고 부문 &mdash; 최우수상<em class=&quot;src&quot;>한국담배공사(KT&amp;G)</em></span>"><span class="yr">&rsquo;05</span><span>KT&amp;G Sangsang Ad &amp; Marketing League, Ad &mdash; Top Prize<em class="src">KT&amp;G</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;04</span><span>KT&amp;G 광고공모전 &mdash; 동상<em class=&quot;src&quot;>한국담배공사(KT&amp;G)</em></span>"><span class="yr">&rsquo;04</span><span>KT&amp;G Ad Contest &mdash; Bronze<em class="src">KT&amp;G</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;02</span><span>전국 컴퓨터아트공모전 &mdash; 금상<em class=&quot;src&quot;>진주시</em></span>"><span class="yr">&rsquo;02</span><span>National Computer Art Contest &mdash; Gold<em class="src">Jinju City</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;01</span><span>전국 문화재사랑 홈페이지 공모전 &mdash; 금상<em class=&quot;src&quot;>대한민국 문화재청</em></span>"><span class="yr">&rsquo;01</span><span>National Heritage Website Contest &mdash; Gold<em class="src">Cultural Heritage Administration</em></span></li>
           </ul>
         </div>
         <div>
-          <h3 class="sub rv" data-ko="특허">Patents</h3>
+          <h3 class="sub rv" data-ko="특허 &middot; 플랫폼 개발">Patents &amp; Platforms</h3>
           <ul class="list">
-            <li class="rv" data-ko="<span class=&quot;yr&quot;>UX</span><span>메타데이터 연동 콘텐츠 제공 방법</span>"><span class="yr">UX</span><span>Content delivery linked with metadata</span></li>
-            <li class="rv" data-ko="<span class=&quot;yr&quot;>UX</span><span>종속 주체 입력에 의한 전자 게시물 생성 방법</span>"><span class="yr">UX</span><span>Creating posts by subordinate-subject input</span></li>
-            <li class="rv" data-ko="<span class=&quot;yr&quot;>UX</span><span>앱 광고 영역 호출을 통한 광고 시스템</span>"><span class="yr">UX</span><span>Ad system via in-app ad-area calls</span></li>
-            <li class="rv" data-ko="<span class=&quot;yr&quot;>BM</span><span>스마트폰 충전독 &mdash; 비즈니스 모델 &amp; 제품 디자인</span>"><span class="yr">BM</span><span>Smartphone charging dock &mdash; business model &amp; product design</span></li>
-            <li class="rv" data-ko="<span class=&quot;yr&quot;>UI</span><span>화상디자인이 표시된 휴대용 단말기 (&times;2)</span>"><span class="yr">UI</span><span>Portable terminal GUI design (&times;2)</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;21</span><span>전자 게시물 생성 방법 &mdash; UX 특허<em class=&quot;src&quot;>반려동물 꼬리 &middot; 1-2020-014519-0</em></span>"><span class="yr">&rsquo;21</span><span>Creating electronic posts &mdash; UX patent<em class="src">Cori &middot; 1-2020-014519-0</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;21</span><span>메타데이터 연동 콘텐츠 제공 방법 &mdash; UX 특허<em class=&quot;src&quot;>반려동물 꼬리 &middot; 1-2020-014519-0</em></span>"><span class="yr">&rsquo;21</span><span>Content delivery linked with metadata &mdash; UX patent<em class="src">Cori &middot; 1-2020-014519-0</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;21</span><span>화상디자인이 표시된 휴대용 단말기 (&times;2) &mdash; UI 디자인 특허<em class=&quot;src&quot;>반려동물 꼬리</em></span>"><span class="yr">&rsquo;21</span><span>Portable terminal GUI design (&times;2) &mdash; UI design patent<em class="src">Cori</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;14</span><span>스마트폰 앱의 광고 영역 호출을 통한 광고시스템 및 그 방법 &mdash; UX 특허<em class=&quot;src&quot;>대한민국 10-2014-0065997</em></span>"><span class="yr">&rsquo;14</span><span>Ad system via in-app ad-area calls &mdash; UX patent<em class="src">KR 10-2014-0065997</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;14</span><span>충전독 &mdash; 디자인 특허<em class=&quot;src&quot;>대한민국 10-2014-0065997</em></span>"><span class="yr">&rsquo;14</span><span>Charging dock &mdash; design patent<em class="src">KR 10-2014-0065997</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;14</span><span>스마트폰 충전독 충전을 통한 비즈니스 &mdash; BM 특허<em class=&quot;src&quot;>대한민국 30-2014-0026753</em></span>"><span class="yr">&rsquo;14</span><span>Business via smartphone dock charging &mdash; BM patent<em class="src">KR 30-2014-0026753</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;13</span><span>롯데카드 이메일 명세서 광고 플랫폼 &mdash; 개발<em class=&quot;src&quot;>대홍기획</em></span>"><span class="yr">&rsquo;13</span><span>Lotte Card e-statement ad platform &mdash; development<em class="src">Daehong</em></span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;13</span><span>쇼핑몰 간접광고(PPL) 플랫폼 모인(moin) &mdash; 개발<em class=&quot;src&quot;>대홍기획</em></span>"><span class="yr">&rsquo;13</span><span>Shopping-mall PPL platform &lsquo;moin&rsquo; &mdash; development<em class="src">Daehong</em></span></li>
           </ul>
           <h3 class="sub rv" style="margin-top:36px" data-ko="자격">Certifications</h3>
           <ul class="list">
@@ -719,7 +781,7 @@
     const oc = document.createElement('canvas');
     oc.width = Math.max(1, Math.round(W)); oc.height = Math.max(1, Math.round(H));
     const c2 = oc.getContext('2d');
-    const fam = '"Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif';
+    const fam = '"Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif';
     const lines = W / H < 0.9 ? TEXT_LINES_TALL : TEXT_LINES_WIDE;
     c2.font = `400 100px ${fam}`;
     const widest = Math.max(...lines.map(t => c2.measureText(t).width));
