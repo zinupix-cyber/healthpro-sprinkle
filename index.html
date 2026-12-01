@@ -321,13 +321,15 @@
   .effects .fx-num { font-size: 11px; opacity: .65; font-variant-numeric: tabular-nums; }
   .effects .fx::after {
     content: "";
-    width: 0;
+    width: 18px;            /* space is always reserved so items never shift when the selection moves */
     height: 1px;
     background: currentColor;
-    transition: width .25s ease;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform .25s ease;
   }
-  .effects .fx[aria-current="true"] { color: var(--ink); font-weight: 600; }
-  .effects .fx[aria-current="true"]::after { width: 18px; }
+  .effects .fx[aria-current="true"] { color: var(--ink); text-shadow: 0 0 .01px currentColor, .35px 0 0 currentColor; } /* bolder look without changing width */
+  .effects .fx[aria-current="true"]::after { transform: scaleX(1); }
   .controls {
     position: fixed;
     left: calc(env(safe-area-inset-left, 0px) + 20px);
@@ -464,6 +466,26 @@
     .view[data-view="recognition"] .list li { grid-template-columns: 2.6rem minmax(0, 1fr); gap: 2px 14px; padding: 12px 0; }
     .view[data-view="recognition"] .list .src { grid-column: 2; text-align: left; }
   }
+
+  /* phones held sideways: short screens get a compact home and lighter page titles */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .view {
+      padding: calc(env(safe-area-inset-top, 0px) + 16px) calc(env(safe-area-inset-right, 0px) + 72px) calc(env(safe-area-inset-bottom, 0px) + 84px) calc(env(safe-area-inset-left, 0px) + 22px);
+    }
+    .view .col { padding-right: 0; }
+    .view-home .display { font-size: min(15vh, 64px); margin-bottom: 8px; }
+    .view-home .role { font-size: 12px; margin-bottom: 12px; }
+    .view-home .role br { display: none; }
+    .pages { gap: 0; }
+    .pages a { font-size: min(6.6vh, 26px); line-height: 1.1; padding: 2px 0; }
+    .effects { margin-top: 12px; gap: 0 16px; max-width: 70vw; }
+    .effects .fx { padding: 5px 0; font-size: 12px; }
+    .page-title { font-size: min(14vh, 56px); margin-bottom: 20px; }
+    .back { margin-bottom: 12px; }
+    .lead { font-size: 18px; }
+    .controls { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); left: calc(env(safe-area-inset-left, 0px) + 16px); }
+    .theme-btn, .lang-btn { top: calc(env(safe-area-inset-top, 0px) + 12px); }
+  }
 </style>
 </head>
 <body>
@@ -474,7 +496,7 @@
   <section class="view view-home" data-view="home" aria-label="Home">
     <div class="col">
       <h1 class="display split" tabindex="-1">Steve Choo</h1>
-      <p class="role rv" data-ko="프린시플 프로덕트 디자이너<br>&amp; AX/DX 아키텍트">Principal Product Designer<br>&amp; AX/DX Architect</p>
+      <p class="role rv" data-ko="프린시플 프로덕트 디자이너 <br>&amp; AX/DX 아키텍트">Principal Product Designer <br>&amp; AX/DX Architect</p>
       <nav class="pages rv" aria-label="Pages">
         <a href="#about" data-ko='<span class="n">01</span>소개<span class="arr">&rarr;</span>'><span class="n">01</span>About<span class="arr">&rarr;</span></a>
         <a href="#experience" data-ko='<span class="n">02</span>경력<span class="arr">&rarr;</span>'><span class="n">02</span>Experience<span class="arr">&rarr;</span></a>
@@ -790,8 +812,8 @@
     const lines = W / H < 0.9 ? TEXT_LINES_TALL : TEXT_LINES_WIDE;
     c2.font = `400 100px ${fam}`;
     const widest = Math.max(...lines.map(t => c2.measureText(t).width));
-    const fs = Math.min((W * 0.86 * 100) / widest, (H * 0.3) / lines.length);
-    const midY = H * (lines.length > 1 ? 0.76 : 0.78); // sit below the home menu
+    const fs = Math.min((W * 0.86 * 100) / widest, (H * (H < 500 ? 0.2 : 0.3)) / lines.length);
+    const midY = H * (lines.length > 1 ? 0.76 : (H < 500 ? 0.86 : 0.78)); // sit below the home menu
     c2.font = `400 ${fs}px ${fam}`;
     c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillStyle = '#000';
     const lh = fs * 0.98;
