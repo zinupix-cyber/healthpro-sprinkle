@@ -6,7 +6,7 @@
 <title>Steve Choo — Principal Product Designer & AX/DX Architect</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;500;600&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #F2F2F0;
@@ -82,7 +82,7 @@
   .view-home nav { pointer-events: auto; width: fit-content; max-width: 100%; } /* only the links catch clicks, the rest reaches the canvas */
   .display {
     margin: 0;
-    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif;
     font-weight: 400;
     font-size: clamp(48px, 9vw, 132px);
     line-height: 0.9;
@@ -94,7 +94,7 @@
   .view-home .display { margin-bottom: 22px; }
   .role {
     margin: 0 0 36px;
-    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace;
     font-weight: 500;
     font-size: clamp(14px, 1.4vw, 19px);
     line-height: 1.4;
@@ -106,7 +106,7 @@
     align-items: baseline;
     gap: 14px;
     padding: 2px 0;
-    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif;
     font-size: clamp(24px, 2.8vw, 38px);
     line-height: 1.15;
     letter-spacing: -0.01em;
@@ -115,7 +115,7 @@
     transition: transform .35s cubic-bezier(.2,.8,.2,1), color .2s ease;
   }
   .pages a .n {
-    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace;
     font-size: 12px;
     letter-spacing: 0;
     color: var(--muted);
@@ -130,7 +130,7 @@
     display: inline-flex;
     gap: 8px;
     margin-bottom: 26px;
-    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace;
     font-size: 12px;
     letter-spacing: .04em;
     color: var(--muted);
@@ -139,7 +139,7 @@
   .back:hover { color: var(--ink); }
   .page-title { font-size: clamp(40px, 8vw, 120px); margin-bottom: 36px; }
   .body {
-    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace;
     font-size: clamp(13px, 1.05vw, 15px);
     line-height: 1.7;
     color: color-mix(in srgb, var(--ink) 90%, transparent);
@@ -150,7 +150,7 @@
   .lead {
     max-width: 30ch;
     margin: 0 0 22px !important;
-    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif;
     font-size: clamp(20px, 2.4vw, 32px);
     line-height: 1.2;
     letter-spacing: -0.01em;
@@ -163,7 +163,7 @@
   .pillar .n, .tag { display: block; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
   .pillar h3, .timeline h3, .sub {
     margin: 0 0 6px;
-    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif;
     font-weight: 400;
     font-size: clamp(17px, 1.6vw, 21px);
     line-height: 1.2;
@@ -173,7 +173,7 @@
   .quote {
     max-width: 24ch;
     margin: 0 !important;
-    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif;
     font-size: clamp(22px, 2.8vw, 38px);
     line-height: 1.15;
     color: color-mix(in srgb, var(--ink) var(--type-alpha), transparent);
@@ -195,7 +195,7 @@
   .list .yr { color: var(--muted); font-variant-numeric: tabular-nums; }
   .contact-links { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 48px; }
   .big-link {
-    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif;
     font-size: clamp(24px, 3.6vw, 50px);
     line-height: 1.1;
     letter-spacing: -0.015em;
@@ -214,13 +214,13 @@
     align-items: baseline;
     gap: 12px;
     margin-top: 60px;
-    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif;
     font-size: clamp(20px, 2.2vw, 28px);
     text-decoration: none;
     color: color-mix(in srgb, var(--ink) var(--type-alpha), transparent);
     transition: transform .35s cubic-bezier(.2,.8,.2,1);
   }
-  .next span { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); }
+  .next span { font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); }
   .next:hover { transform: translateX(10px); }
 
   /* page transitions: letters rise in, blocks follow in a stagger */
@@ -258,14 +258,14 @@
     background: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace;
     font-size: 13px;
     letter-spacing: 0.01em;
     color: var(--muted);
     transition: color .2s ease;
   }
   .effects .fx:hover { color: var(--ink); }
-  .effects .fx-label { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 11px; color: var(--muted); margin-right: 2px; }
+  .effects .fx-label { font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace; font-size: 11px; color: var(--muted); margin-right: 2px; }
   .effects .fx-num { font-size: 11px; opacity: .65; font-variant-numeric: tabular-nums; }
   .effects .fx::after {
     content: "";
@@ -333,6 +333,16 @@
     right: calc(env(safe-area-inset-right, 0px) + 20px);
     z-index: 3;
   }
+  .lang-btn {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 20px);
+    right: calc(env(safe-area-inset-right, 0px) + 68px);
+    z-index: 3;
+    font-family: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .04em;
+  }
   .theme-btn .i-sun { display: none; }
   .theme-btn[data-mode="dark"] .i-sun { display: block; }
   .theme-btn[data-mode="dark"] .i-moon { display: none; }
@@ -390,6 +400,7 @@
   @media (max-width: 640px), (hover: none) {
     .view { padding: calc(env(safe-area-inset-top, 0px) + 24px) 22px calc(env(safe-area-inset-bottom, 0px) + 110px); }
     .view .col { padding-right: 50px; }
+    .view-home .display { font-size: min(10.5vw, 48px); }
     .view-home .display { margin-bottom: 16px; }
     .timeline li { grid-template-columns: 1fr; gap: 2px; }
     .meta { grid-template-columns: 1fr; gap: 2px; }
@@ -405,18 +416,18 @@
   <section class="view view-home" data-view="home" aria-label="Home">
     <div class="col">
       <h1 class="display split" tabindex="-1">Steve Choo</h1>
-      <p class="role rv">Principal Product Designer<br>&amp; AX/DX Architect</p>
+      <p class="role rv" data-ko="프린시플 프로덕트 디자이너<br>&amp; AX/DX 아키텍트">Principal Product Designer<br>&amp; AX/DX Architect</p>
       <nav class="pages rv" aria-label="Pages">
-        <a href="#about"><span class="n">01</span>About<span class="arr">&rarr;</span></a>
-        <a href="#experience"><span class="n">02</span>Experience<span class="arr">&rarr;</span></a>
-        <a href="#recognition"><span class="n">03</span>Recognition<span class="arr">&rarr;</span></a>
-        <a href="#contact"><span class="n">04</span>Contact<span class="arr">&rarr;</span></a>
+        <a href="#about" data-ko='<span class="n">01</span>소개<span class="arr">&rarr;</span>'><span class="n">01</span>About<span class="arr">&rarr;</span></a>
+        <a href="#experience" data-ko='<span class="n">02</span>경력<span class="arr">&rarr;</span>'><span class="n">02</span>Experience<span class="arr">&rarr;</span></a>
+        <a href="#recognition" data-ko='<span class="n">03</span>수상 · 특허<span class="arr">&rarr;</span>'><span class="n">03</span>Recognition<span class="arr">&rarr;</span></a>
+        <a href="#contact" data-ko='<span class="n">04</span>연락처<span class="arr">&rarr;</span>'><span class="n">04</span>Contact<span class="arr">&rarr;</span></a>
       </nav>
       <nav class="effects rv" aria-label="모션 효과">
-        <button type="button" class="fx" data-fx="sprinkle" aria-current="true"><span class="fx-num">01</span>Sprinkles</button>
-        <button type="button" class="fx" data-fx="gumball" aria-current="false"><span class="fx-num">02</span>Gumballs</button>
-        <button type="button" class="fx" data-fx="vine" aria-current="false"><span class="fx-num">03</span>Tendrils</button>
-        <button type="button" class="fx" data-fx="needle" aria-current="false"><span class="fx-num">04</span>Needles</button>
+        <button type="button" class="fx" data-fx="sprinkle" aria-current="true" data-ko='<span class="fx-num">01</span>스프링클'><span class="fx-num">01</span>Sprinkles</button>
+        <button type="button" class="fx" data-fx="gumball" aria-current="false" data-ko='<span class="fx-num">02</span>검볼'><span class="fx-num">02</span>Gumballs</button>
+        <button type="button" class="fx" data-fx="vine" aria-current="false" data-ko='<span class="fx-num">03</span>덩굴'><span class="fx-num">03</span>Tendrils</button>
+        <button type="button" class="fx" data-fx="needle" aria-current="false" data-ko='<span class="fx-num">04</span>바늘'><span class="fx-num">04</span>Needles</button>
       </nav>
     </div>
   </section>
@@ -425,17 +436,17 @@
   <section class="view" data-view="about" aria-label="About" hidden>
     <div class="col body">
       <a class="back rv" href="#home">&larr; Steve Choo</a>
-      <h2 class="display page-title split" tabindex="-1">About</h2>
-      <p class="lead rv">20 yrs bridging complex tech to human experience &mdash; with logic and creative copywriting.</p>
-      <p class="intro-copy rv">Product designer and creative director who designs the logic behind business complexity. I turn the friction points where users, technology and business meet into clear, workable experiences &mdash; and ship them.</p>
+      <h2 class="display page-title split" tabindex="-1" data-ko="소개">About</h2>
+      <p class="lead rv" data-ko="크리에이티비티의 세계를, 남다른 각도로 바라봅니다.">I look through the world of Creativity with a different angle.</p>
+      <p class="intro-copy rv" data-ko="비즈니스의 복잡성을 디자인의 논리로 설계하는 프로덕트 디자이너이자 크리에이티브 디렉터. 사용자와 기술, 비즈니스가 만나는 접점의 페인포인트를 가장 현실적이고 효율적인 논리로 풀어내고, 상용화까지 완성합니다.">Product designer and creative director who designs the logic behind business complexity. I turn the friction points where users, technology and business meet into clear, workable experiences &mdash; and ship them.</p>
       <div class="pillars">
-        <div class="pillar rv"><span class="n">01</span><h3>Global enterprise SaaS</h3><p>Leading end-to-end UX for Hanwha Vision&rsquo;s HealthPro, from IA and design system to its U.S. launch and global rollout.</p></div>
-        <div class="pillar rv"><span class="n">02</span><h3>AX / DX in practice</h3><p>Led retail DX at Doosan (RPA, AI, IoT) and built new-tech platforms across fintech, insurtech, pet-tech and metaverse.</p></div>
-        <div class="pillar rv"><span class="n">03</span><h3>Data over intuition</h3><p>Google Analytics Qualified. CTR and usage data drive each round of usability improvement.</p></div>
-        <div class="pillar rv"><span class="n">04</span><h3>Proven by IP</h3><p>UX/UI patents and creative &amp; tech awards back the logic of the work.</p></div>
+        <div class="pillar rv" data-ko="<span class=&quot;n&quot;>01</span><h3>글로벌 엔터프라이즈 SaaS</h3><p>한화비전 HealthPro의 IA와 디자인 시스템부터 미국 런칭, 글로벌 확장까지 UX 전 과정을 총괄합니다.</p>"><span class="n">01</span><h3>Global enterprise SaaS</h3><p>Leading end-to-end UX for Hanwha Vision&rsquo;s HealthPro, from IA and design system to its U.S. launch and global rollout.</p></div>
+        <div class="pillar rv" data-ko="<span class=&quot;n&quot;>02</span><h3>실행하는 AX / DX</h3><p>두산 유통 부문 DX(RPA·AI·IoT)를 이끌었고, 핀테크·인슈어테크·펫테크·메타버스 신기술 플랫폼을 빌딩했습니다.</p>"><span class="n">02</span><h3>AX / DX in practice</h3><p>Led retail DX at Doosan (RPA, AI, IoT) and built new-tech platforms across fintech, insurtech, pet-tech and metaverse.</p></div>
+        <div class="pillar rv" data-ko="<span class=&quot;n&quot;>03</span><h3>직관보다 데이터</h3><p>Google Analytics Qualified. CTR과 사용 패턴 데이터로 사용성을 개선합니다.</p>"><span class="n">03</span><h3>Data over intuition</h3><p>Google Analytics Qualified. CTR and usage data drive each round of usability improvement.</p></div>
+        <div class="pillar rv" data-ko="<span class=&quot;n&quot;>04</span><h3>특허로 증명</h3><p>다수의 UX/UI 특허와 크리에이티브·기술 어워드가 설계의 정당성을 뒷받침합니다.</p>"><span class="n">04</span><h3>Proven by IP</h3><p>UX/UI patents and creative &amp; tech awards back the logic of the work.</p></div>
       </div>
-      <p class="quote rv">&ldquo;Design is what turns a business&rsquo;s possibilities into reality.&rdquo;</p>
-      <a class="next rv" href="#experience"><span>02</span>Experience &rarr;</a>
+      <p class="quote rv" data-ko="&ldquo;디자인은 결국 비즈니스의 가능성을 현실로 만드는 일입니다.&rdquo;">&ldquo;Design is what turns a business&rsquo;s possibilities into reality.&rdquo;</p>
+      <a class="next rv" href="#experience" data-ko="<span>02</span>경력 &rarr;"><span>02</span>Experience &rarr;</a>
     </div>
   </section>
 
@@ -443,18 +454,18 @@
   <section class="view" data-view="experience" aria-label="Experience" hidden>
     <div class="col body">
       <a class="back rv" href="#home">&larr; Steve Choo</a>
-      <h2 class="display page-title split" tabindex="-1">Experience</h2>
+      <h2 class="display page-title split" tabindex="-1" data-ko="경력">Experience</h2>
       <ol class="timeline">
-        <li class="rv"><span class="yr">2022 &mdash; Now</span><div><h3>Hanwha Vision</h3><p class="r">Principal Designer &middot; UX Design Team</p><p>Leads UX for HealthPro, a global B2B SaaS for monitoring security devices across multi-site deployments, and its client HealthPro Bridge. Built the design system and 7-language copy guidelines; drove the U.S. launch and phased global rollout through paid licenses.</p></div></li>
-        <li class="rv"><span class="yr">2021 &mdash; 2022</span><div><h3>KT &middot; Genie Music</h3><p class="r">Design Team Lead &middot; Brand &amp; Platform</p><p>Led Genie app 5.5.0: personalized charts lifted chart usage by 250%+. Also STAYG live-concert platform and 2022 Genie Music Awards creative.</p></div></li>
-        <li class="rv"><span class="yr">2019 &mdash; 2021</span><div><h3>Goodrich &middot; Cori</h3><p class="r">Senior Manager &middot; UX/UI/BX</p><p>Built pet-tech platform Cori 1.0/2.0 &mdash; 150K downloads in two months, two UX patents &mdash; and insurtech platform Goodrich 3.0 with O2O and B2B services.</p></div></li>
-        <li class="rv"><span class="yr">2019</span><div><h3>Cheil PengTai</h3><p class="r">Creative Director</p><p>Digital campaigns and e-commerce for Samsung Galaxy Fold, BESPOKE and Lifestyle TV; one site for HARMAN&rsquo;s eight audio brands.</p></div></li>
-        <li class="rv"><span class="yr">2016 &mdash; 2018</span><div><h3>Doosan</h3><p class="r">Senior Product Designer</p><p>Renewed the Doota Duty Free platform (KR/CN, web and app). Retail lead in the DX task force: five RPA PoCs, three deployed with UiPath.</p></div></li>
-        <li class="rv"><span class="yr">2016</span><div><h3>KAIST &middot; ID+IM Lab</h3><p class="r">UX Designer</p><p>Concept and product design: a fine-dust visualizing clock, a women&rsquo;s safety band, an O2O charging cart.</p></div></li>
-        <li class="rv"><span class="yr">2004 &mdash; 2016</span><div><h3>Daehong Communications</h3><p class="r">Creative Director</p><p>Twelve years of digital creative: Lotte Group retail media lead and campaigns for Indofood, Lotte Mart Indonesia, Huawei, Infiniti and Nexon.</p></div></li>
-        <li class="rv"><span class="yr">2004</span><div><h3>CJ Internet</h3><p class="r">UI Designer</p><p>UI and launch promotions for the portal MYM.net.</p></div></li>
+        <li class="rv" data-ko="<span class=&quot;yr&quot;>2022 &mdash; 현재</span><div><h3>한화비전</h3><p class=&quot;r&quot;>프린시플 디자이너 &middot; UX디자인팀</p><p>멀티사이트 보안 장비를 원격 모니터링하는 글로벌 B2B SaaS HealthPro와 클라이언트 HealthPro Bridge의 UX를 총괄. 디자인 시스템과 7개 언어 카피 가이드를 정립하고, 미국 런칭과 단계적 글로벌 확장으로 유료 라이선스 매출을 이끌었습니다.</p></div>"><span class="yr">2022 &mdash; Now</span><div><h3>Hanwha Vision</h3><p class="r">Principal Designer &middot; UX Design Team</p><p>Leads UX for HealthPro, a global B2B SaaS for monitoring security devices across multi-site deployments, and its client HealthPro Bridge. Built the design system and 7-language copy guidelines; drove the U.S. launch and phased global rollout through paid licenses.</p></div></li>
+        <li class="rv" data-ko="<span class=&quot;yr&quot;>2021 &mdash; 2022</span><div><h3>KT &middot; 지니뮤직</h3><p class=&quot;r&quot;>디자인팀장 &middot; 브랜드 &amp; 플랫폼</p><p>지니 앱 5.5.0 메이저 업데이트 주도: 개인화 차트로 차트 사용률 250% 이상 증가. STAYG 실시간 공연 플랫폼과 2022 지니뮤직어워드 크리에이티브 총괄.</p></div>"><span class="yr">2021 &mdash; 2022</span><div><h3>KT &middot; Genie Music</h3><p class="r">Design Team Lead &middot; Brand &amp; Platform</p><p>Led Genie app 5.5.0: personalized charts lifted chart usage by 250%+. Also STAYG live-concert platform and 2022 Genie Music Awards creative.</p></div></li>
+        <li class="rv" data-ko="<span class=&quot;yr&quot;>2019 &mdash; 2021</span><div><h3>굿리치 &middot; 꼬리</h3><p class=&quot;r&quot;>차장 &middot; UX/UI/BX</p><p>펫테크 플랫폼 꼬리 1.0/2.0 구축 &mdash; 출시 2개월 15만 다운로드, UX 특허 2건 &mdash; 인슈어테크 플랫폼 굿리치 3.0과 O2O·B2B 서비스 구축.</p></div>"><span class="yr">2019 &mdash; 2021</span><div><h3>Goodrich &middot; Cori</h3><p class="r">Senior Manager &middot; UX/UI/BX</p><p>Built pet-tech platform Cori 1.0/2.0 &mdash; 150K downloads in two months, two UX patents &mdash; and insurtech platform Goodrich 3.0 with O2O and B2B services.</p></div></li>
+        <li class="rv" data-ko="<span class=&quot;yr&quot;>2019</span><div><h3>제일펭타이</h3><p class=&quot;r&quot;>크리에이티브 디렉터</p><p>삼성전자 갤럭시 폴드·비스포크·라이프스타일TV 디지털 캠페인과 이커머스, 하만 8개 오디오 브랜드 통합 사이트.</p></div>"><span class="yr">2019</span><div><h3>Cheil PengTai</h3><p class="r">Creative Director</p><p>Digital campaigns and e-commerce for Samsung Galaxy Fold, BESPOKE and Lifestyle TV; one site for HARMAN&rsquo;s eight audio brands.</p></div></li>
+        <li class="rv" data-ko="<span class=&quot;yr&quot;>2016 &mdash; 2018</span><div><h3>두산</h3><p class=&quot;r&quot;>시니어 프로덕트 디자이너</p><p>두타면세점 플랫폼(국/중문, PC·앱) 리뉴얼. DX TF 유통 부문 리더로 RPA PoC 5건, UiPath 기반 3건 구축.</p></div>"><span class="yr">2016 &mdash; 2018</span><div><h3>Doosan</h3><p class="r">Senior Product Designer</p><p>Renewed the Doota Duty Free platform (KR/CN, web and app). Retail lead in the DX task force: five RPA PoCs, three deployed with UiPath.</p></div></li>
+        <li class="rv" data-ko="<span class=&quot;yr&quot;>2016</span><div><h3>KAIST &middot; ID+IM Lab</h3><p class=&quot;r&quot;>UX 디자이너</p><p>미세먼지 시각화 시계, 여성 안전팔찌, O2O 충전카트 컨셉·제품 디자인.</p></div>"><span class="yr">2016</span><div><h3>KAIST &middot; ID+IM Lab</h3><p class="r">UX Designer</p><p>Concept and product design: a fine-dust visualizing clock, a women&rsquo;s safety band, an O2O charging cart.</p></div></li>
+        <li class="rv" data-ko="<span class=&quot;yr&quot;>2004 &mdash; 2016</span><div><h3>대홍기획</h3><p class=&quot;r&quot;>크리에이티브 디렉터</p><p>12년간 디지털 크리에이티브: 롯데그룹 유통 미디어 총괄, 인도푸드·롯데마트 인도네시아·화웨이·인피니티·넥슨 캠페인.</p></div>"><span class="yr">2004 &mdash; 2016</span><div><h3>Daehong Communications</h3><p class="r">Creative Director</p><p>Twelve years of digital creative: Lotte Group retail media lead and campaigns for Indofood, Lotte Mart Indonesia, Huawei, Infiniti and Nexon.</p></div></li>
+        <li class="rv" data-ko="<span class=&quot;yr&quot;>2004</span><div><h3>CJ인터넷</h3><p class=&quot;r&quot;>UI 디자이너</p><p>감성포털 MYM.net UI와 런칭 프로모션.</p></div>"><span class="yr">2004</span><div><h3>CJ Internet</h3><p class="r">UI Designer</p><p>UI and launch promotions for the portal MYM.net.</p></div></li>
       </ol>
-      <a class="next rv" href="#recognition"><span>03</span>Recognition &rarr;</a>
+      <a class="next rv" href="#recognition" data-ko="<span>03</span>수상 · 특허 &rarr;"><span>03</span>Recognition &rarr;</a>
     </div>
   </section>
 
@@ -462,38 +473,38 @@
   <section class="view" data-view="recognition" aria-label="Recognition" hidden>
     <div class="col body">
       <a class="back rv" href="#home">&larr; Steve Choo</a>
-      <h2 class="display page-title split" tabindex="-1">Recognition</h2>
+      <h2 class="display page-title split" tabindex="-1" data-ko="수상 · 특허">Recognition</h2>
       <div class="cols2">
         <div>
-          <h3 class="sub rv">Awards</h3>
+          <h3 class="sub rv" data-ko="수상">Awards</h3>
           <ul class="list">
-            <li class="rv"><span class="yr">&rsquo;22</span><span>LG CNS DX Ideas Contest &mdash; Winner</span></li>
-            <li class="rv"><span class="yr">&rsquo;21</span><span>Korea Public Service Ad Festival &mdash; Gold (KOBACO)</span></li>
-            <li class="rv"><span class="yr">&rsquo;21</span><span>Human Technology Award &mdash; Excellence (Cori)</span></li>
-            <li class="rv"><span class="yr">&rsquo;15</span><span>Creative Design Award &mdash; Bronze (MSIP)</span></li>
-            <li class="rv"><span class="yr">&rsquo;14</span><span>Google Partners All-Stars &mdash; Winner</span></li>
-            <li class="rv"><span class="yr">&rsquo;14</span><span>Ad of the Year, SP &mdash; Grand Prize (UNICEF)</span></li>
-            <li class="rv"><span class="yr">&rsquo;13</span><span>AD STARS &mdash; Finalist</span></li>
-            <li class="rv"><span class="yr">&rsquo;09</span><span>Cannes Young Lions Korea, Cyber &mdash; Gold</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;22</span><span>LG CNS DX 아이디어 공모전 &mdash; 우승</span>"><span class="yr">&rsquo;22</span><span>LG CNS DX Ideas Contest &mdash; Winner</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;21</span><span>대한민국공익광고제 &mdash; 일반부 금상 (KOBACO)</span>"><span class="yr">&rsquo;21</span><span>Korea Public Service Ad Festival &mdash; Gold (KOBACO)</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;21</span><span>휴먼테크놀로지 어워드 &mdash; 이용자 부문 우수상 (꼬리)</span>"><span class="yr">&rsquo;21</span><span>Human Technology Award &mdash; Excellence (Cori)</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;15</span><span>창조 디자인 어워드 &mdash; 동상 (미래창조과학부)</span>"><span class="yr">&rsquo;15</span><span>Creative Design Award &mdash; Bronze (MSIP)</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;14</span><span>Google Partners All-Stars &mdash; 우승</span>"><span class="yr">&rsquo;14</span><span>Google Partners All-Stars &mdash; Winner</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;14</span><span>올해의 광고상 SP부문 &mdash; 대상 (유니세프)</span>"><span class="yr">&rsquo;14</span><span>Ad of the Year, SP &mdash; Grand Prize (UNICEF)</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;13</span><span>AD STARS &mdash; 파이널리스트</span>"><span class="yr">&rsquo;13</span><span>AD STARS &mdash; Finalist</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>&rsquo;09</span><span>칸 국제광고제 한국대표 선발전 사이버부문 &mdash; 금상</span>"><span class="yr">&rsquo;09</span><span>Cannes Young Lions Korea, Cyber &mdash; Gold</span></li>
           </ul>
         </div>
         <div>
-          <h3 class="sub rv">Patents</h3>
+          <h3 class="sub rv" data-ko="특허">Patents</h3>
           <ul class="list">
-            <li class="rv"><span class="yr">UX</span><span>Content delivery linked with metadata</span></li>
-            <li class="rv"><span class="yr">UX</span><span>Creating posts by subordinate-subject input</span></li>
-            <li class="rv"><span class="yr">UX</span><span>Ad system via in-app ad-area calls</span></li>
-            <li class="rv"><span class="yr">BM</span><span>Smartphone charging dock &mdash; business model &amp; product design</span></li>
-            <li class="rv"><span class="yr">UI</span><span>Portable terminal GUI design (&times;2)</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>UX</span><span>메타데이터 연동 콘텐츠 제공 방법</span>"><span class="yr">UX</span><span>Content delivery linked with metadata</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>UX</span><span>종속 주체 입력에 의한 전자 게시물 생성 방법</span>"><span class="yr">UX</span><span>Creating posts by subordinate-subject input</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>UX</span><span>앱 광고 영역 호출을 통한 광고 시스템</span>"><span class="yr">UX</span><span>Ad system via in-app ad-area calls</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>BM</span><span>스마트폰 충전독 &mdash; 비즈니스 모델 &amp; 제품 디자인</span>"><span class="yr">BM</span><span>Smartphone charging dock &mdash; business model &amp; product design</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>UI</span><span>화상디자인이 표시된 휴대용 단말기 (&times;2)</span>"><span class="yr">UI</span><span>Portable terminal GUI design (&times;2)</span></li>
           </ul>
-          <h3 class="sub rv" style="margin-top:36px">Certifications</h3>
+          <h3 class="sub rv" style="margin-top:36px" data-ko="자격">Certifications</h3>
           <ul class="list">
             <li class="rv"><span class="yr">GA</span><span>Google Analytics Qualified</span></li>
-            <li class="rv"><span class="yr">CAD</span><span>Craftsman CAD &mdash; Mechanical &amp; Architectural</span></li>
+            <li class="rv" data-ko="<span class=&quot;yr&quot;>CAD</span><span>전산응용기계제도 &middot; 건축제도 기능사</span>"><span class="yr">CAD</span><span>Craftsman CAD &mdash; Mechanical &amp; Architectural</span></li>
           </ul>
         </div>
       </div>
-      <a class="next rv" href="#contact"><span>04</span>Contact &rarr;</a>
+      <a class="next rv" href="#contact" data-ko="<span>04</span>연락처 &rarr;"><span>04</span>Contact &rarr;</a>
     </div>
   </section>
 
@@ -501,22 +512,23 @@
   <section class="view" data-view="contact" aria-label="Contact" hidden>
     <div class="col body">
       <a class="back rv" href="#home">&larr; Steve Choo</a>
-      <h2 class="display page-title split" tabindex="-1">Contact</h2>
-      <p class="lead rv">Let&rsquo;s design what comes next in AX.</p>
+      <h2 class="display page-title split" tabindex="-1" data-ko="연락처">Contact</h2>
+      <p class="lead rv" data-ko="AX의 다음을 함께 설계해요.">Let&rsquo;s design what comes next in AX.</p>
       <div class="contact-links">
         <a class="big-link rv" href="mailto:zinupix@naver.com">zinupix@naver.com</a>
         <a class="big-link rv" href="https://www.linkedin.com/in/zinupix" target="_blank" rel="noopener">LinkedIn &nearr;</a>
       </div>
       <dl class="meta">
-        <dt class="rv">Based in</dt><dd class="rv">Seoul &middot; Incheon, Korea</dd>
-        <dt class="rv">Education</dt><dd class="rv">Kookmin University &mdash; M.A., Visual Design</dd>
-        <dt class="rv">Focus</dt><dd class="rv">Copywriting &middot; Product design &middot; Mobile design</dd>
+        <dt class="rv" data-ko="활동 지역">Based in</dt><dd class="rv" data-ko="서울 &middot; 성남">Seoul &middot; Seongnam, Korea</dd>
+        <dt class="rv" data-ko="학력">Education</dt><dd class="rv" data-ko="국민대학교 &mdash; 시각디자인 석사">Kookmin University &mdash; M.A., Visual Design</dd>
+        <dt class="rv" data-ko="전문 분야">Focus</dt><dd class="rv" data-ko="카피라이팅 &middot; 프로덕트 디자인 &middot; 모바일 디자인">Copywriting &middot; Product design &middot; Mobile design</dd>
       </dl>
-      <a class="next rv" href="#home"><span>00</span>Back to home &rarr;</a>
+      <a class="next rv" href="#home" data-ko="<span>00</span>처음으로 &rarr;"><span>00</span>Back to home &rarr;</a>
     </div>
   </section>
 </main>
 
+<button id="langBtn" class="icon-btn lang-btn" aria-label="한국어로 보기" title="한국어 / English">KO</button>
 <button id="themeBtn" class="icon-btn theme-btn" aria-label="테마 바꾸기" title="테마 바꾸기">
   <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>
   <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
@@ -682,7 +694,7 @@
     const oc = document.createElement('canvas');
     oc.width = Math.max(1, Math.round(W)); oc.height = Math.max(1, Math.round(H));
     const c2 = oc.getContext('2d');
-    const fam = '"Archivo Black", "Arial Black", Impact, sans-serif';
+    const fam = '"Archivo Black", "Black Han Sans", "Arial Black", Impact, sans-serif';
     const lines = W / H < 0.9 ? TEXT_LINES_TALL : TEXT_LINES_WIDE;
     c2.font = `400 100px ${fam}`;
     const widest = Math.max(...lines.map(t => c2.measureText(t).width));
@@ -796,7 +808,7 @@
   // ---------- pointer ----------
   const ptr = { x: -9999, y: -9999, lx: -9999, ly: -9999, vx: 0, vy: 0, inside: false, down: false, type: 'mouse' };
   function ptrPos(e) { ptr.x = e.clientX; ptr.y = e.clientY; ptr.type = e.pointerType || 'mouse'; }
-  window.addEventListener('pointermove', e => { ptrPos(e); ptr.inside = (ptr.type === 'mouse' && e.target === cvs) || ptr.down; });
+  window.addEventListener('pointermove', e => { ptrPos(e); ptr.inside = (ptr.type === 'mouse' && (e.target === cvs || !!(e.target.closest && e.target.closest('.view')))) || ptr.down; });
   cvs.addEventListener('pointerdown', e => {
     ptrPos(e); ptr.lx = ptr.x; ptr.ly = ptr.y;
     ptr.down = true; ptr.inside = true;
@@ -1886,7 +1898,7 @@
   };
 
   // split big titles into letters for the rise-in
-  document.querySelectorAll('.split').forEach(el => {
+  function splitTitle(el) {
     const text = el.textContent.trim();
     el.setAttribute('aria-label', text);
     el.textContent = '';
@@ -1902,7 +1914,8 @@
       el.appendChild(w);
       if (wi < all.length - 1) el.appendChild(document.createTextNode(' '));
     });
-  });
+  }
+  document.querySelectorAll('.split').forEach(splitTitle);
   Object.values(views).forEach(v => v.querySelectorAll('.rv').forEach((el, i) => el.style.setProperty('--i', Math.min(i, 16))));
 
   let current = null, timer = 0;
@@ -1911,7 +1924,7 @@
     if (next === current) return;
     const prev = current;
     current = next;
-    document.title = TITLES[next.dataset.view] || TITLES.home;
+    document.title = ((typeof lang !== 'undefined' && lang === 'ko') ? TITLES_KO : TITLES)[next.dataset.view] || TITLES.home;
     window.dispatchEvent(new CustomEvent('pagechange', { detail: next.dataset.view }));
     clearTimeout(timer);
     const enter = () => {
@@ -1929,11 +1942,47 @@
       timer = setTimeout(enter, 380);
     } else enter();
   }
+  // ---------- English / Korean ----------
+  const langBtn = document.getElementById('langBtn');
+  const TITLES_KO = {
+    home: 'Steve Choo — 프린시플 프로덕트 디자이너 & AX/DX 아키텍트',
+    about: '소개 — Steve Choo',
+    experience: '경력 — Steve Choo',
+    recognition: '수상 · 특허 — Steve Choo',
+    contact: '연락처 — Steve Choo'
+  };
+  const i18n = Array.from(document.querySelectorAll('[data-ko]'));
+  i18n.forEach(el => { el.dataset.en = el.classList.contains('split') ? el.getAttribute('aria-label') : el.innerHTML; });
+  let lang = 'en';
+  function setLang(next, animate) {
+    lang = next === 'ko' ? 'ko' : 'en';
+    document.documentElement.lang = lang;
+    i18n.forEach(el => {
+      const val = el.dataset[lang];
+      if (el.classList.contains('split')) { el.textContent = val; splitTitle(el); }
+      else el.innerHTML = val;
+    });
+    langBtn.textContent = lang === 'ko' ? 'EN' : 'KO';
+    langBtn.setAttribute('aria-label', lang === 'ko' ? 'View in English' : '한국어로 보기');
+    const v = current ? current.dataset.view : 'home';
+    document.title = (lang === 'ko' ? TITLES_KO : TITLES)[v] || TITLES.home;
+    try { localStorage.setItem('site-lang', lang); } catch (e) {}
+    if (animate && current) { // replay the page's entrance in the new language
+      current.classList.remove('entered');
+      void current.offsetWidth;
+      requestAnimationFrame(() => current.classList.add('entered'));
+    }
+  }
+  langBtn.addEventListener('click', () => setLang(lang === 'ko' ? 'en' : 'ko', true));
+
   const route = () => show(location.hash.slice(1) || 'home', true);
   window.addEventListener('hashchange', route);
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape' && current && current !== views.home) location.hash = 'home';
   });
+  let saved = null;
+  try { saved = localStorage.getItem('site-lang'); } catch (e) {}
+  if (saved === 'ko') setLang('ko', false);
   show(location.hash.slice(1) || 'home', false);
 })();
 </script>
