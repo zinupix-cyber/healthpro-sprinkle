@@ -398,6 +398,40 @@
     letter-spacing: .04em;
   }
   .theme-btn .i-sun { display: none; }
+  /* visitor count, bottom right */
+  .visits {
+    position: fixed;
+    right: calc(env(safe-area-inset-right, 0px) + 20px);
+    bottom: 0;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 10px;
+    letter-spacing: .04em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .6s ease;
+  }
+  .visits.on { opacity: .55; } /* a quiet number only the owner will notice */
+  .visits[hidden] { display: none; }
+  .visits .v-num { color: var(--ink); }
+  .visits .v-sep { opacity: .45; margin: 0 2px; }
+  .visits .v-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #24A156;
+    animation: vpulse 2.4s ease-out infinite;
+  }
+  @keyframes vpulse {
+    0% { box-shadow: 0 0 0 0 rgba(36, 161, 86, .55); }
+    70% { box-shadow: 0 0 0 7px rgba(36, 161, 86, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(36, 161, 86, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .visits .v-dot { animation: none; } }
   .theme-btn[data-mode="dark"] .i-sun { display: block; }
   .theme-btn[data-mode="dark"] .i-moon { display: none; }
   .compass {
@@ -485,11 +519,14 @@
     .lead { font-size: 18px; }
     .controls { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); left: calc(env(safe-area-inset-left, 0px) + 16px); }
     .theme-btn, .lang-btn { top: calc(env(safe-area-inset-top, 0px) + 12px); }
+    .visits { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); right: calc(env(safe-area-inset-right, 0px) + 16px); }
   }
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="중력에 따라 쏟아지는 스프링클 파티클"></canvas>
+
+<div class="visits" id="visits" hidden><span id="vTotal">0</span></div>
 
 <main>
   <!-- home -->
@@ -513,6 +550,7 @@
         <button type="button" class="fx" data-fx="wave" aria-current="false" data-ko='<span class="fx-num">07</span>파도'><span class="fx-num">07</span>Waves</button>
         <button type="button" class="fx" data-fx="face" aria-current="false" data-ko='<span class="fx-num">08</span>얼굴'><span class="fx-num">08</span>Face</button>
         <button type="button" class="fx" data-fx="globe" aria-current="false" data-ko='<span class="fx-num">09</span>지구'><span class="fx-num">09</span>Globe</button>
+        <button type="button" class="fx" data-fx="city" aria-current="false" data-ko='<span class="fx-num">10</span>사이버 시티'><span class="fx-num">10</span>City</button>
       </nav>
     </div>
   </section>
@@ -639,9 +677,12 @@
     <button type="button" class="compass" id="compassBtn" title="누르면 중력이 시계 방향으로 90° 돌아갑니다" aria-label="중력 방향 시계 방향으로 돌리기" data-for="sprinkle">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path id="arrow" d="M10 3v13M5 11l5 5 5-5" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <button id="autoBtn" aria-pressed="true" data-for="gumball needle flux liquid wave face globe">자동 회전 켜짐</button>
+    <button id="autoBtn" aria-pressed="true" data-for="gumball needle flux liquid wave face globe time city">자동 회전 켜짐</button>
     <label class="size" data-for="gumball"><span>회전 속도</span><input type="range" id="spinRange" min="0" max="2.5" step="0.05" value="1" aria-label="구 회전 속도"><output id="spinOut">×1.0</output></label>
     <label class="size" data-for="gumball"><span>퍼짐</span><input type="range" id="spreadRange" min="0.6" max="1.6" step="0.05" value="1" aria-label="공이 퍼진 정도"><output id="spreadOut">×1.0</output></label>
+    <label class="size" data-for="city"><span>비행 속도</span><input type="range" id="citySpeedRange" min="0.2" max="4" step="0.1" value="1" aria-label="비행 속도"><output id="citySpeedOut">×1.0</output></label>
+    <label class="size" data-for="time"><span>굴절</span><input type="range" id="timeRefractRange" min="0" max="3" step="0.05" value="1.4" aria-label="유리 굴절 세기"><output id="timeRefractOut">×1.4</output></label>
+    <label class="size" data-for="time"><span>링 크기</span><input type="range" id="timeRingRange" min="0.6" max="1.7" step="0.05" value="1" aria-label="유리 링 크기"><output id="timeRingOut">×1.0</output></label>
     <label class="size" data-for="globe"><span>위성 수</span><input type="range" id="globeSatRange" min="0" max="40" step="1" value="14" aria-label="위성 수"><output id="globeSatOut">14</output></label>
     <label class="size" data-for="face"><span>글리치</span><input type="range" id="faceGlitchRange" min="0" max="2.5" step="0.05" value="1" aria-label="글리치 세기"><output id="faceGlitchOut">×1.0</output></label>
     <label class="size" data-for="face"><span>점 크기</span><input type="range" id="faceSizeRange" min="0.5" max="2.2" step="0.05" value="1" aria-label="점 크기"><output id="faceSizeOut">×1.0</output></label>
@@ -762,7 +803,7 @@
   const G = 0.16;                    // px / step^2
   const gMag = 1;                    // gravity strength factor
   let spinMul = 1, spreadMul = 1, windMul = 1, fluxSize = 1, fluxFlow = 1;
-  let liquidDamp = 0.98975, liquidRefract = 1, liquidScale = 1, waveAmp = 1, waveSpeed = 1, faceGlitch = 1, faceSize = 1, globeSats = 14; // per-effect options from the control panel
+  let liquidDamp = 0.98975, liquidRefract = 1, liquidScale = 1, waveAmp = 1, waveSpeed = 1, faceGlitch = 1, faceSize = 1, globeSats = 14, timeRefract = 1.4, timeRing = 1, citySpeed = 1; // per-effect options from the control panel
   let gAngle = Math.PI / 2;          // radians, PI/2 = down (screen y)
   let gFrom = gAngle, gTo = gAngle, gT0 = 0, G_DUR = 1100;
   let autoRotate = !reduceMotion;
@@ -791,7 +832,7 @@
     labelAuto();
     nextTurn = on && (effect === 'gumball' ? gum.isDone() : effect === 'vine' ? vine.isDone() : pourDone) ? now + TURN_EVERY : Infinity;
   }
-  const AUTO_LABEL = { sprinkle: '중력 회전', gumball: '구 회전', needle: '자동 전환', vine: '자동 회전', flux: '자동 전환', liquid: '빗방울', wave: '자동 너울', face: '자동 회전', globe: '자전' };
+  const AUTO_LABEL = { sprinkle: '중력 회전', gumball: '구 회전', needle: '자동 전환', vine: '자동 회전', flux: '자동 전환', liquid: '빗방울', wave: '자동 너울', face: '자동 회전', globe: '자전', time: '색 자동 전환', city: '자동 비행' };
   function labelAuto() {
     autoBtn.textContent = (AUTO_LABEL[effect] || '자동 회전') + (autoRotate ? ' 켜짐' : ' 꺼짐');
   }
@@ -2829,7 +2870,7 @@
         this.a = Math.random() * Math.PI * 2;
         this.speed = (0.35 + Math.random() * 0.55) / Math.pow(this.r, 1.5) * (Math.random() < 0.15 ? -1 : 1);
         this.hue = Math.random() * 360;
-        this.len = 26 + (Math.random() * 30 | 0);
+        this.len = 70 + (Math.random() * 70 | 0); // long, thin trails
         this.trail = [];
         this.born = burst ? performance.now() : -1e9;
       }
@@ -2965,8 +3006,9 @@
             const hidden = z2 < 0 && Math.hypot(cur[0] - cx, cur[1] - cy) < R * cur[3];
             if (prev && (z2 >= 0) === front && !hidden && !prev[4]) {
               const k = i / (n - 1);
-              ctx.strokeStyle = `hsla(${s.hue},95%,${dark ? 70 : 45}%,${k * k * 0.9 * age})`;
-              ctx.lineWidth = (0.4 + k * 2.2) * cur[3];
+              // thin solid line that fades from nothing at the tail to full colour at the satellite
+              ctx.strokeStyle = `hsla(${(s.hue + (1 - k) * 60) % 360},95%,${dark ? 62 + k * 18 : 40 + k * 8}%,${Math.pow(k, 1.6) * 0.95 * age})`;
+              ctx.lineWidth = (0.25 + k * 0.3) * cur[3]; // hairline
               ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(cur[0], cur[1]); ctx.stroke();
             }
             cur.push(hidden); prev = cur;
@@ -2974,9 +3016,9 @@
           const h = prev;
           if (h && (h[2] >= 0) === front && !h[4]) {
             ctx.fillStyle = dark ? '#ffffff' : `hsl(${s.hue},80%,35%)`;
-            ctx.beginPath(); ctx.arc(h[0], h[1], 1.8 * h[3] * age, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(h[0], h[1], 1.0 * h[3] * age, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = `hsla(${s.hue},100%,70%,${0.25 * age})`;
-            ctx.beginPath(); ctx.arc(h[0], h[1], 6 * h[3] * age, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(h[0], h[1], 3 * h[3] * age, 0, Math.PI * 2); ctx.fill();
           }
         }
       };
@@ -3028,6 +3070,629 @@
 
     return { refill, hide, resize, reset, draw, onWheel, onDown, onMove, onUp, update() {}, step() {}, isDone: () => true,
       get count() { return sats.length; } };
+  })();
+
+  // ---------- effect 10: time (glass ring over a live clock, GPU + canvas) ----------
+  // the current time in huge numerals; a glass torus floats over it, refracting and splitting the digits,
+  // inside a cloud of dust. the ring follows the cursor, a press spins it and shifts the colour.
+  const timefx = (() => {
+    let ready = false, active = false;
+    let T, renderer, scene, cam, glc, mat, uni, tex, tc, tctx;
+    let lastT = 0, seen = 0, lastStamp = '', pal = 0, nextPal = 0, themeMode = '';
+    let clkYaw = 0, clkPit = 0;
+    let rx = 0, ry = 0, rz = 0, spin = 0, ringX = 0, ringY = 0, tiltX = 0, tiltY = 0;
+    let dust = [];
+    const PAL = {
+      dark:  ['#3dff6a', '#ff3b2e', '#f4f4f0', '#4d8bff'],
+      light: ['#0b9e3c', '#e0321f', '#141414', '#2156d6']
+    };
+
+    const VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+    const FRAG = `
+      precision highp float;
+      uniform vec2 uRes, uC, uK0, uRingC;
+      uniform float uPR, uR, uT, uK, uDark, uA, uF, uRc, uHa, uMa, uSa;
+      uniform mat3 uRot, uRotT, uClk, uClkT;
+      uniform vec3 uCol, uInk;
+      // ---- analog clock in a tilted 3D plane ----
+      float seg(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }
+      float line(float d, float w){ return 1.0 - smoothstep(w - 0.6, w + 0.6, d); }
+      vec2 onPlane(vec2 px, float lift){
+        // ray from the eye through this pixel, met with the clock plane raised by 'lift' toward the viewer
+        vec3 dir = vec3(px.x - uRes.x * 0.5, -(px.y - uRes.y * 0.5), uF);
+        vec3 n = uClk * vec3(0.0, 0.0, -1.0);
+        vec3 pc = vec3(uC.x - uRes.x * 0.5, -(uC.y - uRes.y * 0.5), uF) + n * lift;
+        float t = dot(pc, n) / dot(dir, n);
+        vec3 l = uClkT * (dir * t - pc);
+        return l.xy;
+      }
+      vec2 rot(vec2 p, float a){ return vec2(cos(a) * p.x - sin(a) * p.y, sin(a) * p.x + cos(a) * p.y); }
+      // tapered blade along +y: x = coverage, y = which facet (left/right of the ridge)
+      vec2 blade(vec2 p, float ang, float len, float tail, float w0){
+        vec2 q = rot(p, ang);
+        float w = q.y > 0.0 ? w0 * (1.0 - q.y / len) : w0 * (1.0 + q.y / tail * 0.6);
+        float sd = max(abs(q.x) - w, max(q.y - len, -q.y - tail));
+        return vec2(1.0 - smoothstep(-0.7, 0.7, sd), q.x);
+      }
+      float bar(vec2 p, float ang, float len, float tail, float w){
+        vec2 q = rot(p, ang);
+        return line(seg(q, vec2(0.0, -tail), vec2(0.0, len)), w);
+      }
+      float disc(vec2 p, float r){ return 1.0 - smoothstep(r - 0.7, r + 0.7, length(p)); }
+      vec4 over(vec4 dst, vec3 c, float a){ return vec4(c * a + dst.rgb * (1.0 - a), a + dst.a * (1.0 - a)); }
+      // only the three hands: solid blades floating at different heights, with depth and shadow
+      vec4 clock(vec2 px){
+        vec4 o = vec4(0.0);
+        float hs = uRc * 0.04, ms = uRc * 0.085, ss = uRc * 0.13, th = uRc * 0.03;
+        float hl = uRc * 0.55, ml = uRc * 0.85, hw = uRc * 0.075, mw = uRc * 0.06, sw = uRc * 0.014;
+        vec3 top = uInk;
+        vec3 low = uDark > 0.5 ? uInk * 0.62 : uInk + vec3(0.2);
+        vec3 side = uDark > 0.5 ? uInk * 0.32 : uInk * 0.55;
+        // soft shadows on the invisible dial (visible on a light page)
+        vec2 p0 = onPlane(px, 0.0);
+        float sh = blade(p0 - vec2(hs, -hs) * 0.5, uHa, hl, uRc * 0.12, hw).x
+                 + blade(p0 - vec2(ms, -ms) * 0.5, uMa, ml, uRc * 0.12, mw).x
+                 + bar(p0 - vec2(ss, -ss) * 0.5, uSa, uRc * 0.9, uRc * 0.18, sw) * 0.6;
+        o = over(o, vec3(0.0), clamp(sh, 0.0, 1.0) * (uDark > 0.5 ? 0.0 : 0.12));
+        // hour hand: sides first, then the faceted top
+        for (int i = 0; i < 3; i++) o = over(o, side, blade(onPlane(px, hs - th * (1.0 - float(i) / 3.0)), uHa, hl, uRc * 0.12, hw).x);
+        vec2 bh = blade(onPlane(px, hs), uHa, hl, uRc * 0.12, hw);
+        o = over(o, bh.y > 0.0 ? top : low, bh.x);
+        // minute hand
+        for (int i = 0; i < 3; i++) o = over(o, side, blade(onPlane(px, ms - th * (1.0 - float(i) / 3.0)), uMa, ml, uRc * 0.12, mw).x);
+        vec2 bm = blade(onPlane(px, ms), uMa, ml, uRc * 0.12, mw);
+        o = over(o, bm.y > 0.0 ? top : low, bm.x);
+        // hub post
+        for (int i = 0; i < 4; i++) o = over(o, side * 0.8, disc(onPlane(px, ms + (ss - ms) * float(i) / 4.0), uRc * 0.045));
+        // second hand and its cap, in the accent colour
+        o = over(o, uCol * 0.55, bar(onPlane(px, ss - th * 0.4), uSa, uRc * 0.9, uRc * 0.18, sw));
+        vec2 ps = onPlane(px, ss);
+        o = over(o, uCol, bar(ps, uSa, uRc * 0.9, uRc * 0.18, sw));
+        o = over(o, uCol * 0.6, disc(ps, uRc * 0.035));
+        o = over(o, uCol, disc(onPlane(px, ss + th * 0.3), uRc * 0.035));
+        return o;
+      }
+      // ---- glass ring ----
+      float sdT(vec3 p){ vec2 q = vec2(length(p.xz) - uR, p.y); return length(q) - uT; }
+      vec3 env(vec3 r){
+        // a dark studio with two soft boxes and a floor glow
+        float top = smoothstep(0.25, 0.75, r.y) * smoothstep(0.95, 0.15, abs(r.x));
+        float side = smoothstep(0.35, 0.85, -r.x) * smoothstep(0.8, 0.1, abs(r.y));
+        float rim = smoothstep(0.75, 0.98, r.x) * 0.35;
+        float floorg = smoothstep(-0.4, -0.9, r.y) * 0.12;
+        float e = top * 1.4 + side * 0.9 + rim + floorg;
+        return uDark > 0.5 ? vec3(e) : vec3(0.93 - e * 0.55 + top * 0.6);
+      }
+      void main(){
+        vec2 px = vec2(gl_FragCoord.x, uRes.y * uPR - gl_FragCoord.y) / uPR;
+        vec4 ck = clock(px) * uA;
+        vec3 pre = ck.rgb;
+        float alpha = ck.a;
+        vec2 d = px - uRingC;
+        if (length(d) < uR + uT + 2.0) {
+          float far = (uR + uT) * 2.2;
+          vec3 ro = uRot * vec3(d.x, -d.y, -far), rd = uRot * vec3(0.0, 0.0, 1.0);
+          float t = 0.0; bool hit = false;
+          for (int i = 0; i < 80; i++) {
+            float sd = sdT(ro + rd * t);
+            if (sd < 0.25) { hit = true; break; }
+            t += sd;
+            if (t > far * 2.0) break;
+          }
+          if (hit) {
+            vec3 p = ro + rd * t;
+            vec2 e = vec2(0.35, 0.0);
+            vec3 n = normalize(vec3(sdT(p + e.xyy) - sdT(p - e.xyy), sdT(p + e.yxy) - sdT(p - e.yxy), sdT(p + e.yyx) - sdT(p - e.yyx)));
+            vec3 nw = uRotT * n;
+            vec3 v = vec3(0.0, 0.0, 1.0);
+            float cosi = clamp(abs(dot(v, nw)), 0.0, 1.0);
+            float F = 0.04 + 0.96 * pow(1.0 - cosi, 5.0);          // Schlick fresnel
+            vec2 off = vec2(nw.x, -nw.y) * uT * uK;
+            vec4 cr = clock(px + off * 1.0) * uA, cg = clock(px + off * 1.08) * uA, cb = clock(px + off * 1.16) * uA;
+            vec3 bent = vec3(cr.r, cg.g, cb.b);
+            float ba = clamp(max(max(cr.a, cg.a), cb.a), 0.0, 1.0);
+            // thicker glass near the tube centre absorbs a little and tints cool
+            float thick = cosi;
+            vec3 tint = mix(vec3(1.0), vec3(0.82, 0.93, 1.0), thick * 0.6);
+            vec3 refl = env(reflect(v, nw));
+            vec3 spec = vec3(pow(max(dot(reflect(v, nw), normalize(vec3(-0.45, 0.7, -0.55))), 0.0), 120.0) * 2.2);
+            // edges facing away read dark, like real glass against a dark room
+            float edge = smoothstep(0.35, 0.0, cosi);
+            // premultiplied layers: bent clock seen through the glass, a faint body, then reflections on top
+            vec3 bodyC = uDark > 0.5 ? vec3(0.55, 0.62, 0.7) : vec3(0.35, 0.4, 0.45);
+            float bodyA = 0.04 + edge * 0.4;
+            vec3 p1 = bent * tint;                       // already premultiplied by coverage
+            float a1 = ba;
+            p1 = p1 * (1.0 - bodyA) + bodyC * bodyA * (uDark > 0.5 ? 0.25 : 1.0);
+            a1 = a1 + bodyA * (1.0 - a1);
+            vec3 R = (refl * F * 1.4 + spec);
+            float ra = clamp(max(max(R.r, R.g), R.b), 0.0, 1.0);
+            if (uDark < 0.5) {
+              // on a light page: a clear body, darker rims where light skims the edge, bright glints
+              float dk = clamp(edge * 0.55 + F * 0.25, 0.0, 0.8);
+              float wt = clamp(spec.r * 0.9, 0.0, 1.0);
+              p1 = bent * tint + vec3(0.25, 0.28, 0.32) * dk * (1.0 - ba);
+              a1 = ba + dk * (1.0 - ba);
+              R = vec3(1.0) * wt; ra = wt;
+            }
+            pre = p1 * (1.0 - ra) + R;
+            alpha = clamp(a1 + ra * (1.0 - a1), 0.0, 1.0);
+            if (alpha > 0.003) { gl_FragColor = vec4(clamp(pre / alpha, 0.0, 1.0), alpha); return; }
+          }
+        }
+        if (alpha < 0.003) discard;
+        gl_FragColor = vec4(pre / alpha, alpha);
+      }`;
+
+    class Dust {
+      constructor() { this.reset(true); }
+      reset() {
+        const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+        const r = 1.1 + Math.pow(Math.random(), 0.9) * 2.4;
+        this.x = Math.cos(th) * s * r; this.y = u * r * 0.8; this.z = Math.sin(th) * s * r;
+        this.size = 0.7 + Math.pow(Math.random(), 3) * 3.6;
+        this.bubble = this.size > 3.0;                 // the big ones read as glass beads
+        this.vx = this.vy = 0; this.ox = 0; this.oy = 0;
+        this.ph = Math.random() * 6.283;
+      }
+    }
+
+    function init() {
+      T = window.THREE;
+      glc = document.createElement('canvas');
+      glc.setAttribute('aria-hidden', 'true');
+      glc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:none;z-index:1;pointer-events:none;';
+      cvs.parentNode.insertBefore(glc, cvs);
+      renderer = new T.WebGLRenderer({ canvas: glc, antialias: false, alpha: true });
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      renderer.setClearColor(0x000000, 0);
+      tc = document.createElement('canvas'); tctx = tc.getContext('2d');
+      uni = {
+        uRes: { value: new T.Vector2(1, 1) }, uC: { value: new T.Vector2() }, uRingC: { value: new T.Vector2() }, uK0: { value: new T.Vector2() },
+        uF: { value: 1000 }, uRc: { value: 200 }, uHa: { value: 0 }, uMa: { value: 0 }, uSa: { value: 0 },
+        uClk: { value: new T.Matrix3() }, uClkT: { value: new T.Matrix3() }, uInk: { value: new T.Color() },
+        uPR: { value: 1 }, uR: { value: 100 }, uT: { value: 30 }, uK: { value: 1.4 }, uDark: { value: 1 }, uA: { value: 0.42 },
+        uRot: { value: new T.Matrix3() }, uRotT: { value: new T.Matrix3() },
+        uCol: { value: new T.Color() }, uGlass: { value: new T.Color() }
+      };
+      mat = new T.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthTest: false });
+      scene = new T.Scene();
+      scene.add(new T.Mesh(new T.PlaneGeometry(2, 2), mat));
+      cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      ready = true;
+      resize();
+    }
+
+    const layout = () => {
+      const mobile = W < 700;
+      return { mobile, cx: mobile ? W * 0.5 : W * 0.63, cy: mobile ? H * 0.66 : H * 0.5,
+        fs: mobile ? Math.min(W * 0.4, H * 0.24) : Math.min(H * 0.33, W * 0.22),   // clock radius
+        R: Math.min(W, H) * (mobile ? 0.15 : 0.13) * timeRing };
+    };
+
+    function paintClock(force) {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0'), ss = String(d.getSeconds()).padStart(2, '0');
+      const stamp = hh + mm + ss + W + 'x' + H;
+      if (!force && stamp === lastStamp) return;
+      lastStamp = stamp;
+      const L = layout();
+      tctx.setTransform(1, 0, 0, 1, 0, 0);
+      tctx.clearRect(0, 0, tc.width, tc.height);
+      tctx.fillStyle = '#fff';
+      tctx.textAlign = 'center'; tctx.textBaseline = 'middle';
+      tctx.font = `800 ${L.fs}px "Unbounded", "Archivo Black", "Arial Black", sans-serif`;
+      const blink = d.getMilliseconds() < 500 || true;
+      const colon = d.getSeconds() % 2 === 0 ? ':' : ' ';
+      // fixed-width layout so the numerals don't jump when a digit changes
+      const cw = tctx.measureText('0').width * 1.0, gap = cw * 0.38;
+      const total = cw * 4 + gap;
+      let x = L.cx - total / 2 + cw / 2;
+      const chars = [hh[0], hh[1], colon, mm[0], mm[1]];
+      chars.forEach((c, i) => {
+        if (i === 2) { tctx.fillText(c, x - cw / 2 + gap / 2, L.cy - L.fs * 0.04); x += gap; return; }
+        tctx.fillText(c, x, L.cy); x += cw;
+      });
+      tctx.font = `500 ${Math.max(11, L.fs * 0.07)}px "IBM Plex Mono", ui-monospace, Menlo, monospace`;
+      tctx.fillText(`${ss} SEC · ${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`, L.cx, L.cy + L.fs * 0.62);
+      tex.needsUpdate = true;
+    }
+
+    function resize() {
+      if (!ready) return;
+      renderer.setSize(W, H, false);
+      uni.uRes.value.set(W, H); uni.uPR.value = renderer.getPixelRatio();
+      uni.uF.value = H * 1.3;
+    }
+
+    function refill() {
+      active = true;
+      if (!dust.length) for (let i = 0; i < (W < 700 ? 600 : 1300); i++) dust.push(new Dust());
+      loadThree().then(() => {
+        if (!ready) init();
+        if (!active) return;
+        glc.style.display = 'block';
+        const now = performance.now();
+        lastT = now; seen = ptr.presses || 0; themeMode = ''; nextPal = now + 9000;
+        const L = layout(); ringX = L.cx; ringY = L.cy; spin = 3;
+      }).catch(() => console.warn('three.js failed to load'));
+    }
+    function hide() { active = false; if (glc) glc.style.display = 'none'; }
+    function shift() {
+      pal = (pal + 1) % 4; spin = 6;
+      for (const p of dust) { const r = Math.hypot(p.x, p.y, p.z) || 1; p.vx += p.x / r * 0.06; p.vy += p.y / r * 0.06; }
+    }
+
+    function draw() {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (!ready || !active) return;
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000)); lastT = now;
+      const tm = themeBtn.dataset.mode || 'dark', dark = tm === 'dark';
+      if ((ptr.presses || 0) !== seen) { seen = ptr.presses || 0; shift(); nextPal = now + 12000; }
+      if (autoRotate && now >= nextPal) { shift(); nextPal = now + 9000; }
+      const col = (PAL[tm] || PAL.dark)[pal];
+      uni.uCol.value.set(col);
+      uni.uGlass.value.set(dark ? '#ffffff' : '#2a2a2a');
+      uni.uDark.value = dark ? 1 : 0;
+      uni.uK.value = timeRefract;
+      uni.uA.value = 0.92;
+      // hands: smooth sweep, local time
+      const dd = new Date(), sec = dd.getSeconds() + dd.getMilliseconds() / 1000, min = dd.getMinutes() + sec / 60, hrs = (dd.getHours() % 12) + min / 60;
+      uni.uSa.value = sec / 60 * Math.PI * 2; uni.uMa.value = min / 60 * Math.PI * 2; uni.uHa.value = hrs / 12 * Math.PI * 2;
+      uni.uInk.value.set(dark ? '#e9e9e4' : '#1a1a1a');
+
+      const L = layout();
+      // the lens drifts toward the cursor and leans into the motion
+      const follow = 1 - Math.exp(-dt * 3.5);
+      const tx = ptr.inside ? ptr.x : L.cx + Math.sin(now * 0.0004) * L.fs * 0.9;
+      const ty = ptr.inside ? ptr.y : L.cy + Math.sin(now * 0.00057) * L.fs * 0.12;
+      const vx = (tx - ringX), vy = (ty - ringY);
+      ringX += vx * follow; ringY += vy * follow;
+      tiltX += ((Math.max(-0.6, Math.min(0.6, vy * 0.004))) - tiltX) * follow;
+      tiltY += ((Math.max(-0.6, Math.min(0.6, -vx * 0.004))) - tiltY) * follow;
+      spin *= Math.exp(-dt * 1.2);
+      rz += dt * 0.12;
+      ry += dt * (0.55 + spin);
+      // ring: stand it up facing the viewer, spin about its vertical axis, plus tilt from motion
+      // the ring tumbles slowly about the vertical, so it turns from a full hoop to a thin edge and back
+      const m4 = new T.Matrix4().makeRotationY(ry * 0.45 + tiltY)
+        .multiply(new T.Matrix4().makeRotationX(Math.PI / 2 + 0.5 + tiltX))
+        .multiply(new T.Matrix4().makeRotationZ(rz * 0.3));
+      const m3 = new T.Matrix3().setFromMatrix4(m4);    // local -> screen
+      uni.uRotT.value.copy(m3);
+      uni.uRot.value.copy(m3).transpose();             // screen -> local
+      uni.uRingC.value.set(ringX, ringY);
+      uni.uC.value.set(L.cx, L.cy); uni.uRc.value = L.fs;
+      // the clock face leans toward the cursor, or sways slowly on its own
+      const cyaw = ptr.inside ? Math.max(-0.5, Math.min(0.5, (ptr.x - L.cx) / W * 1.2)) : Math.sin(now * 0.00035) * 0.3;
+      const cpit = ptr.inside ? Math.max(-0.4, Math.min(0.4, (ptr.y - L.cy) / H * 1.0)) : Math.sin(now * 0.00027) * 0.18;
+      clkYaw += (cyaw - clkYaw) * follow; clkPit += (cpit - clkPit) * follow;
+      const cm = new T.Matrix3().setFromMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(-clkPit, clkYaw, 0)));
+      uni.uClk.value.copy(cm); uni.uClkT.value.copy(cm).transpose();
+      uni.uR.value = L.R; uni.uT.value = L.R * 0.3;
+      renderer.render(scene, cam);
+
+      // dust around the clock
+      const S = L.fs * 0.62, cs = Math.cos(now * 0.00008), sn = Math.sin(now * 0.00008), camD = 6;
+      const hr = curRad;
+      const c0 = new T.Color(col);
+      const base = `${Math.round(c0.r * 255)},${Math.round(c0.g * 255)},${Math.round(c0.b * 255)}`;
+      if (dark) ctx.globalCompositeOperation = 'lighter';
+      for (const p of dust) {
+        p.vx *= 0.94; p.vy *= 0.94;
+        p.ox += p.vx; p.oy += p.vy; p.ox *= 0.985; p.oy *= 0.985;
+        const x = p.x * cs + p.z * sn, z = -p.x * sn + p.z * cs;
+        const f = camD / (camD - z);
+        let sx = L.cx + (x + p.ox) * S * f, sy = L.cy - (p.y + p.oy) * S * f;
+        if (ptr.inside) {
+          const dx = sx - ptr.x, dy = sy - ptr.y, dd = Math.hypot(dx, dy);
+          if (dd < hr) { const k = (1 - dd / hr); p.vx += dx / (dd || 1) * k * 0.02; p.vy -= dy / (dd || 1) * k * 0.02; }
+        }
+        const a = (0.25 + 0.75 * (z + 4) / 8) * (0.7 + 0.3 * Math.sin(now * 0.002 + p.ph));
+        const r = p.size * f * 0.8;
+        if (p.bubble) {
+          ctx.strokeStyle = dark ? `rgba(255,255,255,${a * 0.55})` : `rgba(20,20,20,${a * 0.45})`;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath(); ctx.arc(sx, sy, r * 1.4, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = dark ? `rgba(255,255,255,${a * 0.7})` : `rgba(20,20,20,${a * 0.5})`;
+          ctx.beginPath(); ctx.arc(sx - r * 0.45, sy - r * 0.45, r * 0.35, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = (p.ph > 3.6 ? (dark ? `rgba(255,255,255,${a})` : `rgba(20,20,20,${a})`) : `rgba(${base},${a})`);
+          ctx.fillRect(sx - r / 2, sy - r / 2, r, r);
+        }
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    return { refill, hide, shift, draw, resize, update() {}, step() {}, isDone: () => true };
+  })();
+
+  // ---------- effect 10: city (matrix-style wireframe metropolis, GPU) ----------
+  // a futuristic city drawn only in glowing strokes: towers, floor lines and a street grid stream toward
+  // the viewer while data runs up the edges and code rain falls between the towers.
+  // the cursor steers the flight, a press sends a scan pulse across the skyline.
+  const city = (() => {
+    let ready = false, active = false;
+    let T, renderer, scene, camera, glc, lines, rain, grid, lineMat, rainMat, gridMat, uni;
+    let travel = 0, lastT = 0, seen = 0, themeMode = '', yaw = 0, pitch = 0, height = 0, nextPulse = 0;
+    let ray, plane, hit, ndc;
+    const CELL = 46, NX = 22, NZ = 44, SPAN = CELL * NZ;
+
+    const COMMON = `
+      uniform float uTime, uTravel, uSpan, uFar, uPulseT, uDark;
+      uniform vec3 uPulse;
+      float wrapZ(float z){ return mod(z + uTravel, uSpan) - uSpan * 0.86; }
+      float fog(float d){ return 1.0 - smoothstep(uFar * 0.35, uFar, d); }
+      float pulseAt(vec3 p){
+        float age = uTime - uPulseT;
+        if (age < 0.0 || age > 4.0) return 0.0;
+        float r = age * 520.0;
+        float d = length(p.xz - uPulse.xz);
+        return exp(-pow((d - r) / 26.0, 2.0)) * (1.0 - age / 4.0);
+      }`;
+
+    const LINE_VERT = `
+      ${COMMON}
+      attribute vec3 aBase;   // building footprint centre (x, 0, z) and height in .y
+      attribute vec2 aSeed;
+      varying float vA, vY, vS, vP, vH;
+      void main(){
+        vec3 p = position;
+        float zb = wrapZ(aBase.z);
+        p.z = zb + (p.z - aBase.z);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float d = -mv.z;
+        vA = fog(d) * smoothstep(-60.0, 40.0, -zb - 0.0 + 0.0 * d) ;
+        vA = fog(d);
+        vY = p.y / max(aBase.y, 1.0);
+        // data running up the edges
+        vS = pow(max(0.0, 1.0 - abs(fract(p.y * 0.006 - uTime * (0.25 + aSeed.x * 0.5) + aSeed.y) - 0.5) * 9.0), 2.0);
+        vP = pulseAt(p);
+        vH = aSeed.x;
+      }`;
+    const LINE_FRAG = `
+      uniform vec3 uLow, uHigh, uHot;
+      uniform float uTime;
+      varying float vA, vY, vS, vP, vH;
+      void main(){
+        vec3 c = mix(uLow, uHigh, clamp(vY, 0.0, 1.0));
+        float flick = 0.75 + 0.25 * step(0.5, fract(sin(floor(uTime * 6.0) + vH * 91.7) * 4375.5));
+        c = c * flick + uHot * (vS * 0.9 + vP * 1.6);
+        gl_FragColor = vec4(c, vA * (0.35 + 0.45 * vY + vS * 0.6 + vP));
+      }`;
+
+    const RAIN_VERT = `
+      ${COMMON}
+      uniform float uPR, uScale, uSize;
+      attribute vec4 aRain; // x, z, phase, speed
+      varying float vA, vG, vHead;
+      void main(){
+        float fall = mod(aRain.z * 400.0 - uTime * aRain.w, 420.0);
+        vec3 p = vec3(aRain.x, fall - 20.0, wrapZ(aRain.y));
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float d = -mv.z;
+        gl_PointSize = min(uSize * uPR * (uScale / max(1.0, d)), 22.0 * uPR); // no giant glyphs right at the lens
+        vA = fog(d) * (0.35 + 0.65 * fract(aRain.z * 13.7)) * smoothstep(30.0, 140.0, d);
+        vG = floor(fract(aRain.z * 7.3 + floor(uTime * (2.0 + aRain.w * 0.02)) * 0.37) * 16.0);
+        vHead = step(0.92, fract(aRain.z * 31.0));
+      }`;
+    const RAIN_FRAG = `
+      uniform sampler2D uGlyphs;
+      uniform vec3 uLow, uHot;
+      varying float vA, vG, vHead;
+      void main(){
+        vec2 uv = vec2((mod(vG, 4.0) + gl_PointCoord.x) / 4.0, 1.0 - (floor(vG / 4.0) + gl_PointCoord.y) / 4.0);
+        float g = texture2D(uGlyphs, uv).a;
+        if (g < 0.1) discard;
+        vec3 c = mix(uLow * 1.3, uHot, vHead);
+        gl_FragColor = vec4(c, g * vA);
+      }`;
+
+    const GRID_VERT = `
+      ${COMMON}
+      attribute float aBaseZ;
+      varying float vA, vP;
+      void main(){
+        vec3 p = position;
+        float zb = wrapZ(aBaseZ);
+        p.z = zb + (p.z - aBaseZ);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        vA = fog(-mv.z);
+        vP = pulseAt(p);
+      }`;
+    const GRID_FRAG = `
+      uniform vec3 uLow, uHot;
+      varying float vA, vP;
+      void main(){ gl_FragColor = vec4(uLow * 0.8 + uHot * vP * 1.5, vA * (0.22 + vP)); }`;
+
+    const PAL = {
+      dark:  { low: '#0d7a3e', high: '#39ff88', hot: '#c8ffe0' },
+      light: { low: '#7fae93', high: '#0a6b37', hot: '#003d1c' }
+    };
+
+    function glyphAtlas() {
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = 'bold 52px "IBM Plex Mono", ui-monospace, Menlo, monospace';
+      const chars = 'ｱｲｳｴｵｶｷｸ01ﾀﾁﾂﾃ7Z';
+      for (let i = 0; i < 16; i++) g.fillText(chars[i], (i % 4) * 64 + 32, Math.floor(i / 4) * 64 + 34);
+      const t = new T.CanvasTexture(c); t.minFilter = T.LinearFilter; t.generateMipmaps = false;
+      return t;
+    }
+
+    function build() {
+      const pos = [], base = [], seed = [];
+      const push = (a, b, bx, bz, h, s0, s1) => {
+        pos.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+        base.push(bx, h, bz, bx, h, bz);
+        seed.push(s0, s1, s0, s1);
+      };
+      for (let ix = 0; ix < NX; ix++) {
+        for (let iz = 0; iz < NZ; iz++) {
+          const cx = (ix - (NX - 1) / 2) * CELL, cz = -iz * CELL;
+          if (Math.abs(cx) < CELL * 0.7) continue;                 // a boulevard down the middle to fly along
+          if (Math.random() < 0.12) continue;                      // open plazas
+          const centre = Math.abs(cx) / (NX * CELL * 0.5);
+          const h = 18 + Math.pow(Math.random(), 2.2) * (360 - centre * 200) + (Math.random() < 0.04 ? 300 : 0);
+          const w = CELL * (0.42 + Math.random() * 0.22), d = CELL * (0.42 + Math.random() * 0.22);
+          const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2;
+          const s0 = Math.random(), s1 = Math.random();
+          const C = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+          for (let k = 0; k < 4; k++) {
+            const a = C[k], b = C[(k + 1) % 4];
+            push([a[0], 0, a[1]], [a[0], h, a[1]], cx, cz, h, s0, s1);       // vertical edge
+            push([a[0], h, a[1]], [b[0], h, b[1]], cx, cz, h, s0, s1);       // roof
+          }
+          // floor lines on the front faces give the towers their scale
+          const step = 9 + Math.random() * 10;
+          if (Math.random() < 0.7) for (let y = step; y < h - 2; y += step) {
+            push([x0, y, z1], [x1, y, z1], cx, cz, h, s0, s1);
+            push([cx > 0 ? x0 : x1, y, z0], [cx > 0 ? x0 : x1, y, z1], cx, cz, h, s0, s1);
+          }
+          // antennas on the tallest
+          if (h > 260) push([cx, h, cz], [cx, h + 40 + Math.random() * 60, cz], cx, cz, h + 80, s0, s1);
+        }
+      }
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      g.setAttribute('aBase', new T.Float32BufferAttribute(base, 3));
+      g.setAttribute('aSeed', new T.Float32BufferAttribute(seed, 2));
+      lines = new T.LineSegments(g, lineMat); lines.frustumCulled = false; scene.add(lines);
+
+      // street grid
+      const gp = [], gz = [];
+      const halfW = NX * CELL * 0.5;
+      for (let iz = 0; iz < NZ; iz++) {
+        const z = -iz * CELL + CELL / 2;
+        gp.push(-halfW, 0, z, halfW, 0, z); gz.push(z, z);
+        for (let ix = 0; ix <= NX; ix++) {
+          const x = (ix - NX / 2) * CELL;
+          gp.push(x, 0, z, x, 0, z - CELL); gz.push(z, z);
+        }
+      }
+      const gg = new T.BufferGeometry();
+      gg.setAttribute('position', new T.Float32BufferAttribute(gp, 3));
+      gg.setAttribute('aBaseZ', new T.Float32BufferAttribute(gz, 1));
+      grid = new T.LineSegments(gg, gridMat); grid.frustumCulled = false; scene.add(grid);
+
+      // code rain
+      const n = W < 700 ? 2600 : 5200, r = new Float32Array(n * 4);
+      for (let i = 0; i < n; i++) {
+        r[i * 4] = (Math.random() - 0.5) * NX * CELL;
+        r[i * 4 + 1] = -Math.random() * SPAN;
+        r[i * 4 + 2] = Math.random();
+        r[i * 4 + 3] = 40 + Math.random() * 120;
+      }
+      const rg = new T.BufferGeometry();
+      rg.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(n * 3), 3));
+      rg.setAttribute('aRain', new T.BufferAttribute(r, 4));
+      rain = new T.Points(rg, rainMat); rain.frustumCulled = false; scene.add(rain);
+    }
+
+    function init() {
+      T = window.THREE;
+      glc = document.createElement('canvas');
+      glc.setAttribute('aria-hidden', 'true');
+      glc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:none;z-index:1;pointer-events:none;';
+      cvs.parentNode.insertBefore(glc, cvs);
+      renderer = new T.WebGLRenderer({ canvas: glc, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      renderer.setClearColor(0x000000, 0);
+      scene = new T.Scene();
+      camera = new T.PerspectiveCamera(62, 1, 1, 6000);
+      uni = {
+        uTime: { value: 0 }, uTravel: { value: 0 }, uSpan: { value: SPAN }, uFar: { value: SPAN * 0.8 },
+        uPulseT: { value: -100 }, uPulse: { value: new T.Vector3() }, uDark: { value: 1 },
+        uLow: { value: new T.Color() }, uHigh: { value: new T.Color() }, uHot: { value: new T.Color() },
+        uPR: { value: 1 }, uScale: { value: 600 }, uSize: { value: 7 }, uGlyphs: { value: null }
+      };
+      const mk = (v, f) => new T.ShaderMaterial({ uniforms: uni, vertexShader: v, fragmentShader: f, transparent: true, depthWrite: false, blending: T.AdditiveBlending });
+      lineMat = mk(LINE_VERT, LINE_FRAG); gridMat = mk(GRID_VERT, GRID_FRAG); rainMat = mk(RAIN_VERT, RAIN_FRAG);
+      uni.uGlyphs.value = glyphAtlas();
+      ray = new T.Raycaster(); plane = new T.Plane(new T.Vector3(0, 1, 0), 0); hit = new T.Vector3(); ndc = new T.Vector2();
+      ready = true;
+      resize();
+      build();
+    }
+
+    function resize() {
+      if (!ready) return;
+      renderer.setSize(W, H, false);
+      camera.aspect = W / H; camera.fov = W < 700 ? 72 : 62;
+      camera.updateProjectionMatrix();
+      uni.uPR.value = renderer.getPixelRatio();
+      uni.uScale.value = H * 0.9;
+    }
+
+    function pulse(x, z) {
+      uni.uPulse.value.set(x, 0, z);
+      uni.uPulseT.value = performance.now() / 1000;
+    }
+    function scan() { pulse(0, -380); }
+
+    function refill() {
+      active = true;
+      loadThree().then(() => {
+        if (!ready) init();
+        if (!active) return;
+        glc.style.display = 'block';
+        const now = performance.now();
+        lastT = now; seen = ptr.presses || 0; themeMode = ''; nextPulse = now + 2500;
+        height = 320; // start high and dive in
+        setTimeout(scan, 600);
+      }).catch(() => console.warn('three.js failed to load'));
+    }
+    function hide() { active = false; if (glc) glc.style.display = 'none'; }
+
+    function draw() {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (!ready || !active) return;
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000)); lastT = now;
+      const tm = themeBtn.dataset.mode || 'dark', dark = tm === 'dark';
+      if (tm !== themeMode) {
+        themeMode = tm;
+        const p = PAL[tm] || PAL.dark;
+        uni.uLow.value.set(p.low); uni.uHigh.value.set(p.high); uni.uHot.value.set(p.hot);
+        const b = dark ? T.AdditiveBlending : T.NormalBlending;
+        [lineMat, gridMat, rainMat].forEach(m => { m.blending = b; m.needsUpdate = true; });
+        uni.uDark.value = dark ? 1 : 0;
+      }
+
+      // fly down the boulevard; the cursor steers and sets the altitude
+      if (autoRotate) travel += dt * 70 * citySpeed;
+      const follow = 1 - Math.exp(-dt * 2.5);
+      const ty = ptr.inside ? -(ptr.x / W - 0.5) * 0.9 : Math.sin(now * 0.00018) * 0.25;
+      const tp = ptr.inside ? -(ptr.y / H - 0.5) * 0.5 - 0.12 : -0.14 + Math.sin(now * 0.00023) * 0.05;
+      const th = ptr.inside ? 60 + (1 - ptr.y / H) * 160 : 95 + Math.sin(now * 0.0002) * 30;
+      yaw += (ty - yaw) * follow; pitch += (tp - pitch) * follow; height += (th - height) * follow * 0.6;
+      camera.position.set(Math.sin(now * 0.0001) * 12, height, 40);
+      camera.rotation.set(pitch, yaw, -yaw * 0.25, 'YXZ');
+      camera.updateMatrixWorld();
+
+      if ((ptr.presses || 0) !== seen) {
+        seen = ptr.presses || 0;
+        ndc.set((ptr.x / W) * 2 - 1, -(ptr.y / H) * 2 + 1);
+        ray.setFromCamera(ndc, camera);
+        if (ray.ray.intersectPlane(plane, hit)) pulse(hit.x, hit.z); else scan();
+        nextPulse = now + 7000;
+      }
+      if (now >= nextPulse) { pulse((Math.random() - 0.5) * 600, -200 - Math.random() * 800); nextPulse = now + 5000 + Math.random() * 3000; }
+
+      uni.uTime.value = now / 1000;
+      uni.uTravel.value = travel;
+      uni.uSize.value = (W < 700 ? 6 : 7) * (dark ? 1 : 0.9);
+      renderer.render(scene, camera);
+    }
+
+    return { refill, hide, scan, draw, resize, update() {}, step() {}, isDone: () => true };
   })();
 
   // ---------- loop ----------
@@ -3095,7 +3760,7 @@
     updateGravity(now);
 
     let guard = 0;
-    const sim = effect === 'gumball' ? gum : effect === 'vine' ? vine : effect === 'needle' ? needle : effect === 'flux' ? flux : effect === 'liquid' ? liquid : effect === 'wave' ? wave : effect === 'face' ? face : effect === 'globe' ? globe : null;
+    const sim = effect === 'gumball' ? gum : effect === 'vine' ? vine : effect === 'needle' ? needle : effect === 'flux' ? flux : effect === 'liquid' ? liquid : effect === 'wave' ? wave : effect === 'face' ? face : effect === 'globe' ? globe : effect === 'time' ? timefx : effect === 'city' ? city : null;
     while (acc >= STEP_MS && guard < 3) { if (sim) sim.step(); else step(now); acc -= STEP_MS; guard++; }
     if (guard >= 3) acc = 0;
 
@@ -3119,7 +3784,7 @@
   } catch (e) {}
 
   autoBtn.addEventListener('click', () => setAuto(!autoRotate, performance.now()));
-  function resetCurrent() { if (effect === 'gumball') gum.refill(); else if (effect === 'vine') vine.refill(); else if (effect === 'needle') needle.gather(); else if (effect === 'flux') flux.nextShape(); else if (effect === 'liquid') liquid.calm(); else if (effect === 'wave') wave.calm(); else if (effect === 'face') face.scatter(); else if (effect === 'globe') globe.reset(); else pour(); }
+  function resetCurrent() { if (effect === 'gumball') gum.refill(); else if (effect === 'vine') vine.refill(); else if (effect === 'needle') needle.gather(); else if (effect === 'flux') flux.nextShape(); else if (effect === 'liquid') liquid.calm(); else if (effect === 'wave') wave.calm(); else if (effect === 'face') face.scatter(); else if (effect === 'globe') globe.reset(); else if (effect === 'time') timefx.shift(); else if (effect === 'city') city.scan(); else pour(); }
   pourBtn.addEventListener('click', resetCurrent);
 
   // ---------- effect menu ----------
@@ -3133,7 +3798,9 @@
     liquid: { reset: '잔잔하게', aria: '커서를 따라 물결이 번지는 수면' },
     wave: { reset: '잔잔하게', aria: '빛나는 입자로 이루어진 파도' },
     face: { reset: '흩어졌다 모이기', aria: '스캔 라인 점으로 그려진 얼굴' },
-    globe: { reset: '처음 시점으로', aria: '프리즘 색 점으로 그려진 자전하는 지구와 위성' }
+    globe: { reset: '처음 시점으로', aria: '프리즘 색 점으로 그려진 자전하는 지구와 위성' },
+    time: { reset: '색 바꾸기', aria: '유리 링이 떠 있는 현재 시각' },
+    city: { reset: '스캔 펄스', aria: '빛나는 선으로 그려진 미래 도시' }
   };
   function setEffect(name) {
     if (name === effect || !FX_LABEL[name]) return;
@@ -3152,10 +3819,16 @@
     if (name !== 'wave') wave.hide();
     if (name !== 'face') face.hide();
     if (name !== 'globe') globe.hide();
+    if (name !== 'time') timefx.hide();
+    if (name !== 'city') city.hide();
     if (name === 'gumball') {
       gum.refill();
     } else if (name === 'vine') {
       vine.refill();
+    } else if (name === 'city') {
+      city.refill();
+    } else if (name === 'time') {
+      timefx.refill();
     } else if (name === 'globe') {
       globe.refill();
     } else if (name === 'face') {
@@ -3192,6 +3865,9 @@
   bindRange('waveSpeedRange', 'waveSpeedOut', v => { waveSpeed = v; });
   bindRange('faceGlitchRange', 'faceGlitchOut', v => { faceGlitch = v; });
   bindRange('faceSizeRange', 'faceSizeOut', v => { faceSize = v; });
+  bindRange('timeRefractRange', 'timeRefractOut', v => { timeRefract = v; });
+  bindRange('timeRingRange', 'timeRingOut', v => { timeRing = v; });
+  bindRange('citySpeedRange', 'citySpeedOut', v => { citySpeed = v; });
   { const el = document.getElementById('globeSatRange'), out = document.getElementById('globeSatOut');
     el.addEventListener('input', () => { globeSats = parseInt(el.value, 10); out.textContent = el.value; }); }
   // globe input: zoom on wheel/pinch, drag to spin
@@ -3261,6 +3937,8 @@
     wave.resize();
     face.resize();
     globe.resize();
+    timefx.resize();
+    city.resize();
     if (effect === 'sprinkle' && phase === 'text') buildText(false);
   }, 120); });
 
@@ -3380,6 +4058,41 @@
   try { saved = localStorage.getItem('site-lang'); } catch (e) {}
   if (saved === 'ko') setLang('ko', false);
   show(location.hash.slice(1) || 'home', false);
+})();
+</script>
+<script>
+// visitor count: each browser counts once per (Korean) calendar day, kept by the free Abacus counter service.
+// only the published github.io site adds to the count; previews just read it.
+(() => {
+  const box = document.getElementById('visits');
+  if (!box || !window.fetch) return;
+  const BASE = 'https://abacus.jasoncameron.dev', NS = 'zinupix-cyber.github.io';
+  const live = /\.github\.io$/.test(location.hostname);
+  const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const kTotal = 'healthpro-sprinkle-total';
+  let last = null;
+  try { last = localStorage.getItem('sc-visit-day'); } catch (e) {}
+  const fresh = live && last !== day;
+  const call = (op, key) => fetch(`${BASE}/${op}/${NS}/${key}`, { cache: 'no-store' })
+    .then(r => r.status === 404 ? { value: 0 } : (r.ok ? r.json() : Promise.reject(r.status)))
+    .then(j => Number(j.value) || 0);
+  const tween = (el, to) => {
+    const t0 = performance.now(), dur = 1400;
+    const step = t => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(to * e).toLocaleString('en-US');
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  call(fresh ? 'hit' : 'get', kTotal)
+    .then(total => {
+      if (fresh) { try { localStorage.setItem('sc-visit-day', day); } catch (e) {} }
+      box.hidden = false;
+      requestAnimationFrame(() => box.classList.add('on'));
+      tween(document.getElementById('vTotal'), total);
+    })
+    .catch(() => { box.hidden = true; }); // if the counter service is unreachable, show nothing
 })();
 </script>
 </body>
