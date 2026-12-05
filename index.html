@@ -335,7 +335,8 @@
     pointer-events: auto;
   }
   .note-bar .back { margin: 0; }
-  .note-head { max-width: min(30rem, 70vw); }
+  .note-head { max-width: min(48rem, calc(100vw - 200px)); }
+  .note-head .note-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .note-title {
     margin: 0;
     font-family: "Archivo Black", "Gothic A1", "Arial Black", Impact, sans-serif;
@@ -492,6 +493,8 @@
   @media (max-width: 640px), (hover: none) {
     .note-bar { left: 22px; top: calc(env(safe-area-inset-top, 0px) + 24px); }
     .lyrics { left: 22px; right: 22px; font-size: clamp(28px, 8.4vw, 44px); }
+    .note-head { max-width: calc(100vw - 22px - 118px); } /* clear of the language and theme buttons */
+    .note-head .note-title { font-size: clamp(15px, 4.6vw, 24px); }
     .ln { text-shadow: 0 0 2px var(--bg), 0 0 10px var(--bg); }
   }
   @media (max-height: 500px) and (orientation: landscape) {
@@ -4993,6 +4996,74 @@
           "I am a person of bright spirit",
           "I set the tone of every room",
           "I wear a smile, always"
+        ]
+      }
+    },
+    {
+      id: 'here-i-stand',
+      title: { ko: '여기, 내가 서 있다', en: 'Here I Stand' },
+      by: 'Steve Choo',
+      breaks: [2, 6, 12, 15, 22, 24], // a breath between the stanzas
+      lines: {
+        ko: [
+          "나는 이제 더 이상 작아지지 않는다",
+          "타인이 그어 놓은 차가운 선 안에서",
+          "숨죽여 나를 접던 계절은 끝났다",
+          "내 몸에 새겨진 상처는 부끄러움이 아니다",
+          "그것은 벼랑 끝에서도",
+          "끝내 나를 놓지 않고 걸어온 시간들이 그려낸",
+          "가장 치열한 지도다",
+          "목소리가 조금 떨려도 좋다",
+          "떨리는 숨결마저 온전한 나의 언어이기에",
+          "화려한 조명이 모두 꺼진 어둠 속에서도",
+          "나는 내 안의 빛으로 길을 밝힌다",
+          "무대는 누군가 내어주는 자리가 아니라",
+          "내가 발을 딛는 그곳에서 비로소 시작되므로",
+          "구태여 나를 변명하지 않는다",
+          "모두에게 이해받지 못해도 괜찮다",
+          "나는 이미, 나로서 충분히 단단하다",
+          "다르다는 건 틀린 것이 아니다",
+          "세상에 단 하나뿐인 나만의 결이자 무늬다",
+          "무겁게 숙였던 고개를 들고",
+          "한 걸음",
+          "그리고 다시, 또 한 걸음",
+          "쓰러졌던 자리의 흙먼지를 털어내고",
+          "나는 묵묵히 내 길을 걸어간다",
+          "이제 누구의 허락도 구하지 않는다",
+          "내 이름은 오직 내가 부른다",
+          "나는 여기 서 있다",
+          "가림 없이, 온전히, 나로서",
+          "그리고 결코 멈추지 않는다"
+        ],
+        en: [
+          "I will no longer make myself small",
+          "Inside the cold lines that others drew,",
+          "the season of folding myself in silence is over",
+          "The scars carved into me are not my shame",
+          "Even at the edge of the cliff,",
+          "the hours I walked, never letting go of myself, have drawn",
+          "the fiercest map of all",
+          "Let my voice tremble a little",
+          "for even my trembling breath is my own true language",
+          "Even in the dark, when every dazzling light has gone out,",
+          "I light my way with the light within me",
+          "For the stage is not a place someone hands you —",
+          "it begins only where I set my feet",
+          "I will not bother to explain myself",
+          "It is all right not to be understood by everyone",
+          "I am already, as myself, solid enough",
+          "Different is not wrong",
+          "It is my own grain and pattern, the only one in the world",
+          "I lift the head I once bowed so heavily",
+          "One step",
+          "and again, one more step",
+          "I shake off the dust of the place where I fell",
+          "and quietly walk my own road",
+          "I no longer ask anyone's permission",
+          "My name is mine alone to call",
+          "Here I stand",
+          "unveiled, whole, as myself",
+          "and I will never stop"
         ]
       }
     }
