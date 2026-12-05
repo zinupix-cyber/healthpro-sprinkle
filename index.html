@@ -342,6 +342,93 @@
   #notePlay[data-state="paused"] .i-play, #notePlay[data-state="ended"] .i-again { display: block; }
   .note-voice .w1, .note-voice .w2 { opacity: .35; transition: opacity .2s ease; }
   .note-voice[aria-pressed="true"] .w1, .note-voice[aria-pressed="true"] .w2 { opacity: 1; }
+  /* index tools */
+  .note-tools { display: flex; align-items: center; gap: 8px; max-width: 46rem; margin: -6px 0 18px; }
+  .note-search {
+    flex: 1; display: flex; align-items: center; gap: 8px;
+    height: 36px; padding: 0 14px;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: var(--chip); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .note-search:focus-within { border-color: var(--ring); }
+  .note-search svg { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; }
+  .note-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 13px "IBM Plex Mono", "Gothic A1", monospace; }
+  .note-search input::-webkit-search-cancel-button { filter: grayscale(1); }
+  .note-tools .note-btn { height: 36px; }
+  #noteConnect { width: 36px; padding: 0; justify-content: center; }
+  .note-btn.ne-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .note-btn.ne-primary:hover { color: var(--bg); opacity: .88; }
+  .note-btn.ne-danger:hover, .note-btn.danger { color: #D93025; border-color: color-mix(in srgb, #D93025 45%, transparent); }
+  .note-btn.ne-primary.danger { background: #D93025; border-color: #D93025; color: #fff; }
+  .note-btn:disabled { opacity: .5; cursor: default; }
+  .note-item .pin { display: inline-block; width: 6px; height: 6px; margin-left: 10px; border-radius: 50%; background: currentColor; vertical-align: .35em; opacity: .55; }
+  .note-empty { margin-top: 18px; font-size: 13px; }
+  /* editor: a quiet sheet over the motion */
+  .view-note[data-mode="edit"] .note-index, .view-note[data-mode="edit"] .note-reader,
+  .view-note[data-mode="index"] .note-editor, .view-note[data-mode="reader"] .note-editor { display: none; }
+  .view-note[data-mode="edit"] { pointer-events: auto; background: color-mix(in srgb, var(--bg) 93%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .note-editor { max-width: 46rem; -webkit-user-select: text; user-select: text; }
+  .ne-bar { position: sticky; top: -1px; z-index: 2; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 6px 0 14px; margin-bottom: 18px; background: linear-gradient(var(--bg) 70%, transparent); }
+  .ne-bar .back { margin: 0; }
+  .ne-status { flex: 1; min-width: 8em; font-size: 11px; color: var(--muted); }
+  .ne-status.ok { color: #1E8E4E; }
+  .ne-status.warn { color: #C26A00; }
+  .ne-link { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ne-actions { display: flex; gap: 6px; }
+  .note-editor input, .note-editor textarea, .note-editor select { font: inherit; color: var(--ink); }
+  .note-editor .ne-title {
+    display: block; width: 100%; box-sizing: border-box;
+    border: 0; outline: 0; background: none; padding: 0; margin: 0 0 22px;
+    font-family: "Archivo Black", "Gothic A1", sans-serif !important; font-weight: 800;
+    font-size: clamp(30px, 4.4vw, 54px) !important; line-height: 1.1; letter-spacing: -0.03em;
+  }
+  .ne-title::placeholder, .ne-sub::placeholder, .ne-body::placeholder { color: color-mix(in srgb, var(--ink) 30%, transparent); }
+  .ne-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 26px; }
+  .ne-sub { flex: 1 1 14rem; min-width: 0; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--bg) 80%, transparent); outline: 0; font-size: 13px !important; }
+  .ne-sub:focus, .ne-body:focus { border-color: var(--ring); }
+  .ne-tabs { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+  .ne-tab { height: 30px; padding: 0 12px; font-size: 12px; color: var(--muted); background: none; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ne-tab[aria-selected="true"] { color: var(--ink); border-color: var(--line); background: var(--chip); }
+  .ne-count { margin-left: auto; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ne-body {
+    display: block; width: 100%; box-sizing: border-box; min-height: 240px; resize: none; overflow: hidden;
+    padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px;
+    background: color-mix(in srgb, var(--bg) 80%, transparent); outline: 0;
+    font-family: "Gothic A1", "IBM Plex Mono", sans-serif !important; font-size: 17px !important; line-height: 1.85 !important;
+  }
+  .ne-body[hidden] { display: none; }
+  .ne-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 16px 0 10px; font-size: 12px; color: var(--muted); }
+  .ne-opts select { margin-left: 6px; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--chip); font-size: 12px; }
+  .ne-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .ne-check input { accent-color: var(--ink); margin: 0; }
+  .ne-help { font-size: 11px; line-height: 1.6; }
+  .ne-modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, .35); pointer-events: auto; -webkit-user-select: text; user-select: text; }
+  .ne-modal[hidden] { display: none; }
+  .ne-card { width: min(440px, 100%); box-sizing: border-box; padding: 22px; border-radius: 18px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, .3); font: 13px/1.65 "IBM Plex Mono", "Gothic A1", monospace; }
+  .ne-card h3 { margin: 0 0 10px; font: 800 20px/1.2 "Archivo Black", "Gothic A1", sans-serif; }
+  .ne-mbody p { margin: 0 0 10px; }
+  .ne-mbody a { color: inherit; }
+  .ne-steps { margin: 0 0 12px; padding-left: 1.2em; font-size: 12px; }
+  .ne-mbody input { display: block; width: 100%; box-sizing: border-box; height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--chip); color: var(--ink); font: 12px ui-monospace, Menlo, monospace; outline: 0; }
+  .ne-mbody input:focus { border-color: var(--ring); }
+  .ne-mact { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  @media (max-width: 640px), (hover: none) {
+    .ne-actions { width: 100%; }
+    .ne-actions .note-btn { flex: 1; justify-content: center; }
+    .ne-body { font-size: 16px !important; }
+  }
+  .note-toast {
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px);
+    transform: translate(-50%, 10px);
+    z-index: 5;
+    padding: 9px 16px; border-radius: 999px;
+    background: var(--ink); color: var(--bg);
+    font: 12px/1.3 "IBM Plex Mono", "Gothic A1", monospace;
+    white-space: nowrap;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s ease, transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .note-toast.on { opacity: 1; transform: translate(-50%, 0); }
   .note-count { margin-left: 6px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
   .lyrics-wrap {
     position: absolute; inset: 0; overflow: hidden; pointer-events: none;
@@ -929,18 +1016,56 @@
     <div class="col body note-index">
       <a class="back rv" href="#home">&larr; Steve Choo</a>
       <h2 class="display page-title split" tabindex="-1" data-ko="노트">Note</h2>
+      <div class="note-tools rv">
+        <label class="note-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.4 10.4 3.4 3.4"/></svg><input type="search" id="noteSearch" placeholder="Search" aria-label="노트 검색" autocomplete="off"></label>
+        <button type="button" class="note-btn ne-primary" id="noteNew" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg><span>새 노트</span></button>
+        <button type="button" class="note-btn" id="noteConnect" hidden aria-label="GitHub 연결"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/></svg></button>
+      </div>
       <nav class="note-list" id="noteList" aria-label="Notes"></nav>
+      <p class="note-empty muted" id="noteEmpty" hidden>검색 결과가 없어요</p>
     </div>
+    <div class="col body note-editor" id="noteEditor">
+      <div class="ne-bar">
+        <a class="back" href="#note">&larr; 노트</a>
+        <span class="ne-status" id="neStatus" role="status"></span>
+        <div class="ne-actions">
+          <button type="button" class="note-btn" id="nePreview">미리보기</button>
+          <button type="button" class="note-btn ne-danger" id="neDelete">삭제</button>
+          <button type="button" class="note-btn ne-primary" id="neSave" title="⌘/Ctrl + S">저장</button>
+        </div>
+      </div>
+      <input class="ne-title" id="neTitleKo" placeholder="제목" autocomplete="off">
+      <div class="ne-meta">
+        <input class="ne-sub" id="neTitleEn" placeholder="English title (선택)" autocomplete="off">
+        <input class="ne-sub" id="neBy" placeholder="출처 · 글쓴이" autocomplete="off">
+      </div>
+      <div class="ne-tabs" role="tablist">
+        <button type="button" class="ne-tab" data-l="ko" role="tab" aria-selected="true">한국어</button>
+        <button type="button" class="ne-tab" data-l="en" role="tab" aria-selected="false">English</button>
+        <span class="ne-count" id="neCount"></span>
+      </div>
+      <textarea class="ne-body" id="neBodyKo" placeholder="한 줄에 한 문장씩 써주세요.&#10;빈 줄을 두면 그 자리에서 잠깐 쉬어가요." spellcheck="false"></textarea>
+      <textarea class="ne-body" id="neBodyEn" placeholder="One sentence per line.&#10;Leave a blank line for a pause. (선택: 비워두면 영어 모드에서도 한국어가 보여요)" spellcheck="false" hidden></textarea>
+      <div class="ne-opts">
+        <label>읽는 속도 <select id="nePace"><option value="1.3">천천히</option><option value="1">보통</option><option value="0.8">빠르게</option></select></label>
+        <label class="ne-check"><input type="checkbox" id="nePin"> 맨 위에 고정</label>
+      </div>
+      <p class="ne-help muted">⌘/Ctrl + S 저장 · 쓰는 동안 이 기기에 자동 임시저장 · 저장하면 1분쯤 뒤 모두에게 보여요</p>
+    </div>
+    <div class="ne-modal" id="neModal" hidden><div class="ne-card" role="dialog" aria-modal="true" aria-labelledby="neMTitle"><h3 id="neMTitle"></h3><div class="ne-mbody" id="neMBody"></div><div class="ne-mact"><button type="button" class="note-btn" id="neMCancel">취소</button><button type="button" class="note-btn ne-primary" id="neMOk">확인</button></div></div></div>
     <div class="note-reader">
       <div class="note-bar">
         <a class="back rv" href="#note">&larr; Note</a>
         <div class="note-head rv"><h2 class="note-title" id="noteTitle"></h2><p class="note-by" id="noteBy"></p></div>
         <div class="note-ctrl rv">
           <button type="button" class="note-btn" id="notePlay" aria-label="일시정지"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5.5 3.5v9M10.5 3.5v9"/><path class="i-play" d="M5 3.2v9.6L12.6 8z"/><path class="i-again" d="M12.6 8.6A4.7 4.7 0 1 1 11 4.6M11.4 1.8 11 4.6l-2.8-.3"/></svg></button>
+          <button type="button" class="note-btn" id="noteEdit" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 2.6 13.4 5.4 5.6 13.2H2.8v-2.8z"/><path d="m9.2 4 2.8 2.8"/></svg><span>편집</span></button>
+          <button type="button" class="note-btn" id="noteShare"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.2M5 5.1 8 2.2l3 2.9"/><path d="M4.6 7.2H3.8a1.3 1.3 0 0 0-1.3 1.3v4.4a1.3 1.3 0 0 0 1.3 1.3h8.4a1.3 1.3 0 0 0 1.3-1.3V8.5a1.3 1.3 0 0 0-1.3-1.3h-.8"/></svg><span id="noteShareLabel">Share</span></button>
           <span class="note-count" id="noteCount" aria-hidden="true">01 / 01</span>
         </div>
       </div>
       <div class="lyrics-wrap"><div class="lyrics" id="lyrics" aria-live="off"></div></div>
+      <div class="note-toast" id="noteToast" role="status" aria-live="polite"></div>
     </div>
   </section>
 </main>
@@ -4477,11 +4602,14 @@
   const voiceBtn = document.getElementById('noteVoice') || document.createElement('button'); // read-aloud is off for now
   const voiceLabel = document.createElement('span');
   const titleEl = document.getElementById('noteTitle');
+  const shareBtn = document.getElementById('noteShare');
+  const shareLabel = document.getElementById('noteShareLabel');
+  const toast = document.getElementById('noteToast');
   const byEl = document.getElementById('noteBy');
   const countEl = document.getElementById('noteCount');
   if (!view || !box || !listEl) return;
 
-  const NOTES = [
+  let NOTES = [ // built-in copy; notes.json in the repo replaces it once loaded
     {
       id: 'chin-up',
       title: { ko: '턱을 당기고, 고개를 들어라', en: 'Chin In, Head High' },
@@ -4551,7 +4679,7 @@
     },
     {
       id: 'just-do',
-      title: { ko: 'STOP THINKING AND DO!', en: 'STOP THINKING AND DO!' },
+      title: { ko: '생각은 그만, 그냥 해!', en: 'STOP THINKING AND DO!' },
       by: 'Benedict Cumberbatch Speech',
       credit: {
         en: 'Benedict Cumberbatch, reading Sol LeWitt\u2019s letter to Eva Hesse (1965)',
@@ -4657,12 +4785,80 @@
           'and just DO!'
         ]
       }
+    },
+    {
+      id: 'affirmations',
+      title: { ko: '자기암시', en: 'Self-Affirmation' },
+      by: 'Steve Choo',
+      breaks: [24], // a breath before the last three
+      lines: {
+        ko: [
+          "나는 특별하고 멋진 사람이다",
+          "나는 매일 발전한다",
+          "나는 내 삶에 감사한다",
+          "나는 도전을 두려워하지 않는다",
+          "나는 명석한 두뇌를 가지고 있다",
+          "나는 뛰어난 체력을 가지고 있다",
+          "나는 사람을 끌어당기는 힘이 있다",
+          "나는 용기와 자신감이 넘친다",
+          "나는 모든 일에 열정적이다",
+          "나는 모든 면에 긍정적이다",
+          "나는 매일 매일이 기대된다",
+          "나는 오늘도 행복한 하루를 시작한다",
+          "나는 사랑받는 사람이다",
+          "나는 타고난 재능이 있다",
+          "나는 모든 일에 목표가 뚜렷하다",
+          "나는 어떤 일이든 극복할 수 있다",
+          "나는 늘 올바른 결정을 내린다",
+          "나는 남과 나를 비교하지 않는다",
+          "나는 가능성이 무한하다",
+          "나는 언제나 운이 좋다",
+          "나는 넘어져도 다시 일어난다",
+          "나는 혼자서도 강하다",
+          "나는 내 삶의 주인공이다",
+          "나는 나를 믿는다",
+          "나는 위기를 기회로 만든다",
+          "나는 쾌활한 사람이다",
+          "나는 분위기를 리드한다",
+          "나는 항상 미소 짓는다"
+        ],
+        en: [
+          "I am a special, wonderful person",
+          "I grow every day",
+          "I am grateful for my life",
+          "I do not fear a challenge",
+          "I have a brilliant mind",
+          "I have outstanding stamina",
+          "I have the power to draw people in",
+          "I am full of courage and confidence",
+          "I am passionate about everything I do",
+          "I am positive in every way",
+          "I look forward to every single day",
+          "Today, again, I begin a happy day",
+          "I am loved",
+          "I have a natural gift",
+          "I have a clear goal in everything I do",
+          "I can overcome anything",
+          "I always make the right call",
+          "I do not compare myself with others",
+          "My potential is limitless",
+          "I am always lucky",
+          "When I fall, I get back up",
+          "I am strong, even on my own",
+          "I am the lead in my own life",
+          "I believe in myself",
+          "I turn every crisis into a chance",
+          "I am a cheerful person",
+          "I set the mood in the room",
+          "I always smile"
+        ]
+      }
     }
   ];
 
   const UI = {
-    ko: { voice: '읽어주기', pause: '일시정지', play: '재생', again: '처음부터 다시', back: '노트' },
-    en: { voice: 'Read aloud', pause: 'Pause', play: 'Play', again: 'Play again', back: 'Note' }
+    ko: { voice: '읽어주기', pause: '일시정지', play: '재생', again: '처음부터 다시', back: '노트', share: '공유', copied: '링크를 복사했어요', copyFail: '링크를 복사하지 못했어요' },
+    en: { voice: 'Read aloud', pause: 'Pause', play: 'Play', again: 'Play again', back: 'Note', share: 'Share', copied: 'Link copied', copyFail: 'Couldn\u2019t copy the link' }
   };
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const synth = window.speechSynthesis || null;
@@ -4681,18 +4877,25 @@
   const OFF = 0;                  // the title sits in the top-left bar, not in the flow
 
   // ---------- index: the list of notes ----------
+  // newest first, pinned notes on top; the number keeps the order they were written
   function buildList() {
     listEl.textContent = '';
-    NOTES.forEach((n, i) => {
+    const rows = NOTES.map((n, i) => ({ n, i })).reverse().sort((a, b) => (b.n.pinned ? 1 : 0) - (a.n.pinned ? 1 : 0));
+    let shown = 0;
+    rows.forEach(({ n, i }) => {
+      if (typeof matches === 'function' && !matches(n)) return;
       const a = document.createElement('a');
       a.className = 'note-item rv';
       a.href = '#note/' + n.id;
-      a.style.setProperty('--i', 3 + i);
+      a.style.setProperty('--i', 4 + Math.min(shown++, 10));
       a.innerHTML = '<span class="n">' + String(i + 1).padStart(2, '0') + '</span><span class="t"></span><span class="by"></span><span class="arr">&rarr;</span>';
-      a.querySelector('.t').textContent = n.title[lang] || n.title.en;
-      a.querySelector('.by').textContent = n.by.split(',')[0];
+      a.querySelector('.t').textContent = n.title[lang] || n.title.en || n.title.ko;
+      if (n.pinned) { const p = document.createElement('i'); p.className = 'pin'; p.title = 'pinned'; a.querySelector('.t').appendChild(p); }
+      a.querySelector('.by').textContent = (n.by || '').split(',')[0];
       listEl.appendChild(a);
     });
+    const empty = document.getElementById('noteEmpty');
+    if (empty) { empty.hidden = shown > 0; empty.textContent = lang === 'ko' ? '검색 결과가 없어요' : 'No matching notes'; }
   }
 
   // ---------- reader ----------
@@ -4705,9 +4908,10 @@
   function build() {
     box.textContent = '';
     if (!note) return;
-    textLang = note.lines[lang] ? lang : 'en';
-    titleEl.textContent = note.title[lang] || note.title.en;
-    byEl.textContent = note.by.split(',')[0];
+    const has = l => note.lines[l] && note.lines[l].length;
+    textLang = has(lang) ? lang : has('en') ? 'en' : 'ko';
+    titleEl.textContent = note.title[lang] || note.title.en || note.title.ko;
+    byEl.textContent = (note.by || '').split(',')[0];
     const body = note.lines[textLang].map(t => {
       const el = document.createElement('p');
       el.className = 'ln';
@@ -4716,7 +4920,7 @@
       return el;
     });
     const credit = document.createElement('p');
-    credit.className = 'ln credit'; credit.textContent = '— ' + (note.credit ? (typeof note.credit === 'string' ? note.credit : note.credit[textLang] || note.credit.en) : note.by);
+    credit.className = 'ln credit'; credit.textContent = !note.by && !note.credit ? '' : '— ' + (note.credit ? (typeof note.credit === 'string' ? note.credit : note.credit[textLang] || note.credit.en) : note.by);
     lines = [...body, credit];
     lines.forEach((el, i) => {
       el.style.margin = '0';
@@ -4733,11 +4937,18 @@
     const u = UI[lang];
     voiceLabel.textContent = u.voice;
     voiceBtn.hidden = true;
+    shareLabel.textContent = u.share;
+    shareBtn.setAttribute('aria-label', u.share);
     playBtn.dataset.state = state;
     playBtn.setAttribute('aria-label', state === 'playing' ? u.pause : state === 'ended' ? u.again : u.play);
     playBtn.title = playBtn.getAttribute('aria-label');
     const back = view.querySelector('.note-reader .back');
-    if (back) back.innerHTML = '&larr; ' + u.back;
+    if (back) {
+      if (note && note._preview) { back.href = '#note/' + note._from + '/edit'; back.innerHTML = '&larr; ' + (lang === 'ko' ? '편집으로' : 'Back to edit'); }
+      else { back.href = '#note'; back.innerHTML = '&larr; ' + u.back; }
+    }
+    if (typeof ownerUI === 'function') ownerUI();
+    const se = document.getElementById('noteSearch'); if (se) se.placeholder = lang === 'ko' ? '검색' : 'Search';
   }
 
   // move the column so the current line sits a little above the middle
@@ -4759,7 +4970,7 @@
     if (!animate) { lines.forEach(el => el.style.transition = 'none'); void box.offsetWidth; lines.forEach(el => el.style.transition = ''); }
   }
 
-  const pace = i => { const f = note.fast && (typeof note.fast === 'number' ? note.fast : note.fast[textLang]); return f != null ? (i - OFF >= f ? 0.72 : 1) : (note.pace || 1); };
+  const pace = i => { const f = note.fast && (typeof note.fast === 'number' ? note.fast : note.fast[textLang]); return (note.pace || 1) * (f != null && i - OFF >= f ? 0.72 : 1); };
   function lineDur(i) {
     const el = lines[i];
     if (el.classList.contains('ttl')) return 2400;
@@ -4767,7 +4978,9 @@
     const n = el.textContent.replace(/\s/g, '').length;
     const base = textLang === 'ko' ? 1300 + n * 120 : 1100 + n * 62;
     const last = i === lines.length - 2;
-    return base * pace(i) + (last ? 900 : 0);
+    const bl = note.breaks ? (Array.isArray(note.breaks) ? note.breaks : note.breaks[textLang] || []) : [];
+    const brk = bl.includes(i - OFF) ? 1400 : 0;
+    return base * pace(i) + (last ? 900 : 0) + brk;
   }
 
   function lightWords(i, dur) {
@@ -4904,6 +5117,36 @@
   }
 
   playBtn.addEventListener('click', () => state === 'playing' ? pause() : play());
+
+  // share: the phone's share sheet where there is one, otherwise copy the note's link
+  let toastT = 0;
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => toast.classList.remove('on'), 2200);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise((ok, fail) => {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      let done = false; try { done = document.execCommand('copy'); } catch (e) {}
+      ta.remove(); done ? ok() : fail();
+    });
+  }
+  shareBtn.addEventListener('click', () => {
+    if (!note) return;
+    const url = location.origin + location.pathname + '#note/' + note.id;
+    const title = (note.title[lang] || note.title.en) + ' — Steve Choo';
+    const u = UI[lang];
+    if (navigator.share && matchMedia('(hover: none)').matches) {
+      navigator.share({ title, text: title, url }).catch(() => {});
+      return;
+    }
+    copyText(url).then(() => say(u.copied), () => say(u.copyFail));
+  });
   voiceBtn.addEventListener('click', () => {
     voice = !voice;
     voiceBtn.setAttribute('aria-pressed', String(voice));
@@ -4941,16 +5184,303 @@
     else if (e.key === ' ' && !(e.target.closest && e.target.closest('button, a'))) { e.preventDefault(); state === 'playing' ? pause() : play(); }
   });
 
+
+  // ---------- notes live in notes.json in the site's GitHub repo ----------
+  // everyone reads it; only a browser holding Steve's GitHub token can write it.
+  const GH = { owner: 'zinupix-cyber', repo: 'healthpro-sprinkle', path: 'notes.json', branch: 'main' };
+  const TOKEN_KEY = 'note-gh-token';
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  let ghTok = store.get(TOKEN_KEY) || '';
+  const isOwner = () => !!ghTok;
+  const wantsEdit = /[?&]edit\b/.test(location.search);
+
+  const b64 = str => { const bytes = new TextEncoder().encode(str); let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin); };
+  const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+  async function gh(method, path, body) {
+    const r = await fetch('https://api.github.com' + path, {
+      method, cache: 'no-store',
+      headers: Object.assign({ Authorization: 'Bearer ' + ghTok, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, body ? { 'Content-Type': 'application/json' } : {}),
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; throw e; }
+    return r.status === 204 ? null : r.json();
+  }
+  const filePath = '/repos/' + GH.owner + '/' + GH.repo + '/contents/' + GH.path;
+  async function ghLoad() {
+    try {
+      const f = await gh('GET', filePath + '?ref=' + GH.branch);
+      return { sha: f.sha, notes: JSON.parse(unb64(f.content)).notes };
+    } catch (e) { if (e.status === 404) return { sha: null, notes: null }; throw e; }
+  }
+  async function ghSave(list, message) {
+    const cur = await ghLoad(); // always write on top of the latest version
+    const body = { message, branch: GH.branch, content: b64(JSON.stringify({ version: 1, updated: new Date().toISOString(), notes: list }, null, 2) + '\n') };
+    if (cur.sha) body.sha = cur.sha;
+    await gh('PUT', filePath, body);
+  }
+  const clean = list => JSON.parse(JSON.stringify(list.map(n => { const c = Object.assign({}, n); delete c.vo; return c; })));
+
+  // load the published notes; the owner reads straight from GitHub so a fresh save shows at once
+  async function loadNotes() {
+    let list = null;
+    try {
+      if (isOwner()) list = (await ghLoad()).notes;
+      else {
+        const r = await fetch('notes.json?t=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) list = (await r.json()).notes;
+      }
+    } catch (e) {}
+    if (Array.isArray(list) && list.length) { NOTES = list; refresh(); }
+  }
+  function refresh() {
+    buildList();
+    if (!onPage) return;
+    const w = wanted();
+    if (w && (w.mode !== mode || (w.note && (!note || w.note.id !== note.id)))) apply(w);
+  }
+
+  // ---------- owner tools ----------
+  const $ = id => document.getElementById(id);
+  const ed = {
+    root: $('noteEditor'), status: $('neStatus'), save: $('neSave'), del: $('neDelete'), prev: $('nePreview'),
+    tko: $('neTitleKo'), ten: $('neTitleEn'), by: $('neBy'), bko: $('neBodyKo'), ben: $('neBodyEn'),
+    pace: $('nePace'), pin: $('nePin'), count: $('neCount'), tabs: Array.from(document.querySelectorAll('.ne-tab'))
+  };
+  const modal = { root: $('neModal'), title: $('neMTitle'), body: $('neMBody'), ok: $('neMOk'), cancel: $('neMCancel') };
+  let editing = null;   // the note being edited (null = new)
+  let dirty = false, busy = false, draftT = 0, edLang = 'ko';
+
+  function ownerUI() {
+    $('noteNew').hidden = !isOwner();
+    $('noteConnect').hidden = !(isOwner() || wantsEdit);
+    $('noteConnect').title = isOwner() ? 'GitHub 연결 설정' : 'GitHub 연결';
+    $('noteEdit').hidden = !(isOwner() && note && mode === 'reader' && !note._preview);
+  }
+
+  function ask(title, html, okLabel, danger) {
+    return new Promise(res => {
+      modal.title.textContent = title;
+      modal.body.innerHTML = html;
+      modal.ok.textContent = okLabel || '확인';
+      modal.ok.classList.toggle('danger', !!danger);
+      modal.root.hidden = false;
+      const inp = modal.body.querySelector('input');
+      setTimeout(() => (inp || modal.ok).focus(), 30);
+      const done = v => { modal.root.hidden = true; modal.ok.onclick = modal.cancel.onclick = null; modal.root.onkeydown = null; res(v); };
+      modal.ok.onclick = () => done(inp ? inp.value.trim() : true);
+      modal.cancel.onclick = () => done(null);
+      modal.root.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); done(null); } if (e.key === 'Enter' && inp) done(inp.value.trim()); };
+    });
+  }
+
+  async function connect() {
+    if (isOwner()) {
+      const off = await ask('GitHub 연결됨', '<p>이 브라우저에서 노트를 쓰고 고칠 수 있어요.</p><p class="muted">연결을 해제하면 이 기기에 저장된 토큰이 지워져요.</p>', '연결 해제', true);
+      if (off) { ghTok = ''; store.del(TOKEN_KEY); ownerUI(); say('연결을 해제했어요'); if (mode === 'edit') location.hash = 'note'; }
+      return;
+    }
+    const tok = await ask('GitHub 연결',
+      '<p>노트를 저장할 수 있게 이 저장소 전용 토큰을 넣어주세요. 토큰은 이 브라우저에만 보관돼요.</p>' +
+      '<ol class="ne-steps"><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token 만들기</a></li>' +
+      '<li>Repository access → <b>Only select repositories</b> → healthpro-sprinkle</li><li>Permissions → <b>Contents: Read and write</b></li></ol>' +
+      '<input type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false">', '연결');
+    if (!tok) return;
+    const prevTok = ghTok;
+    ghTok = tok;
+    try {
+      const r = await gh('GET', '/repos/' + GH.owner + '/' + GH.repo);
+      if (!r.permissions || !r.permissions.push) throw new Error('no push');
+      store.set(TOKEN_KEY, tok);
+      ownerUI();
+      say('연결됐어요. 이제 노트를 쓸 수 있어요');
+      loadNotes();
+    } catch (e) {
+      ghTok = prevTok;
+      say(e.status === 401 ? '토큰이 맞지 않아요' : '이 저장소에 쓸 권한이 없는 토큰이에요');
+    }
+  }
+
+  // body text <-> lines: one line per sentence, a blank line is a pause
+  function toText(n, l) {
+    const arr = (n && n.lines && n.lines[l]) || [];
+    const br = n && n.breaks ? (Array.isArray(n.breaks) ? n.breaks : n.breaks[l] || []) : [];
+    return arr.map((t, i) => br.includes(i) && i < arr.length - 1 ? t + '\n' : t).join('\n');
+  }
+  function fromText(txt) {
+    const out = [], br = [];
+    txt.replace(/\r/g, '').split('\n').forEach(raw => {
+      const t = raw.trim();
+      if (t) out.push(t);
+      else if (out.length && !br.includes(out.length - 1)) br.push(out.length - 1);
+    });
+    return { lines: out, breaks: br.filter(i => i < out.length - 1) };
+  }
+  const slug = s => (s || '').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 40);
+  function formNote() {
+    const ko = fromText(ed.bko.value), en = fromText(ed.ben.value);
+    const base = editing ? JSON.parse(JSON.stringify(editing)) : {};
+    const n = Object.assign(base, {
+      title: { ko: ed.tko.value.trim() || ed.ten.value.trim() || '제목 없음', en: ed.ten.value.trim() || ed.tko.value.trim() || 'Untitled' },
+      by: ed.by.value.trim(),
+      lines: {},
+      breaks: {},
+      pace: +ed.pace.value || 1,
+      pinned: ed.pin.checked,
+      updated: new Date().toISOString()
+    });
+    if (ko.lines.length) { n.lines.ko = ko.lines; n.breaks.ko = ko.breaks; }
+    if (en.lines.length) { n.lines.en = en.lines; n.breaks.en = en.breaks; }
+    if (n.pace === 1) delete n.pace;
+    if (!n.pinned) delete n.pinned;
+    // the "read fast from line N" marks only hold while the line count is unchanged
+    if (editing && editing.fast) {
+      ['ko', 'en'].forEach(l => {
+        const was = editing.lines[l] ? editing.lines[l].length : 0;
+        if (typeof n.fast === 'object' && (!n.lines[l] || n.lines[l].length !== was)) delete n.fast[l];
+      });
+    }
+    if (editing && typeof editing.credit === 'object' && editing.by !== n.by) delete n.credit;
+    if (!editing) { n.id = slug(n.title.en) || 'note'; n.created = n.updated; }
+    if (!editing) { let id = n.id, k = 2; while (NOTES.some(x => x.id === id)) id = n.id + '-' + k++; n.id = id; }
+    return n;
+  }
+  function countLines() {
+    const k = fromText(ed.bko.value).lines.length, e = fromText(ed.ben.value).lines.length;
+    ed.count.textContent = (edLang === 'ko' ? k : e) + '줄';
+  }
+  function grow(ta) { ta.style.height = 'auto'; ta.style.height = Math.max(ta.scrollHeight, 240) + 'px'; }
+  function setTab(l) {
+    edLang = l;
+    ed.tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.l === l)));
+    ed.bko.hidden = l !== 'ko'; ed.ben.hidden = l !== 'en';
+    grow(l === 'ko' ? ed.bko : ed.ben);
+    countLines();
+  }
+  ed.tabs.forEach(t => t.addEventListener('click', () => setTab(t.dataset.l)));
+
+  const draftKey = () => 'note-draft:' + (editing ? editing.id : 'new');
+  function formState() { return { tko: ed.tko.value, ten: ed.ten.value, by: ed.by.value, bko: ed.bko.value, ben: ed.ben.value, pace: ed.pace.value, pin: ed.pin.checked }; }
+  function fill(f) {
+    ed.tko.value = f.tko || ''; ed.ten.value = f.ten || ''; ed.by.value = f.by || '';
+    ed.bko.value = f.bko || ''; ed.ben.value = f.ben || '';
+    ed.pace.value = String(f.pace || '1'); if (!ed.pace.value) ed.pace.value = '1';
+    ed.pin.checked = !!f.pin;
+  }
+  function savedState(n) {
+    return n ? { tko: n.title.ko || '', ten: n.title.en || '', by: n.by || '', bko: toText(n, 'ko'), ben: toText(n, 'en'), pace: String(n.pace || 1), pin: !!n.pinned }
+             : { tko: '', ten: '', by: '', bko: '', ben: '', pace: '1', pin: false };
+  }
+  function setStatus(t, cls) { ed.status.textContent = t || ''; ed.status.className = 'ne-status' + (cls ? ' ' + cls : ''); }
+
+  function openEditor(n) {
+    editing = n || null;
+    const base = savedState(editing);
+    let restored = false;
+    const raw = store.get(draftKey());
+    if (raw) { try { const d = JSON.parse(raw); if (JSON.stringify(d) !== JSON.stringify(base)) { fill(d); restored = true; } } catch (e) {} }
+    if (!restored) fill(base);
+    dirty = restored;
+    ed.del.hidden = !editing;
+    setStatus(restored ? '저장 안 된 임시본을 불러왔어요' : (editing ? '' : '새 노트'), restored ? 'warn' : '');
+    if (restored) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ne-link'; b.textContent = '버리기';
+      b.onclick = () => { store.del(draftKey()); fill(base); dirty = false; setStatus(''); setTab(edLang); };
+      ed.status.appendChild(document.createTextNode(' · ')); ed.status.appendChild(b);
+    }
+    setTab('ko');
+    grow(ed.bko); grow(ed.ben);
+    setTimeout(() => (editing ? ed.bko : ed.tko).focus({ preventScroll: true }), 420);
+  }
+  function onInput(e) {
+    dirty = true;
+    if (e && e.target && e.target.tagName === 'TEXTAREA') grow(e.target);
+    countLines();
+    clearTimeout(draftT);
+    draftT = setTimeout(() => { store.set(draftKey(), JSON.stringify(formState())); setStatus('임시저장됨 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })); }, 500);
+  }
+  [ed.tko, ed.ten, ed.by, ed.bko, ed.ben].forEach(el => el.addEventListener('input', onInput));
+  [ed.pace, ed.pin].forEach(el => el.addEventListener('change', onInput));
+
+  async function saveNote() {
+    if (busy || !isOwner()) return;
+    const n = formNote();
+    if (!n.lines.ko && !n.lines.en) { setStatus('본문을 한 줄 이상 써주세요', 'warn'); return; }
+    busy = true; ed.save.disabled = true;
+    setStatus('저장 중…');
+    const next = editing ? NOTES.map(x => x.id === editing.id ? n : x) : NOTES.concat([n]);
+    try {
+      await ghSave(clean(next), (editing ? 'Update note: ' : 'Add note: ') + (n.title.en || n.title.ko));
+      store.del(draftKey());
+      NOTES = next; editing = n; dirty = false;
+      buildList();
+      ed.del.hidden = false;
+      setStatus('저장됨 · 1분쯤 뒤 사이트에 반영돼요', 'ok');
+      const want = '#note/' + n.id + '/edit';
+      if (location.hash !== want) history.replaceState(null, '', want);
+    } catch (e) {
+      setStatus(e.status === 401 ? '토큰이 만료됐어요 · 다시 연결해 주세요' : '저장하지 못했어요 (' + (e.status || '네트워크') + ') · 임시본은 남아 있어요', 'warn');
+    }
+    busy = false; ed.save.disabled = false;
+  }
+  async function deleteNote() {
+    if (!editing || busy) return;
+    const ok = await ask('노트 삭제', '<p><b>' + escapeHtml(editing.title.ko || editing.title.en) + '</b>을(를) 삭제할까요?</p><p class="muted">사이트에서 바로 사라져요. GitHub 기록에는 남아서 필요하면 되살릴 수 있어요.</p>', '삭제', true);
+    if (!ok) return;
+    busy = true; setStatus('삭제 중…');
+    const next = NOTES.filter(x => x.id !== editing.id);
+    try {
+      await ghSave(clean(next), 'Delete note: ' + (editing.title.en || editing.title.ko));
+      store.del(draftKey());
+      NOTES = next; dirty = false; editing = null;
+      buildList();
+      say('삭제했어요');
+      location.hash = 'note';
+    } catch (e) { setStatus('삭제하지 못했어요 (' + (e.status || '네트워크') + ')', 'warn'); }
+    busy = false;
+  }
+  const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  ed.save.addEventListener('click', saveNote);
+  ed.del.addEventListener('click', deleteNote);
+  ed.prev.addEventListener('click', () => {
+    const n = formNote();
+    if (!n.lines.ko && !n.lines.en) { setStatus('본문을 한 줄 이상 써주세요', 'warn'); return; }
+    preview = Object.assign(n, { _preview: true, _from: editing ? editing.id : 'new' });
+    location.hash = 'note/' + (editing ? editing.id : 'new') + '/preview';
+  });
+  $('noteNew').addEventListener('click', () => { location.hash = 'note/new'; });
+  $('noteConnect').addEventListener('click', connect);
+  $('noteEdit').addEventListener('click', () => { if (note) location.hash = 'note/' + note.id + '/edit'; });
+  window.addEventListener('keydown', e => {
+    if (mode !== 'edit' || !onPage) return;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveNote(); }
+  });
+  window.addEventListener('beforeunload', e => { if (mode === 'edit' && dirty) { e.preventDefault(); e.returnValue = ''; } });
+  let preview = null;
+
+  // search the list (titles and text, both languages)
+  const searchEl = $('noteSearch');
+  let query = '';
+  searchEl.addEventListener('input', () => { query = searchEl.value.trim().toLowerCase(); buildList(); });
+  const matches = n => !query || [n.title.ko, n.title.en, n.by, ...(n.lines.ko || []), ...(n.lines.en || [])].join('\n').toLowerCase().includes(query);
+
   // ---------- routing inside the note page: #note (list) and #note/<id> (reader) ----------
   function wanted() {
-    const [page, id] = location.hash.slice(1).split('/');
+    const [page, id, sub] = location.hash.slice(1).split('/');
     if (page !== 'note') return null;
+    if (sub === 'preview' && preview && preview._from === id) return { mode: 'reader', note: preview };
+    if (id === 'new') return isOwner() ? { mode: 'edit', note: null, fresh: true } : { mode: 'index', note: null };
     const n = NOTES.find(x => x.id === id);
+    if (n && sub === 'edit' && isOwner()) return { mode: 'edit', note: n };
     return n ? { mode: 'reader', note: n } : { mode: 'index', note: null };
   }
   function setTitle() {
     if (!onPage) return;
-    const t = mode === 'reader' && note ? (note.title[lang] || note.title.en) : (lang === 'ko' ? '노트' : 'Note');
+    const t = mode === 'edit' ? (lang === 'ko' ? '노트 편집' : 'Edit note') : mode === 'reader' && note ? (note.title[lang] || note.title.en || note.title.ko) : (lang === 'ko' ? '노트' : 'Note');
     document.title = t + ' — Steve Choo';
   }
   function apply(w) {
@@ -4959,6 +5489,9 @@
     view.dataset.mode = mode;
     if (mode === 'reader') { build(); startNote(420); }
     else { lines = []; box.textContent = ''; }
+    if (mode === 'edit') openEditor(w.note);
+    if (mode === 'index') { const se = document.getElementById('noteSearch'); if (se && query) { se.value = ''; query = ''; buildList(); } }
+    labels();
     setTitle();
   }
   window.addEventListener('pagechange', e => {
@@ -4972,7 +5505,7 @@
   // moving between the list and a note stays on the same page, so play the entrance here
   window.addEventListener('hashchange', () => {
     const w = wanted();
-    if (!w || !onPage || (w.mode === mode && w.note === note)) return;
+    if (!w || !onPage || (w.mode === mode && w.note === note && mode !== 'edit') || (mode === 'edit' && w.mode === 'edit' && (w.note === editing || (w.fresh && !editing)))) return;
     stopSpeech();
     view.classList.remove('entered');
     view.classList.add('leaving');
@@ -5003,6 +5536,8 @@
 
   buildList();
   labels();
+  ownerUI();
+  loadNotes();
   // the router already showed the first page before this script ran
   if (!view.hidden) window.dispatchEvent(new CustomEvent('pagechange', { detail: 'note' }));
 })();
