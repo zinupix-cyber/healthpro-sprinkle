@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Steve Choo">
 <title>Steve Choo — Principal Product Designer & AX/DX Architect</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1115,6 +1120,16 @@
     const mode = root.getAttribute('data-theme') ||
       (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     themeBtn.dataset.mode = mode;
+    syncBar();
+  }
+  // the phone's status-bar strip takes the colour of whatever the effect paints behind it
+  function syncBar() {
+    let fx = '';
+    try { fx = effect; } catch (e) {}
+    const dark = themeBtn.dataset.mode === 'dark';
+    const c = fx === 'neu' ? (dark ? '#1b1e24' : '#e4e8ee') : (dark ? '#080808' : '#F2F2F0');
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m && m.content !== c) m.content = c;
   }
   const radSlider = document.getElementById('radSlider');
   const radOut = document.getElementById('radOut');
@@ -4558,6 +4573,7 @@
   function setEffect(name) {
     if (name === effect || !FX_LABEL[name]) return;
     effect = name;
+    syncBar();
     fxBtns.forEach(b => b.setAttribute('aria-current', String(b.dataset.fx === name)));
     pourBtn.textContent = FX_LABEL[name].reset;
     cvs.setAttribute('aria-label', FX_LABEL[name].aria);
