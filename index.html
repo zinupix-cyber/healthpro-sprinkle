@@ -6,7 +6,7 @@
 <title>Steve Choo — Principal Product Designer & AX/DX Architect</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=Gothic+A1:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #F2F2F0;
@@ -47,7 +47,7 @@
     overflow: hidden;
     background: var(--bg);
     color: var(--ink);
-    font-family: "IBM Plex Mono", "Nanum Gothic", -apple-system, "Apple SD Gothic Neo", sans-serif;
+    font-family: "IBM Plex Mono", "Gothic A1", -apple-system, "Apple SD Gothic Neo", sans-serif;
     overscroll-behavior: none;
     -webkit-user-select: none;
     user-select: none;
@@ -82,7 +82,7 @@
   .view-home nav { pointer-events: auto; width: fit-content; max-width: 100%; } /* only the links catch clicks, the rest reaches the canvas */
   .display {
     margin: 0;
-    font-family: "Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Gothic A1", "Arial Black", Impact, sans-serif;
     font-weight: 400;
     font-size: clamp(48px, 9vw, 132px);
     line-height: 0.9;
@@ -94,7 +94,7 @@
   .view-home .display { margin-bottom: 22px; }
   .role {
     margin: 0 0 36px;
-    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Gothic A1", ui-monospace, Menlo, Consolas, monospace;
     font-weight: 500;
     font-size: clamp(14px, 1.4vw, 19px);
     line-height: 1.4;
@@ -106,7 +106,7 @@
     align-items: baseline;
     gap: 14px;
     padding: 2px 0;
-    font-family: "Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Gothic A1", "Arial Black", Impact, sans-serif;
     font-size: clamp(24px, 2.8vw, 38px);
     line-height: 1.15;
     letter-spacing: -0.01em;
@@ -115,7 +115,7 @@
     transition: transform .35s cubic-bezier(.2,.8,.2,1), color .2s ease;
   }
   .pages a .n {
-    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Gothic A1", ui-monospace, Menlo, Consolas, monospace;
     font-size: 12px;
     letter-spacing: 0;
     color: var(--muted);
@@ -131,7 +131,7 @@
     display: inline-flex;
     gap: 8px;
     margin-bottom: 26px;
-    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Gothic A1", ui-monospace, Menlo, Consolas, monospace;
     font-size: 12px;
     letter-spacing: .04em;
     color: var(--muted);
@@ -140,7 +140,7 @@
   .back:hover { color: var(--ink); }
   .page-title { font-size: clamp(40px, 8vw, 120px); margin-bottom: 36px; }
   .body {
-    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Gothic A1", ui-monospace, Menlo, Consolas, monospace;
     font-size: clamp(13px, 1.05vw, 15px);
     line-height: 1.7;
     color: color-mix(in srgb, var(--ink) 90%, transparent);
@@ -151,7 +151,7 @@
   .lead {
     max-width: 30ch;
     margin: 0 0 22px !important;
-    font-family: "Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Gothic A1", "Arial Black", Impact, sans-serif;
     font-size: clamp(20px, 2.4vw, 32px);
     line-height: 1.2;
     letter-spacing: -0.01em;
@@ -164,7 +164,7 @@
   .pillar .n, .tag { display: block; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
   .pillar h3, .timeline h3, .sub {
     margin: 0 0 6px;
-    font-family: "Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Gothic A1", "Arial Black", Impact, sans-serif;
     font-weight: 400;
     font-size: clamp(17px, 1.6vw, 21px);
     line-height: 1.2;
@@ -174,7 +174,7 @@
   .quote {
     max-width: 24ch;
     margin: 0 !important;
-    font-family: "Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Gothic A1", "Arial Black", Impact, sans-serif;
     font-size: clamp(22px, 2.8vw, 38px);
     line-height: 1.15;
     color: color-mix(in srgb, var(--ink) var(--type-alpha), transparent);
@@ -217,7 +217,7 @@
   }
   .contact-links { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 48px; }
   .big-link {
-    font-family: "Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Gothic A1", "Arial Black", Impact, sans-serif;
     font-size: clamp(24px, 3.6vw, 50px);
     line-height: 1.1;
     letter-spacing: -0.015em;
@@ -228,6 +228,22 @@
     overflow-wrap: anywhere;
   }
   .big-link:hover { background-size: 100% 2px; }
+  /* thin outbound arrow */
+  .big-link .ext {
+    display: inline-block;
+    width: .42em;
+    height: .42em;
+    margin-left: .22em;
+    vertical-align: .42em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: .7;
+    transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .3s ease;
+  }
+  .big-link:hover .ext { transform: translate(2px, -2px); opacity: 1; }
   .meta { display: grid; grid-template-columns: 9rem 1fr; gap: 10px 26px; margin: 0; }
   .meta dt { color: var(--muted); font-size: 12px; padding-top: 3px; }
   .meta dd { margin: 0; }
@@ -236,7 +252,7 @@
     align-items: baseline;
     gap: 12px;
     margin-top: 60px;
-    font-family: "Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif;
+    font-family: "Archivo Black", "Gothic A1", "Arial Black", Impact, sans-serif;
     font-size: clamp(20px, 2.2vw, 28px);
     text-decoration: none;
     color: color-mix(in srgb, var(--ink) var(--type-alpha), transparent);
@@ -245,7 +261,152 @@
   .next span { display: none; } /* no numbering, same as the home menu */
   .next:hover { transform: translateX(10px); }
 
-  /* Korean: Nanum Gothic throughout (ExtraBold for headings); the name keeps its Latin face */
+  /* ---------- note: synced-lyrics reading ---------- */
+  .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .view-note[data-mode="reader"] { overflow: hidden; padding: 0; }
+  .view-note[data-mode="reader"] .note-index, .view-note[data-mode="index"] .note-reader { display: none; }
+  .note-list { display: flex; flex-direction: column; align-items: stretch; max-width: 46rem; border-bottom: 1px solid var(--line); }
+  .note-item {
+    display: grid;
+    grid-template-columns: 2.4rem minmax(0, 1fr) auto 1.6rem;
+    align-items: baseline;
+    gap: 6px 18px;
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+    color: color-mix(in srgb, var(--ink) var(--type-alpha), transparent);
+  }
+  .note-item .n, .note-item .by { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .note-item .t {
+    font-family: "Archivo Black", "Gothic A1", "Arial Black", Impact, sans-serif;
+    font-size: clamp(22px, 2.7vw, 36px);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    text-shadow: none;
+    transition: transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  html[lang="ko"] .note-item .t { font-weight: 800; letter-spacing: -0.04em; font-synthesis: none; }
+  .note-item .arr { opacity: 0; transform: translateX(-8px); transition: opacity .3s ease, transform .35s cubic-bezier(.2,.8,.2,1); }
+  .note-item:hover { color: var(--ink); }
+  .note-item:hover .t { transform: translateX(8px); }
+  .note-item:hover .arr, .note-item:focus-visible .arr { opacity: 1; transform: none; }
+  .note-item:focus-visible { outline: 2px solid #2F6FE0; outline-offset: 4px; }
+  /* the title card that opens each note */
+  .ln.ttl { font-size: 1.12em; }
+  .ln.ttl .ttl-by {
+    display: block; margin-top: .7em;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: clamp(11px, .2em, 16px); letter-spacing: .06em; font-weight: 500;
+    color: var(--muted);
+  }
+  @media (max-width: 640px), (hover: none) {
+    .note-item { grid-template-columns: 2rem minmax(0, 1fr); gap: 4px 12px; padding: 16px 0; }
+    .note-item .by { grid-column: 2; }
+    .note-item .arr { display: none; }
+  }
+  .note-bar {
+    position: absolute;
+    left: calc(env(safe-area-inset-left, 0px) + 40px);
+    top: calc(env(safe-area-inset-top, 0px) + 40px);
+    z-index: 2;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 14px;
+    pointer-events: auto;
+  }
+  .note-bar .back { margin: 0; }
+  .note-head { max-width: min(30rem, 70vw); }
+  .note-title {
+    margin: 0;
+    font-family: "Archivo Black", "Gothic A1", "Arial Black", Impact, sans-serif;
+    font-weight: 400;
+    font-size: clamp(22px, 2.5vw, 38px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-shadow: 0 0 2px var(--bg), 0 0 12px var(--bg);
+  }
+  html[lang="ko"] .note-title { font-weight: 800; letter-spacing: -0.04em; font-synthesis: none; }
+  .note-by { margin: 8px 0 0; font-size: 11px; letter-spacing: .04em; color: var(--muted); font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+  .note-ctrl { display: flex; align-items: center; gap: 8px; }
+  .note-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    height: 32px; padding: 0 12px;
+    font-family: "IBM Plex Mono", "Gothic A1", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11px; letter-spacing: .02em;
+    color: var(--muted);
+  }
+  .note-btn:hover, .note-btn[aria-pressed="true"] { color: var(--ink); }
+  #notePlay { width: 32px; padding: 0; justify-content: center; }
+  .note-btn svg { width: 14px; height: 14px; display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  #notePlay .i-play { fill: currentColor; stroke-width: 1; }
+  #notePlay .i-play, #notePlay .i-again, #notePlay[data-state="paused"] .i-pause, #notePlay[data-state="ended"] .i-pause { display: none; }
+  #notePlay[data-state="paused"] .i-play, #notePlay[data-state="ended"] .i-again { display: block; }
+  .note-voice .w1, .note-voice .w2 { opacity: .35; transition: opacity .2s ease; }
+  .note-voice[aria-pressed="true"] .w1, .note-voice[aria-pressed="true"] .w2 { opacity: 1; }
+  .note-count { margin-left: 6px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+  .lyrics-wrap {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 25%, #000 46%, #000 68%, transparent 96%);
+    mask-image: linear-gradient(to bottom, transparent 0, transparent 25%, #000 46%, #000 68%, transparent 96%);
+  }
+  .lyrics {
+    --y: 0px;
+    position: absolute;
+    left: calc(env(safe-area-inset-left, 0px) + 40px);
+    right: calc(env(safe-area-inset-right, 0px) + 40px);
+    top: 0;
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: .42em;
+    max-width: 17em;
+    font-family: "Archivo Black", "Gothic A1", "Arial Black", Impact, sans-serif;
+    font-size: clamp(32px, 5.4vw, 86px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  html[lang="ko"] .lyrics { font-weight: 800; letter-spacing: -0.045em; line-height: 1.18; font-synthesis: none; }
+  .ln {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    cursor: pointer;
+    pointer-events: auto;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    color: color-mix(in srgb, var(--ink) 20%, transparent);
+    text-shadow: 0 0 2px var(--bg), 0 0 14px var(--bg);
+    filter: blur(var(--blur, 0px));
+    transform: translateY(var(--y)) scale(var(--s, .97));
+    transform-origin: 0 50%;
+    transition:
+      transform .95s cubic-bezier(.2,.75,.18,1) var(--d, 0ms),
+      filter .6s ease, color .6s ease, opacity .6s ease;
+  }
+  .ln:hover { color: color-mix(in srgb, var(--ink) 42%, transparent); }
+  .ln .wd { transition: color .35s ease var(--wd, 0ms); }
+  .ln.on { --s: 1; color: color-mix(in srgb, var(--ink) 30%, transparent); }
+  .ln.on .wd.lit { color: var(--ink); }
+  .ln.done { color: color-mix(in srgb, var(--ink) 34%, transparent); }
+  .ln.credit {
+    margin-top: .6em;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: .26em; letter-spacing: .04em; font-weight: 500;
+  }
+  .view-note .lyrics { opacity: 0; transition: opacity .8s ease .25s; }
+  .view-note.entered .lyrics { opacity: 1; }
+  .view-note.leaving .lyrics { opacity: 0; transition: opacity .3s ease; }
+  @media (max-width: 640px), (hover: none) {
+    .note-bar { left: 22px; top: calc(env(safe-area-inset-top, 0px) + 24px); }
+    .lyrics { left: 22px; right: 22px; font-size: clamp(28px, 8.4vw, 44px); }
+    .ln { text-shadow: 0 0 2px var(--bg), 0 0 10px var(--bg); }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    .note-bar { top: calc(env(safe-area-inset-top, 0px) + 14px); flex-direction: row; align-items: center; }
+    .lyrics { font-size: min(9vh, 40px); max-width: 22em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ln { transition: color .3s ease, opacity .3s ease; filter: none; }
+  }
+
+  /* Korean: Gothic A1 throughout (ExtraBold for headings); the name keeps its Latin face */
   html[lang="ko"] .page-title,
   html[lang="ko"] .pages a,
   html[lang="ko"] .lead,
@@ -254,8 +415,8 @@
   html[lang="ko"] .timeline h3,
   html[lang="ko"] .sub,
   html[lang="ko"] .next {
-    /* Latin letters keep Archivo Black; only Hangul falls through to Nanum Gothic */
-    font-family: "Archivo Black", "Nanum Gothic", "Apple SD Gothic Neo", sans-serif;
+    /* Latin letters keep Archivo Black; only Hangul falls through to Gothic A1 */
+    font-family: "Archivo Black", "Gothic A1", "Apple SD Gothic Neo", sans-serif;
     font-weight: 800;
     font-synthesis: none;
     letter-spacing: -0.03em;
@@ -267,7 +428,7 @@
   html[lang="ko"] .effects .fx,
   html[lang="ko"] .timeline .r,
   html[lang="ko"] .meta dt {
-    font-family: "IBM Plex Mono", "Nanum Gothic", -apple-system, "Apple SD Gothic Neo", sans-serif;
+    font-family: "IBM Plex Mono", "Gothic A1", -apple-system, "Apple SD Gothic Neo", sans-serif;
     letter-spacing: -0.01em;
   }
   html[lang="ko"] .body { line-height: 1.8; }
@@ -310,14 +471,14 @@
     background: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Gothic A1", ui-monospace, Menlo, Consolas, monospace;
     font-size: 13px;
     letter-spacing: 0.01em;
     color: var(--muted);
     transition: color .2s ease;
   }
   .effects .fx:hover { color: var(--ink); }
-  .effects .fx-label { font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace; font-size: 11px; color: var(--muted); margin-right: 2px; }
+  .effects .fx-label { font-family: "IBM Plex Mono", "Gothic A1", ui-monospace, Menlo, Consolas, monospace; font-size: 11px; color: var(--muted); margin-right: 2px; }
   .effects .fx-num { font-size: 11px; opacity: .65; font-variant-numeric: tabular-nums; }
   .effects .fx::after {
     content: "";
@@ -436,7 +597,7 @@
     line-height: 1;
     min-width: 7.5em;
     justify-content: center;
-    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Gothic A1", ui-monospace, Menlo, Consolas, monospace;
     font-size: 12px;
   }
   .fxsw .fxsw-name .n { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -470,7 +631,7 @@
     padding: 7px 12px;
     text-align: left;
     white-space: nowrap;
-    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Gothic A1", ui-monospace, Menlo, Consolas, monospace;
     font-size: 12px;
     color: var(--muted);
   }
@@ -491,7 +652,7 @@
     top: calc(env(safe-area-inset-top, 0px) + 20px);
     right: calc(env(safe-area-inset-right, 0px) + 68px);
     z-index: 3;
-    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Gothic A1", ui-monospace, Menlo, Consolas, monospace;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: .04em;
@@ -507,7 +668,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-family: "IBM Plex Mono", "Nanum Gothic", ui-monospace, Menlo, Consolas, monospace;
+    font-family: "IBM Plex Mono", "Gothic A1", ui-monospace, Menlo, Consolas, monospace;
     font-size: 10px;
     letter-spacing: .04em;
     color: var(--muted);
@@ -639,6 +800,7 @@
         <a href="#experience" data-ko='<span class="n">02</span>경력<span class="arr">&rarr;</span>'><span class="n">02</span>Experience<span class="arr">&rarr;</span></a>
         <a href="#recognition" data-ko='<span class="n">03</span>수상 · 특허<span class="arr">&rarr;</span>'><span class="n">03</span>Recognition<span class="arr">&rarr;</span></a>
         <a href="#contact" data-ko='<span class="n">04</span>연락처<span class="arr">&rarr;</span>'><span class="n">04</span>Contact<span class="arr">&rarr;</span></a>
+        <a href="#note" data-ko='<span class="n">05</span>노트<span class="arr">&rarr;</span>'><span class="n">05</span>Note<span class="arr">&rarr;</span></a>
       </nav>
       <nav class="effects rv" aria-label="모션 효과">
         <button type="button" class="fx" data-fx="sprinkle" aria-current="true" data-ko='<span class="fx-num">01</span>스프링클'><span class="fx-num">01</span>Sprinkles</button>
@@ -750,7 +912,8 @@
       <p class="lead rv" data-ko="AX의 다음을 함께 설계해요.">Let&rsquo;s design what comes next in AX.</p>
       <div class="contact-links">
         <a class="big-link rv" href="mailto:zinupix@naver.com">zinupix@naver.com</a>
-        <a class="big-link rv" href="https://www.linkedin.com/in/zinupix" target="_blank" rel="noopener">LinkedIn &nearr;</a>
+        <a class="big-link rv" href="https://www.linkedin.com/in/zinupix" target="_blank" rel="noopener">LinkedIn<svg class="ext" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
+        <a class="big-link rv" href="https://www.instagram.com/choojinwoo_zinupix/" target="_blank" rel="noopener">Instagram<svg class="ext" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
       </div>
       <dl class="meta">
         <dt class="rv" data-ko="활동 지역">Based in</dt><dd class="rv" data-ko="서울 &middot; 성남">Seoul &middot; Seongnam, Korea</dd>
@@ -758,6 +921,26 @@
         <dt class="rv" data-ko="전문 분야">Focus</dt><dd class="rv" data-ko="카피라이팅 &middot; 프로덕트 디자인 &middot; 모바일 디자인">Copywriting &middot; Product design &middot; Mobile design</dd>
       </dl>
       <a class="next rv" href="#home" data-ko="<span>00</span>처음으로 &rarr;"><span>00</span>Back to home &rarr;</a>
+    </div>
+  </section>
+
+  <!-- note: a list of notes, each read as full-screen synced lyrics -->
+  <section class="view view-note" data-view="note" data-mode="index" aria-label="Note" hidden>
+    <div class="col body note-index">
+      <a class="back rv" href="#home">&larr; Steve Choo</a>
+      <h2 class="display page-title split" tabindex="-1" data-ko="노트">Note</h2>
+      <nav class="note-list" id="noteList" aria-label="Notes"></nav>
+    </div>
+    <div class="note-reader">
+      <div class="note-bar">
+        <a class="back rv" href="#note">&larr; Note</a>
+        <div class="note-head rv"><h2 class="note-title" id="noteTitle"></h2><p class="note-by" id="noteBy"></p></div>
+        <div class="note-ctrl rv">
+          <button type="button" class="note-btn" id="notePlay" aria-label="일시정지"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5.5 3.5v9M10.5 3.5v9"/><path class="i-play" d="M5 3.2v9.6L12.6 8z"/><path class="i-again" d="M12.6 8.6A4.7 4.7 0 1 1 11 4.6M11.4 1.8 11 4.6l-2.8-.3"/></svg></button>
+          <span class="note-count" id="noteCount" aria-hidden="true">01 / 01</span>
+        </div>
+      </div>
+      <div class="lyrics-wrap"><div class="lyrics" id="lyrics" aria-live="off"></div></div>
     </div>
   </section>
 </main>
@@ -862,6 +1045,11 @@
   let px, py, ox, oy, entered, byColor;
   let spawned = 0, spawnSide = 'top', pourDone = false;
   let phase = 'text', T = 0, hx, hy;
+  // resting sprinkles are put to sleep so a settled pile stays perfectly still
+  let asleep, restN, vel2, bx, by, touch, support, nvx, nvy, lastG = null;
+  const SLEEP_V2 = 0.3 * 0.3, WAKE_V2 = 0.8 * 0.8, SLEEP_STEPS = 40;
+  function wake(s) { if (asleep[s]) { asleep[s] = 0; restN[s] = 0; } }
+  function wakeAll() { if (asleep) { asleep.fill(0); restN.fill(0); } }
   let fading = false, fadeT0 = 0, fadeA = 1;
   let releaseT = -1e9, soft = 1; // collisions ease in after the word breaks, so it falls instead of bursting
   let effect = 'sprinkle';
@@ -873,7 +1061,7 @@
     HALF = L / 2;
     const sprinkleArea = (2 * R) * (L + 2 * R);
     const cap = W < 700 ? 1500 : 3200;
-    N = Math.min(cap, Math.floor((W * H * 0.52) / sprinkleArea));
+    N = Math.min(cap, Math.floor((W * H * 0.32) / sprinkleArea));
     P = N * 3;
   }
 
@@ -882,6 +1070,9 @@
     ox = new Float32Array(P); oy = new Float32Array(P);
     entered = new Uint8Array(P);
     hx = new Float32Array(P); hy = new Float32Array(P);
+    asleep = new Uint8Array(N); restN = new Uint8Array(N); vel2 = new Float32Array(N);
+    bx = new Float32Array(P); by = new Float32Array(P); touch = new Uint16Array(N);
+    support = new Uint8Array(N); nvx = new Float32Array(N); nvy = new Float32Array(N);
     byColor = COLORS.map(() => []);
     for (let s = 0; s < N; s++) byColor[s % COLORS.length].push(s);
   }
@@ -957,10 +1148,11 @@
   // ---------- text formation ----------
   // place = true: put sprinkles straight on the letters; false: only move their homes (they spring there)
   function buildText(place) {
+    wakeAll();
     const oc = document.createElement('canvas');
     oc.width = Math.max(1, Math.round(W)); oc.height = Math.max(1, Math.round(H));
     const c2 = oc.getContext('2d');
-    const fam = '"Archivo Black", "Nanum Gothic", "Arial Black", Impact, sans-serif';
+    const fam = '"Archivo Black", "Gothic A1", "Arial Black", Impact, sans-serif';
     const lines = W / H < 0.9 ? TEXT_LINES_TALL : TEXT_LINES_WIDE;
     c2.font = `400 100px ${fam}`;
     const widest = Math.max(...lines.map(t => c2.measureText(t).width));
@@ -1017,6 +1209,7 @@
   // drop the letters: gravity on, pour the rest from above
   function release(x, y) {
     phase = 'live';
+    wakeAll();
     releaseT = performance.now();
     gAngle = gFrom = gTo = Math.PI / 2;
     spawnSide = 'top';
@@ -1045,6 +1238,7 @@
   function pour() {
     if (phase === 'text') return;
     phase = 'text';
+    wakeAll();
     pourDone = true; nextTurn = Infinity;
     buildText(false);
     if (spawned > T) { fading = true; fadeT0 = performance.now(); fadeA = 1; }
@@ -1052,6 +1246,7 @@
   }
 
   function spawnOne(s) {
+    asleep[s] = 0; restN[s] = 0; vel2[s] = 1;
     const a = Math.random() * Math.PI * 2;
     const cx = Math.cos(a) * HALF, cy = Math.sin(a) * HALF;
     let x, y, vx = 0, vy = 0;
@@ -1090,7 +1285,7 @@
   document.documentElement.addEventListener('mouseleave', () => { ptr.inside = false; });
 
   // ---------- simulation ----------
-  const ITER = 3;
+  const ITER = 8;
   const DAMP = 0.996;
 
   function stepText() {
@@ -1111,8 +1306,10 @@
     const n = spawned * 3;
     const maxV = R * 1.3;
 
+    if (lastG === null || Math.abs(gAngle - lastG) > 1e-4) { wakeAll(); lastG = gAngle; }
     // integrate
     for (let i = 0; i < n; i++) {
+      if (asleep[(i / 3) | 0]) { ox[i] = px[i]; oy[i] = py[i]; continue; }
       let vx = (px[i] - ox[i]) * DAMP, vy = (py[i] - oy[i]) * DAMP;
       vx += gx; vy += gy;
       const v2 = vx * vx + vy * vy;
@@ -1122,7 +1319,38 @@
     }
 
     applyPointer(n);
+    touch.fill(0); support.fill(0); nvx.fill(0); nvy.fill(0);
     solve(n, true);
+    // contact friction like sand: each piece is pulled toward the motion of what it touches,
+    // so a pile calms down while a falling clump keeps falling
+    for (let s = 0, m = n / 3; s < m; s++) {
+      if (asleep[s] || !touch[s]) continue;
+      const ax = nvx[s] / touch[s], ay = nvy[s] / touch[s];
+      for (let q = 0; q < 3; q++) {
+        const i = s * 3 + q, vx = px[i] - ox[i], vy = py[i] - oy[i];
+        ox[i] = px[i] - (vx + (ax - vx) * 0.3); oy[i] = py[i] - (vy + (ay - vy) * 0.3);
+      }
+    }
+    settle(n);
+  }
+
+  // measure how much each sprinkle still moves; nearly still for a while -> sleep
+  function settle(n) {
+    for (let s = 0, m = n / 3; s < m; s++) {
+      if (asleep[s]) { vel2[s] = 0; continue; }
+      let v = 0;
+      for (let k = 0; k < 3; k++) {
+        const i = s * 3 + k, dx = px[i] - ox[i], dy = py[i] - oy[i], q = dx * dx + dy * dy;
+        if (q > v) v = q;
+      }
+      vel2[s] = v;
+      // still pieces lose their last bit of drift so they don't creep
+      if (v < SLEEP_V2 * 4) for (let k = 0; k < 3; k++) { const i = s * 3 + k; ox[i] += (px[i] - ox[i]) * 0.5; oy[i] += (py[i] - oy[i]) * 0.5; }
+      // only a piece resting on the floor, a wall or an already sleeping piece may fall asleep
+      if (v < SLEEP_V2 && support[s] && entered[s * 3 + 1]) {
+        if (++restN[s] >= SLEEP_STEPS) { asleep[s] = 1; for (let k = 0; k < 3; k++) { const i = s * 3 + k; ox[i] = px[i]; oy[i] = py[i]; } }
+      } else restN[s] = 0;
+    }
   }
 
   function applyPointer(n) {
@@ -1131,10 +1359,11 @@
       const base = curRad;
       const rad = attract ? base * 2.4 : base;
       const rad2 = rad * rad;
-      const mvx = ptr.vx, mvy = ptr.vy;
+      const mvx = ptr.vx, mvy = ptr.vy, wake2 = rad2 * 2.6;
       for (let i = 0; i < n; i++) {
         const dx = px[i] - ptr.x, dy = py[i] - ptr.y;
         const d2 = dx * dx + dy * dy;
+        if (d2 < wake2) wake((i / 3) | 0);   // wake a margin around the cursor so nothing is left hanging
         if (d2 >= rad2) continue;
         const d = Math.sqrt(d2) || 0.001;
         const nx = dx / d, ny = dy / d;
@@ -1157,6 +1386,7 @@
     for (let it = 0; it < ITER; it++) {
       // rod constraints (3 points per sprinkle, kept straight)
       for (let s = 0, m = n / 3; s < m; s++) {
+        if (asleep[s]) continue;
         const a = s * 3, b = a + 1, c = a + 2;
         rod(a, c, L); rod(a, b, HALF); rod(b, c, HALF);
       }
@@ -1190,7 +1420,7 @@
   }
 
   function collide(n) {
-    const minD = 2 * R, minD2 = minD * minD;
+    const minD = 2 * R, minD2 = minD * minD, wakeD2 = minD2 * 1.5;
     const FR = 0.14; // contact friction
     for (let i = 0; i < n; i++) {
       const c = cellOf[i];
@@ -1207,19 +1437,33 @@
             if (j - i < 3 && ((j / 3) | 0) === gi) continue;
             const dx = px[j] - px[i], dy = py[j] - py[i];
             const d2 = dx * dx + dy * dy;
+            const gj = (j / 3) | 0;
+            let si = asleep[gi], sj = asleep[gj];
+            if (si && sj) continue;
+            // a sleeper wakes when something moving comes close, or it gets pushed hard
+            if (d2 < wakeD2 && (si || sj)) {
+              if (si && vel2[gj] > WAKE_V2) { wake(gi); si = 0; }
+              if (sj && vel2[gi] > WAKE_V2) { wake(gj); sj = 0; }
+            }
             if (d2 >= minD2 || d2 === 0) continue;
             const d = Math.sqrt(d2);
             const nx = dx / d, ny = dy / d;
-            const pen = (minD - d) * 0.5 * soft;
-            px[i] -= nx * pen; py[i] -= ny * pen;
-            px[j] += nx * pen; py[j] += ny * pen;
+            const over = (minD - d) * soft;
+            if ((si || sj) && over > R * 0.6) { wake(si ? gi : gj); si = sj = 0; }
+            const wi = si ? 0 : (sj ? 1 : 0.5), wj = sj ? 0 : (si ? 1 : 0.5);
+            // note what each piece leans on: its speed for friction, and whether that is a resting piece
+            touch[gi]++; touch[gj]++;
+            if (sj) support[gi] = 1; else { nvx[gi] += px[j] - ox[j]; nvy[gi] += py[j] - oy[j]; }
+            if (si) support[gj] = 1; else { nvx[gj] += px[i] - ox[i]; nvy[gj] += py[i] - oy[i]; }
+            px[i] -= nx * over * wi; py[i] -= ny * over * wi;
+            px[j] += nx * over * wj; py[j] += ny * over * wj;
             // tangential friction
             const rvx = (px[i] - ox[i]) - (px[j] - ox[j]);
             const rvy = (py[i] - oy[i]) - (py[j] - oy[j]);
             const rn = rvx * nx + rvy * ny;
             const tx = (rvx - rn * nx) * FR * 0.5, ty = (rvy - rn * ny) * FR * 0.5;
-            ox[i] += tx; oy[i] += ty;
-            ox[j] -= tx; oy[j] -= ty;
+            if (!si) { ox[i] += tx; oy[i] += ty; }
+            if (!sj) { ox[j] -= tx; oy[j] -= ty; }
           }
         }
       }
@@ -1228,24 +1472,35 @@
 
   function walls(n) {
     const minX = R, maxX = W - R, minY = R, maxY = H - R;
+    const gdx = Math.cos(gAngle), gdy = Math.sin(gAngle);
     const WF = 0.06;
     for (let i = 0; i < n; i++) {
       let x = px[i], y = py[i];
       if (!entered[i]) {
-        if (x >= minX && x <= maxX && y >= minY && y <= maxY) entered[i] = 1;
+        // a sprinkle counts as inside only once all three of its points are, so one half-in never snags on the edge
+        const s3 = i - i % 3;
+        let inside = true;
+        for (let q = 0; q < 3; q++) { const xq = px[s3 + q], yq = py[s3 + q]; if (xq < minX || xq > maxX || yq < minY || yq > maxY) { inside = false; break; } }
+        if (inside) { entered[s3] = entered[s3 + 1] = entered[s3 + 2] = 1; }
         else {
           // still flying in: only the far walls apply
-          if (spawnSide !== 'left' && x < minX) { px[i] = minX; ox[i] = minX; }
-          if (spawnSide !== 'right' && x > maxX) { px[i] = maxX; ox[i] = maxX; }
-          if (spawnSide !== 'top' && y < minY) { py[i] = minY; oy[i] = minY; }
-          if (spawnSide !== 'bottom' && y > maxY) { py[i] = maxY; oy[i] = maxY; }
+          if (spawnSide !== 'left' && x < minX) { px[i] = bx[i] = minX; ox[i] = minX; }
+          if (spawnSide !== 'right' && x > maxX) { px[i] = bx[i] = maxX; ox[i] = maxX; }
+          if (spawnSide !== 'top' && y < minY) { py[i] = by[i] = minY; oy[i] = minY; }
+          if (spawnSide !== 'bottom' && y > maxY) { py[i] = by[i] = maxY; oy[i] = maxY; }
           continue;
         }
       }
-      if (x < minX) { px[i] = minX; ox[i] = minX; oy[i] += (py[i] - oy[i]) * WF; }
-      else if (x > maxX) { px[i] = maxX; ox[i] = maxX; oy[i] += (py[i] - oy[i]) * WF; }
-      if (y < minY) { py[i] = minY; oy[i] = minY; ox[i] += (px[i] - ox[i]) * WF; }
-      else if (y > maxY) { py[i] = maxY; oy[i] = maxY; ox[i] += (px[i] - ox[i]) * WF; }
+      // walls set the velocity themselves, so they're left out of the correction that follows the solve
+      const sw = (i / 3) | 0;
+      if (x < minX || x > maxX || y < minY || y > maxY) {
+        // walls have their own friction; they hold a piece up only if they lie in the direction of gravity
+        if ((y > maxY && gdy > 0.5) || (y < minY && gdy < -0.5) || (x > maxX && gdx > 0.5) || (x < minX && gdx < -0.5)) support[sw] = 1;
+      }
+      if (x < minX) { px[i] = bx[i] = minX; ox[i] = minX; oy[i] += (py[i] - oy[i]) * WF; }
+      else if (x > maxX) { px[i] = bx[i] = maxX; ox[i] = maxX; oy[i] += (py[i] - oy[i]) * WF; }
+      if (y < minY) { py[i] = by[i] = minY; oy[i] = minY; ox[i] += (px[i] - ox[i]) * WF; }
+      else if (y > maxY) { py[i] = by[i] = maxY; oy[i] = maxY; ox[i] += (px[i] - ox[i]) * WF; }
     }
   }
 
@@ -2565,7 +2820,8 @@
       builtW = W;
       if (points) { scene.remove(points); points.geometry.dispose(); }
       const nx = W < 700 ? 150 : 240, nz = W < 700 ? 120 : 170;
-      const spanX = Math.max(W, H) * 3.2, near = H * 0.5, far = -H * 4.2;
+      const spanX = (W < H ? Math.max(W * 3.4, H * 1.3) : Math.max(W, H) * 3.2), // portrait phones: keep the points where the eye can see them
+         near = H * 0.5, far = -H * 4.2;
       const posA = new Float32Array(nx * nz * 3), rnd = new Float32Array(nx * nz * 2);
       let k = 0;
       for (let j = 0; j < nz; j++) {
@@ -4115,7 +4371,8 @@
     about: 'About — Steve Choo',
     experience: 'Experience — Steve Choo',
     recognition: 'Recognition — Steve Choo',
-    contact: 'Contact — Steve Choo'
+    contact: 'Contact — Steve Choo',
+    note: 'Note — Steve Choo'
   };
 
   // split big titles into letters for the rise-in
@@ -4170,7 +4427,8 @@
     about: '소개 — Steve Choo',
     experience: '경력 — Steve Choo',
     recognition: '수상 · 특허 — Steve Choo',
-    contact: '연락처 — Steve Choo'
+    contact: '연락처 — Steve Choo',
+    note: '노트 — Steve Choo'
   };
   const i18n = Array.from(document.querySelectorAll('[data-ko]'));
   i18n.forEach(el => { el.dataset.en = el.classList.contains('split') ? el.getAttribute('aria-label') : el.innerHTML; });
@@ -4188,6 +4446,7 @@
     const v = current ? current.dataset.view : 'home';
     document.title = (lang === 'ko' ? TITLES_KO : TITLES)[v] || TITLES.home;
     try { localStorage.setItem('site-lang', lang); } catch (e) {}
+    window.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
     if (animate && current) { // replay the page's entrance in the new language
       current.classList.remove('entered');
       void current.offsetWidth;
@@ -4196,15 +4455,556 @@
   }
   langBtn.addEventListener('click', () => setLang(lang === 'ko' ? 'en' : 'ko', true));
 
-  const route = () => show(location.hash.slice(1) || 'home', true);
+  const page = () => (location.hash.slice(1) || 'home').split('/')[0];
+  const route = () => show(page(), true);
   window.addEventListener('hashchange', route);
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && current && current !== views.home) location.hash = 'home';
+    if (e.key === 'Escape' && current && current !== views.home) location.hash = /^#note\//.test(location.hash) ? 'note' : 'home';
   });
   let saved = null;
   try { saved = localStorage.getItem('site-lang'); } catch (e) {}
   if (saved === 'ko') setLang('ko', false);
-  show(location.hash.slice(1) || 'home', false);
+  show(page(), false);
+})();
+</script>
+<script>
+// note: a list of notes; each opens as full-screen lyrics read one line at a time (Apple Music style sync)
+(() => {
+  const view = document.querySelector('.view-note');
+  const box = document.getElementById('lyrics');
+  const listEl = document.getElementById('noteList');
+  const playBtn = document.getElementById('notePlay');
+  const voiceBtn = document.getElementById('noteVoice') || document.createElement('button'); // read-aloud is off for now
+  const voiceLabel = document.createElement('span');
+  const titleEl = document.getElementById('noteTitle');
+  const byEl = document.getElementById('noteBy');
+  const countEl = document.getElementById('noteCount');
+  if (!view || !box || !listEl) return;
+
+  const NOTES = [
+    {
+      id: 'chin-up',
+      title: { ko: '턱을 당기고, 고개를 들어라', en: 'Chin In, Head High' },
+      by: 'Elbert Hubbard',
+      pace: 1,
+      lines: {
+        ko: [
+          '문을 나설 때는 항상 턱을 당기고 고개를 들어',
+          '숨을 최대한 크게 들이마셔라.',
+          '그리고 햇살을 한껏 받아라.',
+          '친구들에게 미소 띤 얼굴로 인사하고,',
+          '진심을 담아 악수를 나눠라.',
+          '오해받을까 두려워하지 말고,',
+          '적을 생각하는 데 시간을 허비하지 마라.',
+          '당신이 하고 싶은 일을 마음에 확실히 새기기 위해 노력하라.',
+          '그러면 헤매지 않고,',
+          '목표를 향해 곧장 나아가게 될 것이다.',
+          '당신이 하고 싶은 멋지고 원대한 꿈을 마음에 새기라.',
+          '그렇게 시간이 흐르면',
+          '산호가 조류에서 필요한 것을 가져가듯이',
+          '자신도 모르는 사이에 꿈을 이루는 데 필요한 기회를 잡고 있는',
+          '당신을 보게 될 것이다.',
+          '당신이 되고자 하는, 성실하고 유능한 사람의 이미지를 마음에 그려 보라.',
+          '그러면 당신이 그린 그 모습이',
+          '매 시간 당신을 그런 사람으로 변화시킬 것이다.',
+          '모든 것은 생각으로 결정된다.',
+          '올바른 정신 자세를 견지하라.',
+          '용기, 솔직함 그리고 쾌활함이 그것이다.',
+          '바르게 생각하는 것은 곧 창조하는 것이다.',
+          '모든 것은 욕망에서 탄생하며,',
+          '모든 진실한 기도는 응답을 받는다.',
+          '우리는 우리의 마음에 따라 변한다.',
+          '턱을 당기고, 고개를 들어라.',
+          '인간은 고치 안에 들어 있는, 준비 단계에 있는 신이다.'
+        ],
+        en: [
+          'Whenever you go out-of-doors,',
+          'draw the chin in, carry the crown of the head high,',
+          'and fill the lungs to the utmost;',
+          'drink in the sunshine;',
+          'greet your friends with a smile,',
+          'and put soul into every hand-clasp.',
+          'Do not fear being misunderstood',
+          'and never waste a minute thinking about your enemies.',
+          'Try to fix firmly in your mind what you would like to do;',
+          'and then, without veering of direction,',
+          'you will move straight to the goal.',
+          'Keep your mind on the great and splendid things you would like to do,',
+          'and then, as the days go gliding by,',
+          'you will find yourself unconsciously seizing upon the opportunities',
+          'that are required for the fulfillment of your desire,',
+          'just as the coral insect takes from the running tide the element it needs.',
+          'Picture in your mind the able, earnest, useful person you desire to be,',
+          'and the thought you hold is hourly transforming you',
+          'into that particular individual.',
+          'Thought is supreme.',
+          'Preserve a right mental attitude —',
+          'the attitude of courage, frankness, and good cheer.',
+          'To think rightly is to create.',
+          'All things come through desire',
+          'and every sincere prayer is answered.',
+          'We become like that on which our hearts are fixed.',
+          'Carry your chin in and the crown of your head high.',
+          'We are gods in the chrysalis.'
+        ]
+      }
+    },
+    {
+      id: 'just-do',
+      title: { ko: 'STOP THINKING AND DO!', en: 'STOP THINKING AND DO!' },
+      by: 'Benedict Cumberbatch Speech',
+      credit: {
+        en: 'Benedict Cumberbatch, reading Sol LeWitt\u2019s letter to Eva Hesse (1965)',
+        ko: '베네딕트 컴버배치 낭독 · 솔 르윗이 에바 헤세에게 보낸 편지 (1965)'
+      },
+      fast: { en: 20, ko: 20 }, // from "Just stop thinking" on, the words rush: read them fast
+      lines: {
+        ko: [
+          "가끔은 세상에 “엿 먹어”라고",
+          "말할 줄 알아야 해.",
+          "그럴 권리는 너에게 충분히 있어.",
+          "멍청하고, 둔하고, 생각 없고,",
+          "텅 빈 상태가 되는 연습을 해야 해.",
+          "그래야 행동할 수 있어!",
+          "멋에 신경 쓰지 마.",
+          "너만의 ‘멋없음’을 만들어.",
+          "너만의 것을 만들어.",
+          "너만의 세상을 만들어.",
+          "두렵다면 그 두려움이 너를 위해 일하게 만들어.",
+          "너의 두려움과 불안을 그림으로 그리고 색을 칠해.",
+          "그리고 삶의 목적이나 방식을 정하는 것,",
+          "불가능해 보이는 결말이나",
+          "상상조차 못 할 결말에 대한 일관된 접근법 같은",
+          "거창하고 심오한 것들에 대한 걱정은 멈춰.",
+          "그래야 행동할 수 있어.",
+          "너는 세상을 책임질 필요는 없어.",
+          "너는 오직 네 작업에만 책임이 있으니,",
+          "그냥 해.",
+          "그냥 멈춰.",
+          "생각하는 것, 걱정하는 것,",
+          "눈치 보는 것, 의문을 품는 것,",
+          "의심하는 것, 두려워하는 것, 아파하는 것,",
+          "쉬운 탈출구만 바라는 것,",
+          "발버둥 치는 것, 움켜쥐려 애쓰는 것,",
+          "혼란스러워하는 것,",
+          "근질거리고 긁적이는 것,",
+          "중얼거리고 어설프게 구는 것,",
+          "투덜거리고 주눅 드는 것,",
+          "비틀거리고 감각이 무뎌지는 것,",
+          "두서없이 늘어놓는 것, 도박하듯 재는 것,",
+          "구르고 덧칠하며 허둥대는 것,",
+          "삐걱거리고 꾸며대며 불평하는 것,",
+          "신음하고 끙끙거리는 것,",
+          "날을 세우고 파고드는 것,",
+          "허튼소리하며 따지고 트집 잡는 것,",
+          "오줌 줄기처럼 질질 끄는 것,",
+          "참견하고 들쑤시는 것,",
+          "찔러대며 손가락질하는 것,",
+          "골목에서 숨어 엿보는 것,",
+          "하염없이 기다리고 소심하게 발을 떼는 것,",
+          "사악하게 노려보고 아첨하며",
+          "뒤적거리고 매달리고 먹칠하는 것,",
+          "그리고 스스로를 갉아먹고",
+          "또 갉아먹는 것까지",
+          "전부 멈춰.",
+          "그만두고",
+          "그냥 해!"
+        ],
+        en: [
+          'Learn to say \u201cFuck you\u201d to the world',
+          'every once in a while.',
+          'You have every right to.',
+          'You must practice being stupid,',
+          'dumb, unthinking, empty.',
+          'Then you will be able to DO!',
+          'Don\u2019t worry about cool.',
+          'Make your own un-cool.',
+          'Make your own.',
+          'Make your own world.',
+          'If you fear, make it work for you.',
+          'Draw and paint your fear and anxiety',
+          'and stop worrying about big deep things',
+          'such as to decide on a purpose and way of life,',
+          'a consistent approach to even some impossible end',
+          'or even an unimagined end.',
+          'Then you will be able to do.',
+          'You are not responsible for the world.',
+          'You\u2019re only responsible for your work,',
+          'so just do it.',
+          'Just stop thinking, worrying,',
+          'looking over your shoulder,',
+          'wondering, doubting, fearing, hurting,',
+          'hoping for some easy way out,',
+          'struggling, grasping, confusing,',
+          'itching, scratching,',
+          'mumbling, bumbling, grumbling,',
+          'humbling, stumbling, numbling,',
+          'rambling, gambling, tumbling,',
+          'scumbling, scrambling,',
+          'hitching, hatching, bitching,',
+          'moaning, groaning, honing, boning,',
+          'horse shitting, hair splitting,',
+          'nit picking, piss tricking,',
+          'nose sticking, ass gouging,',
+          'eyeball poking, finger pointing,',
+          'alleyway sneaking, long waiting,',
+          'small stepping, evil eyeing,',
+          'back scratching,',
+          'searching, perching, besmirching,',
+          'grinding, grinding,',
+          'grinding away at yourself.',
+          'Stop it',
+          'and just DO!'
+        ]
+      }
+    }
+  ];
+
+  const UI = {
+    ko: { voice: '읽어주기', pause: '일시정지', play: '재생', again: '처음부터 다시', back: '노트' },
+    en: { voice: 'Read aloud', pause: 'Pause', play: 'Play', again: 'Play again', back: 'Note' }
+  };
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const synth = window.speechSynthesis || null;
+
+  const lb = document.getElementById('langBtn');
+  let lang = lb && lb.textContent.trim() === 'EN' ? 'ko' : 'en'; // the button names the other language
+  let note = null, textLang = 'en';
+  let lines = [], idx = -1, timer = 0, wordTimers = [];
+  let state = 'paused';           // playing | paused | ended
+  let onPage = false;             // the note view is showing
+  let mode = 'index';             // index | reader
+  let voice = false;
+  let token = 0;                  // invalidates stale speech callbacks
+  let audio = null, audioSrc = null, raf = 0;
+  const active = () => onPage && mode === 'reader';
+  const OFF = 0;                  // the title sits in the top-left bar, not in the flow
+
+  // ---------- index: the list of notes ----------
+  function buildList() {
+    listEl.textContent = '';
+    NOTES.forEach((n, i) => {
+      const a = document.createElement('a');
+      a.className = 'note-item rv';
+      a.href = '#note/' + n.id;
+      a.style.setProperty('--i', 3 + i);
+      a.innerHTML = '<span class="n">' + String(i + 1).padStart(2, '0') + '</span><span class="t"></span><span class="by"></span><span class="arr">&rarr;</span>';
+      a.querySelector('.t').textContent = n.title[lang] || n.title.en;
+      a.querySelector('.by').textContent = n.by.split(',')[0];
+      listEl.appendChild(a);
+    });
+  }
+
+  // ---------- reader ----------
+  const wordsOf = (el, text) => text.split(' ').forEach((w, wi, all) => {
+    const s = document.createElement('span');
+    s.className = 'wd'; s.textContent = w;
+    el.appendChild(s);
+    if (wi < all.length - 1) el.appendChild(document.createTextNode(' '));
+  });
+  function build() {
+    box.textContent = '';
+    if (!note) return;
+    textLang = note.lines[lang] ? lang : 'en';
+    titleEl.textContent = note.title[lang] || note.title.en;
+    byEl.textContent = note.by.split(',')[0];
+    const body = note.lines[textLang].map(t => {
+      const el = document.createElement('p');
+      el.className = 'ln';
+      el.lang = textLang;
+      wordsOf(el, t);
+      return el;
+    });
+    const credit = document.createElement('p');
+    credit.className = 'ln credit'; credit.textContent = '— ' + (note.credit ? (typeof note.credit === 'string' ? note.credit : note.credit[textLang] || note.credit.en) : note.by);
+    lines = [...body, credit];
+    lines.forEach((el, i) => {
+      el.style.margin = '0';
+      el.addEventListener('click', () => { stopSpeech(); go(i); play(); });
+      box.appendChild(el);
+    });
+    idx = -1;
+    labels();
+  }
+  const total = () => lines.length - 1; // the credit is not counted
+  const vo = () => note && note.vo && note.vo[textLang] && textLang === lang ? note.vo[textLang] : null;
+
+  function labels() {
+    const u = UI[lang];
+    voiceLabel.textContent = u.voice;
+    voiceBtn.hidden = true;
+    playBtn.dataset.state = state;
+    playBtn.setAttribute('aria-label', state === 'playing' ? u.pause : state === 'ended' ? u.again : u.play);
+    playBtn.title = playBtn.getAttribute('aria-label');
+    const back = view.querySelector('.note-reader .back');
+    if (back) back.innerHTML = '&larr; ' + u.back;
+  }
+
+  // move the column so the current line sits a little above the middle
+  function layout(animate) {
+    if (!lines.length) return;
+    const cur = lines[Math.max(0, idx)];
+    const H = view.clientHeight || innerHeight;
+    const anchor = H * (H < 520 ? 0.56 : 0.5);
+    const y = anchor - (cur.offsetTop + cur.offsetHeight / 2);
+    lines.forEach((el, i) => {
+      const d = i - Math.max(0, idx);
+      el.style.setProperty('--y', y + 'px');
+      el.style.setProperty('--d', animate && !reduce ? Math.min(Math.abs(d), 8) * 45 + (d < 0 ? 0 : 30) + 'ms' : '0ms');
+      el.style.setProperty('--blur', reduce || d === 0 ? '0px' : Math.min(Math.abs(d), 4) * 0.7 + 'px');
+      el.classList.toggle('on', d === 0);
+      el.classList.toggle('done', d < 0);
+      if (d !== 0) el.querySelectorAll('.wd').forEach(w => w.classList.remove('lit'));
+    });
+    if (!animate) { lines.forEach(el => el.style.transition = 'none'); void box.offsetWidth; lines.forEach(el => el.style.transition = ''); }
+  }
+
+  const pace = i => { const f = note.fast && (typeof note.fast === 'number' ? note.fast : note.fast[textLang]); return f != null ? (i - OFF >= f ? 0.72 : 1) : (note.pace || 1); };
+  function lineDur(i) {
+    const el = lines[i];
+    if (el.classList.contains('ttl')) return 2400;
+    if (el.classList.contains('credit')) return 2600;
+    const n = el.textContent.replace(/\s/g, '').length;
+    const base = textLang === 'ko' ? 1300 + n * 120 : 1100 + n * 62;
+    const last = i === lines.length - 2;
+    return base * pace(i) + (last ? 900 : 0);
+  }
+
+  function lightWords(i, dur) {
+    wordTimers.forEach(clearTimeout); wordTimers = [];
+    const ws = Array.from(lines[i].querySelectorAll('.wd'));
+    if (!ws.length) return;
+    const span = dur * 0.78;
+    let acc = 0;
+    const len = ws.reduce((a, w) => a + w.textContent.length + 1, 0);
+    ws.forEach(w => {
+      const at = (acc / len) * span;
+      acc += w.textContent.length + 1;
+      wordTimers.push(setTimeout(() => w.classList.add('lit'), at));
+    });
+  }
+
+  function go(i, animate = true) {
+    i = Math.max(0, Math.min(lines.length - 1, i));
+    idx = i;
+    const shown = Math.max(1, Math.min(i + 1, total()));
+    countEl.textContent = String(shown).padStart(2, '0') + ' / ' + String(total()).padStart(2, '0');
+    layout(animate);
+    if (state === 'ended') { state = 'paused'; labels(); }
+    if (state !== 'playing') {
+      wordTimers.forEach(clearTimeout); wordTimers = [];
+      lines[i].querySelectorAll('.wd').forEach(w => w.classList.add('lit'));
+    }
+  }
+
+  function stopSpeech() {
+    token++;
+    if (synth) synth.cancel();
+    if (audio) audio.pause();
+    cancelAnimationFrame(raf);
+    clearTimeout(timer);
+  }
+
+  function getAudio() {
+    const v = vo();
+    if (!v) return null;
+    if (!audio || audioSrc !== v.src) {
+      if (audio) audio.pause();
+      audio = new Audio(v.src);
+      audio.preload = 'auto';
+      audioSrc = v.src;
+    }
+    return audio;
+  }
+
+  // the recording drives the lines: whichever line the voice is on is the current one
+  function playRecording() {
+    const a = getAudio(), T = vo().t;
+    wordTimers.forEach(clearTimeout); wordTimers = [];
+    const k0 = Math.max(0, Math.min(idx - OFF, T.length - 1));
+    const from = T[k0][0];
+    if (Math.abs(a.currentTime - from) > 0.25 || a.ended) { try { a.currentTime = from; } catch (e) {} }
+    const p = a.play();
+    if (p && p.catch) p.catch(() => { // blocked or failed: fall back to silent reading
+      voice = false; voiceBtn.setAttribute('aria-pressed', 'false'); step();
+    });
+    const my = token;
+    const sync = () => {
+      if (my !== token || state !== 'playing') return;
+      const t = a.currentTime;
+      if (a.ended || t >= T[T.length - 1][2] + 0.6) {
+        if (idx < lines.length - 1) go(lines.length - 1);
+        clearTimeout(timer);
+        timer = setTimeout(() => { if (my === token && state === 'playing') { state = 'ended'; labels(); } }, 2600);
+        return;
+      }
+      let k = 0;
+      while (k + 1 < T.length && t >= T[k + 1][0]) k++;
+      if (k + OFF !== idx) go(k + OFF);
+      const [, s0, s1] = T[k];
+      const prog = Math.max(0, Math.min(1, (t - s0) / Math.max(0.3, s1 - s0)));
+      const ws = lines[k + OFF].querySelectorAll('.wd');
+      let tot = 0; ws.forEach(w => tot += w.textContent.length + 1);
+      let acc = 0;
+      ws.forEach(w => { w.classList.toggle('lit', acc / tot <= prog * 1.04 && t >= s0); acc += w.textContent.length + 1; });
+      raf = requestAnimationFrame(sync);
+    };
+    raf = requestAnimationFrame(sync);
+  }
+
+  function step() {
+    clearTimeout(timer);
+    if (!active() || state !== 'playing') return;
+    if (voice && vo() && idx >= OFF) { cancelAnimationFrame(raf); token++; playRecording(); return; }
+    const i = idx, dur = lineDur(i);
+    const my = ++token;
+    const advance = () => {
+      if (my !== token || state !== 'playing') return;
+      if (i >= lines.length - 1) { state = 'ended'; labels(); return; }
+      go(i + 1); step();
+    };
+    const plain = lines[i].classList.contains('credit') || lines[i].classList.contains('ttl');
+    if (voice && synth && !plain && !vo()) {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(lines[i].textContent);
+      u.lang = textLang === 'ko' ? 'ko-KR' : 'en-US';
+      u.rate = (textLang === 'ko' ? 0.95 : 0.92) / Math.sqrt(pace(i));
+      const v = synth.getVoices().find(v => v.lang && v.lang.replace('_', '-').toLowerCase().startsWith(textLang));
+      if (v) u.voice = v;
+      u.onstart = () => { if (my === token) lightWords(i, dur); };
+      u.onend = () => { timer = setTimeout(advance, 300); };
+      u.onerror = () => { timer = setTimeout(advance, 300); };
+      lightWords(i, dur);
+      synth.speak(u);
+      timer = setTimeout(advance, dur * 2.6 + 1500); // safety net if speech never reports back
+    } else {
+      lightWords(i, dur);
+      timer = setTimeout(advance, dur);
+    }
+  }
+
+  function play() {
+    if (state === 'ended') go(0);
+    state = 'playing'; labels(); step();
+  }
+  function pause() {
+    state = 'paused'; labels();
+    stopSpeech();
+    wordTimers.forEach(clearTimeout); wordTimers = [];
+    if (lines[idx]) lines[idx].querySelectorAll('.wd').forEach(w => w.classList.add('lit'));
+  }
+  function startNote(delay) {
+    state = 'paused';
+    setTimeout(() => {
+      if (!active()) return;
+      go(0, false);
+      lines[0].querySelectorAll('.wd').forEach(w => w.classList.remove('lit'));
+      setTimeout(() => { if (active()) play(); }, reduce ? 200 : 700);
+    }, delay);
+  }
+
+  playBtn.addEventListener('click', () => state === 'playing' ? pause() : play());
+  voiceBtn.addEventListener('click', () => {
+    voice = !voice;
+    voiceBtn.setAttribute('aria-pressed', String(voice));
+    stopSpeech();
+    if (voice && state !== 'playing') play(); else if (state === 'playing') step();
+  });
+
+  // wheel / swipe / keys move line by line
+  const nudge = dir => {
+    const playing = state === 'playing';
+    stopSpeech();
+    go(idx + dir);
+    if (playing) step();
+  };
+  let wheelLock = 0;
+  window.addEventListener('wheel', e => {
+    if (!active()) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now < wheelLock || Math.abs(e.deltaY) < 8) return;
+    wheelLock = now + 420;
+    nudge(e.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
+  let ty = null;
+  window.addEventListener('touchstart', e => { ty = active() && !(e.target.closest && e.target.closest('button, a, .controls')) ? e.touches[0].clientY : null; }, { passive: true });
+  window.addEventListener('touchend', e => {
+    if (ty == null || !active()) return;
+    const dy = ty - e.changedTouches[0].clientY; ty = null;
+    if (Math.abs(dy) < 40) return;
+    nudge(dy > 0 ? 1 : -1);
+  });
+  window.addEventListener('keydown', e => {
+    if (!active() || e.target.closest && e.target.closest('input, textarea')) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); nudge(e.key === 'ArrowDown' ? 1 : -1); }
+    else if (e.key === ' ' && !(e.target.closest && e.target.closest('button, a'))) { e.preventDefault(); state === 'playing' ? pause() : play(); }
+  });
+
+  // ---------- routing inside the note page: #note (list) and #note/<id> (reader) ----------
+  function wanted() {
+    const [page, id] = location.hash.slice(1).split('/');
+    if (page !== 'note') return null;
+    const n = NOTES.find(x => x.id === id);
+    return n ? { mode: 'reader', note: n } : { mode: 'index', note: null };
+  }
+  function setTitle() {
+    if (!onPage) return;
+    const t = mode === 'reader' && note ? (note.title[lang] || note.title.en) : (lang === 'ko' ? '노트' : 'Note');
+    document.title = t + ' — Steve Choo';
+  }
+  function apply(w) {
+    stopSpeech();
+    mode = w.mode; note = w.note;
+    view.dataset.mode = mode;
+    if (mode === 'reader') { build(); startNote(420); }
+    else { lines = []; box.textContent = ''; }
+    setTitle();
+  }
+  window.addEventListener('pagechange', e => {
+    const on = e.detail === 'note';
+    onPage = on;
+    if (!on) { stopSpeech(); state = 'paused'; labels(); return; }
+    const w = wanted() || { mode: 'index', note: null };
+    // the router plays the page entrance; switch content while the old page is leaving
+    setTimeout(() => { if (onPage) apply(w); }, 0);
+  });
+  // moving between the list and a note stays on the same page, so play the entrance here
+  window.addEventListener('hashchange', () => {
+    const w = wanted();
+    if (!w || !onPage || (w.mode === mode && w.note === note)) return;
+    stopSpeech();
+    view.classList.remove('entered');
+    view.classList.add('leaving');
+    setTimeout(() => {
+      if (!onPage) return;
+      view.classList.remove('leaving');
+      apply(w);
+      view.scrollTop = 0;
+      void view.offsetWidth;
+      requestAnimationFrame(() => view.classList.add('entered'));
+    }, 380);
+  });
+  window.addEventListener('langchange', e => {
+    lang = e.detail === 'ko' ? 'ko' : 'en';
+    buildList();
+    setTitle();
+    if (!active()) { labels(); return; }
+    const was = state;
+    stopSpeech();
+    build();
+    state = 'paused'; go(0, false);
+    if (was !== 'paused') play();
+  });
+  let rz = 0;
+  window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => active() && layout(false)); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => active() && layout(false));
+  window.addEventListener('pagehide', stopSpeech);
+
+  buildList();
+  labels();
+  // the router already showed the first page before this script ran
+  if (!view.hidden) window.dispatchEvent(new CustomEvent('pagechange', { detail: 'note' }));
 })();
 </script>
 <script>
