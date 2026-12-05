@@ -466,6 +466,18 @@
   }
   .ln:hover { color: color-mix(in srgb, var(--ink) 42%, transparent); }
   .ln .wd { transition: color .35s ease var(--wd, 0ms); }
+  .ln .gl {
+    display: block;
+    margin-top: .45em;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-weight: 500;
+    font-size: clamp(11px, .22em, 17px);
+    line-height: 1.5;
+    letter-spacing: 0;
+    opacity: .4;
+  }
+  .ln .gl:lang(ko) { font-family: "Gothic A1", sans-serif; font-weight: 500; letter-spacing: -0.01em; }
+  .ln.on .gl { color: var(--ink); opacity: .38; }
   .ln.on { --s: 1; color: color-mix(in srgb, var(--ink) 30%, transparent); }
   .ln.on .wd.lit { color: var(--ink); }
   .ln.done { color: color-mix(in srgb, var(--ink) 34%, transparent); }
@@ -4583,6 +4595,68 @@
       id: 'chin-up',
       title: { ko: '턱을 당기고, 고개를 들어라', en: 'Chin In, Head High' },
       by: 'Elbert Hubbard',
+      // English under each Korean line (Korean mode), aligned line by line
+      gloss: {
+        ko: [
+          "Whenever you go out-of-doors, draw the chin in, carry the crown of the head high,",
+          "and fill the lungs to the utmost;",
+          "drink in the sunshine;",
+          "greet your friends with a smile,",
+          "and put soul into every hand-clasp.",
+          "Do not fear being misunderstood",
+          "and never waste a minute thinking about your enemies.",
+          "Try to fix firmly in your mind what you would like to do;",
+          "and then, without veering of direction,",
+          "you will move straight to the goal.",
+          "Keep your mind on the great and splendid things you would like to do,",
+          "and then, as the days go gliding by,",
+          "just as the coral insect takes from the running tide the element it needs,",
+          "you will find yourself unconsciously seizing upon the opportunities",
+          "that are required for the fulfillment of your desire.",
+          "Picture in your mind the able, earnest, useful person you desire to be,",
+          "and the thought you hold",
+          "is hourly transforming you into that particular individual.",
+          "Thought is supreme.",
+          "Preserve a right mental attitude —",
+          "the attitude of courage, frankness, and good cheer.",
+          "To think rightly is to create.",
+          "All things come through desire",
+          "and every sincere prayer is answered.",
+          "We become like that on which our hearts are fixed.",
+          "Carry your chin in and the crown of your head high.",
+          "We are gods in the chrysalis."
+        ],
+        en: [
+          "문을 나설 때는 항상",
+          "턱을 당기고 고개를 들어",
+          "숨을 최대한 크게 들이마셔라.",
+          "그리고 햇살을 한껏 받아라.",
+          "친구들에게 미소 띤 얼굴로 인사하고,",
+          "진심을 담아 악수를 나눠라.",
+          "오해받을까 두려워하지 말고,",
+          "적을 생각하는 데 시간을 허비하지 마라.",
+          "당신이 하고 싶은 일을 마음에 확실히 새기기 위해 노력하라.",
+          "그러면 헤매지 않고,",
+          "목표를 향해 곧장 나아가게 될 것이다.",
+          "당신이 하고 싶은 멋지고 원대한 꿈을 마음에 새기라.",
+          "그렇게 시간이 흐르면",
+          "자신도 모르는 사이에 기회를 잡고 있는 당신을 보게 될 것이다.",
+          "꿈을 이루는 데 필요한 바로 그 기회를,",
+          "산호가 조류에서 필요한 것을 가져가듯이.",
+          "당신이 되고자 하는, 성실하고 유능한 사람의 이미지를 마음에 그려 보라.",
+          "그러면 당신이 그린 그 모습이 매 시간 당신을 변화시킬 것이다.",
+          "바로 그런 사람으로.",
+          "모든 것은 생각으로 결정된다.",
+          "올바른 정신 자세를 견지하라.",
+          "용기, 솔직함 그리고 쾌활함이 그것이다.",
+          "바르게 생각하는 것은 곧 창조하는 것이다.",
+          "모든 것은 욕망에서 탄생하며,",
+          "모든 진실한 기도는 응답을 받는다.",
+          "우리는 우리의 마음에 따라 변한다.",
+          "턱을 당기고, 고개를 들어라.",
+          "인간은 고치 안에 들어 있는, 준비 단계에 있는 신이다."
+        ]
+      },
       pace: 1,
       lines: {
         ko: [
@@ -4650,6 +4724,105 @@
       id: 'just-do',
       title: { ko: '생각은 그만, 그냥 해!', en: 'STOP THINKING AND DO!' },
       by: 'Benedict Cumberbatch Speech',
+      gloss: {
+        ko: [
+          "Learn to say “Fuck you” to the world",
+          "every once in a while.",
+          "You have every right to.",
+          "You must practice being stupid, dumb, unthinking,",
+          "empty.",
+          "Then you will be able to DO!",
+          "Don’t worry about cool.",
+          "Make your own un-cool.",
+          "Make your own.",
+          "Make your own world.",
+          "If you fear, make it work for you.",
+          "Draw and paint your fear and anxiety",
+          "such as to decide on a purpose and way of life,",
+          "a consistent approach to even some impossible end",
+          "or even an unimagined end —",
+          "and stop worrying about big deep things.",
+          "Then you will be able to do.",
+          "You are not responsible for the world.",
+          "You’re only responsible for your work,",
+          "so just do it.",
+          "Just stop",
+          "thinking, worrying,",
+          "looking over your shoulder, wondering,",
+          "doubting, fearing, hurting,",
+          "hoping for some easy way out,",
+          "struggling, grasping,",
+          "confusing,",
+          "itching, scratching,",
+          "mumbling, bumbling,",
+          "grumbling, humbling,",
+          "stumbling, numbling,",
+          "rambling, gambling,",
+          "tumbling, scumbling, scrambling,",
+          "hitching, hatching, bitching,",
+          "moaning, groaning,",
+          "honing, boning,",
+          "horse shitting, hair splitting, nit picking,",
+          "piss tricking,",
+          "nose sticking, ass gouging,",
+          "eyeball poking, finger pointing,",
+          "alleyway sneaking,",
+          "long waiting, small stepping,",
+          "evil eyeing, back scratching,",
+          "searching, perching, besmirching,",
+          "grinding, grinding,",
+          "grinding away at yourself.",
+          "— all of it.",
+          "Stop it",
+          "and just DO!"
+        ],
+        en: [
+          "가끔은 세상에 “엿 먹어”라고",
+          "말할 줄 알아야 해.",
+          "그럴 권리는 너에게 충분히 있어.",
+          "멍청하고,",
+          "둔하고, 생각 없고, 텅 빈 상태가 되는 연습을 해야 해.",
+          "그래야 행동할 수 있어!",
+          "멋에 신경 쓰지 마.",
+          "너만의 ‘멋없음’을 만들어.",
+          "너만의 것을 만들어.",
+          "너만의 세상을 만들어.",
+          "두렵다면 그 두려움이 너를 위해 일하게 만들어.",
+          "너의 두려움과 불안을 그림으로 그리고 색을 칠해.",
+          "거창하고 심오한 것들에 대한 걱정은 멈춰.",
+          "삶의 목적이나 방식을 정하는 것,",
+          "불가능해 보이는 결말에 대한 일관된 접근법,",
+          "혹은 상상조차 못 할 결말 같은 것들.",
+          "그래야 행동할 수 있어.",
+          "너는 세상을 책임질 필요는 없어.",
+          "너는 오직 네 작업에만 책임이 있으니,",
+          "그냥 해.",
+          "그냥 멈춰. 생각하는 것, 걱정하는 것,",
+          "눈치 보는 것,",
+          "의문을 품고, 의심하고, 두려워하고, 아파하는 것,",
+          "쉬운 탈출구만 바라는 것,",
+          "발버둥 치고, 움켜쥐려 애쓰고, 혼란스러워하는 것,",
+          "근질거리고 긁적이는 것,",
+          "중얼거리고, 어설프게 굴고, 투덜거리는 것,",
+          "주눅 들고, 비틀거리고, 감각이 무뎌지는 것,",
+          "두서없이 늘어놓고, 도박하듯 재고, 구르는 것,",
+          "덧칠하며 허둥대는 것,",
+          "삐걱거리고 꾸며대며 불평하는 것,",
+          "신음하고 끙끙거리고, 날을 세우고 파고드는 것,",
+          "허튼소리하며 따지는 것,",
+          "트집 잡고, 오줌 줄기처럼 질질 끄는 것,",
+          "참견하고 들쑤시는 것,",
+          "찔러대며 손가락질하는 것,",
+          "골목에서 숨어 엿보고, 하염없이 기다리는 것,",
+          "소심하게 발을 떼고, 사악하게 노려보는 것,",
+          "아첨하는 것,",
+          "뒤적거리고 매달리고 먹칠하는 것,",
+          "갉아먹고 또 갉아먹고,",
+          "스스로를 갉아먹는 것까지.",
+          "그만둬",
+          "그리고 그냥 해!"
+        ]
+      },
       credit: {
         en: 'Benedict Cumberbatch, reading Sol LeWitt\u2019s letter to Eva Hesse (1965)',
         ko: '베네딕트 컴버배치 낭독 · 솔 르윗이 에바 헤세에게 보낸 편지 (1965)'
@@ -4757,7 +4930,7 @@
     },
     {
       id: 'affirmations',
-      title: { ko: '자기암시', en: 'Self-Affirmation' },
+      title: { ko: '자기암시', en: 'What I Tell Myself' },
       by: 'Steve Choo',
       breaks: [24], // a breath before the last three
       lines: {
@@ -4792,34 +4965,34 @@
           "나는 항상 미소 짓는다"
         ],
         en: [
-          "I am a special, wonderful person",
-          "I grow every day",
-          "I am grateful for my life",
-          "I do not fear a challenge",
-          "I have a brilliant mind",
-          "I have outstanding stamina",
-          "I have the power to draw people in",
-          "I am full of courage and confidence",
-          "I am passionate about everything I do",
-          "I am positive in every way",
-          "I look forward to every single day",
-          "Today, again, I begin a happy day",
+          "I am rare, and I am radiant",
+          "Each day, I become more",
+          "I hold my life with gratitude",
+          "I meet every challenge without fear",
+          "My mind is clear and bright",
+          "My body is strong and tireless",
+          "I carry a quiet pull that draws people near",
+          "Courage and confidence overflow in me",
+          "I give my whole heart to all I do",
+          "I see the light in every side of things",
+          "I await each new day with wonder",
+          "Today, once more, I begin in joy",
           "I am loved",
-          "I have a natural gift",
-          "I have a clear goal in everything I do",
-          "I can overcome anything",
-          "I always make the right call",
-          "I do not compare myself with others",
-          "My potential is limitless",
-          "I am always lucky",
-          "When I fall, I get back up",
-          "I am strong, even on my own",
-          "I am the lead in my own life",
+          "I was born with a gift",
+          "In all things, my aim is clear",
+          "There is nothing I cannot overcome",
+          "I choose rightly, always",
+          "I measure myself against no one",
+          "My possibilities are boundless",
+          "Fortune walks beside me",
+          "When I fall, I rise again",
+          "Alone, I am still strong",
+          "I am the protagonist of my own life",
           "I believe in myself",
-          "I turn every crisis into a chance",
-          "I am a cheerful person",
-          "I set the mood in the room",
-          "I always smile"
+          "I turn every crisis into an opening",
+          "I am a person of bright spirit",
+          "I set the tone of every room",
+          "I wear a smile, always"
         ]
       }
     }
@@ -4874,11 +5047,16 @@
     textLang = note.lines[lang] ? lang : 'en';
     titleEl.textContent = note.title[lang] || note.title.en;
     byEl.textContent = note.by.split(',')[0];
-    const body = note.lines[textLang].map(t => {
+    // every line carries the other language quietly underneath
+    const src = note.lines[textLang], other = textLang === 'ko' ? 'en' : 'ko';
+    const gl = note.gloss && note.gloss[textLang] && note.gloss[textLang].length === src.length ? note.gloss[textLang]
+      : note.lines[other] && note.lines[other].length === src.length ? note.lines[other] : null;
+    const body = src.map((t, i) => {
       const el = document.createElement('p');
       el.className = 'ln';
       el.lang = textLang;
       wordsOf(el, t);
+      if (gl && gl[i]) { const g = document.createElement('span'); g.className = 'gl'; g.lang = other; g.textContent = gl[i]; el.appendChild(g); }
       return el;
     });
     const credit = document.createElement('p');
