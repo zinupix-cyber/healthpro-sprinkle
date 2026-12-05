@@ -284,7 +284,7 @@
   .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .view-note[data-mode="reader"] { overflow: hidden; padding: 0; }
   .view-note[data-mode="reader"] .note-index, .view-note[data-mode="index"] .note-reader { display: none; }
-  .note-list { display: flex; flex-direction: column; align-items: stretch; max-width: 46rem; border-bottom: 1px solid var(--line); }
+  .note-list { display: flex; flex-direction: column; align-items: stretch; max-width: 58rem; border-bottom: 1px solid var(--line); }
   .note-item {
     display: grid;
     grid-template-columns: 2.4rem minmax(0, 1fr) auto 1.6rem;
@@ -305,6 +305,8 @@
     transition: transform .35s cubic-bezier(.2,.8,.2,1);
   }
   html[lang="ko"] .note-item .t { font-weight: 800; letter-spacing: -0.04em; font-synthesis: none; }
+  .note-item .t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 2px; }
+  .note-item .by { white-space: nowrap; }
   .note-item .arr { opacity: 0; transform: translateX(-8px); transition: opacity .3s ease, transform .35s cubic-bezier(.2,.8,.2,1); }
   .note-item:hover { color: var(--ink); }
   .note-item:hover .t { transform: translateX(8px); }
@@ -321,6 +323,7 @@
   @media (max-width: 640px), (hover: none) {
     .note-item { grid-template-columns: 2rem minmax(0, 1fr); gap: 4px 12px; padding: 16px 0; }
     .note-item .by { grid-column: 2; }
+    .note-item .t { font-size: clamp(15px, 4.5vw, 22px); }
     .note-item .arr { display: none; }
   }
   .note-bar {
@@ -362,6 +365,7 @@
   .note-voice .w1, .note-voice .w2 { opacity: .35; transition: opacity .2s ease; }
   .note-voice[aria-pressed="true"] .w1, .note-voice[aria-pressed="true"] .w2 { opacity: 1; }
   /* full text: the whole note at once, to read at your own pace */
+  .note-btn[hidden] { display: none !important; }
   #noteFullBtn .i-flow, #noteFullBtn[aria-pressed="true"] .i-list { display: none; }
   #noteFullBtn[aria-pressed="true"] .i-flow { display: block; }
   #noteFullBtn[aria-pressed="true"] { color: var(--ink); border-color: var(--ring); }
@@ -1018,6 +1022,7 @@
         <div class="note-ctrl rv">
           <button type="button" class="note-btn" id="notePlay" aria-label="일시정지"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5.5 3.5v9M10.5 3.5v9"/><path class="i-play" d="M5 3.2v9.6L12.6 8z"/><path class="i-again" d="M12.6 8.6A4.7 4.7 0 1 1 11 4.6M11.4 1.8 11 4.6l-2.8-.3"/></svg></button>
           <button type="button" class="note-btn" id="noteFullBtn" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-list" d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/><path class="i-flow" d="M3 5h10M3 8.5h7M3 12h4"/></svg><span id="noteFullLabel">Full text</span></button>
+          <button type="button" class="note-btn" id="noteCopy" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.2" y="5.2" width="8.3" height="8.3" rx="1.6"/><path d="M10.8 5.2V3.9a1.4 1.4 0 0 0-1.4-1.4H3.9a1.4 1.4 0 0 0-1.4 1.4v5.5a1.4 1.4 0 0 0 1.4 1.4h1.3"/></svg><span id="noteCopyLabel">Copy</span></button>
           <button type="button" class="note-btn" id="noteShare"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.2M5 5.1 8 2.2l3 2.9"/><path d="M4.6 7.2H3.8a1.3 1.3 0 0 0-1.3 1.3v4.4a1.3 1.3 0 0 0 1.3 1.3h8.4a1.3 1.3 0 0 0 1.3-1.3V8.5a1.3 1.3 0 0 0-1.3-1.3h-.8"/></svg><span id="noteShareLabel">Share</span></button>
           <span class="note-count" id="noteCount" aria-hidden="true">01 / 01</span>
         </div>
@@ -1061,7 +1066,7 @@
     <label class="size" data-for="face"><span>점 크기</span><input type="range" id="faceSizeRange" min="0.5" max="2.2" step="0.05" value="1" aria-label="점 크기"><output id="faceSizeOut">×1.0</output></label>
     <label class="size" data-for="wave"><span>파도 높이</span><input type="range" id="waveAmpRange" min="0" max="2.5" step="0.05" value="1" aria-label="파도 높이"><output id="waveAmpOut">×1.0</output></label>
     <label class="size" data-for="wave"><span>속도</span><input type="range" id="waveSpeedRange" min="0" max="2.5" step="0.05" value="1" aria-label="파도 속도"><output id="waveSpeedOut">×1.0</output></label>
-    <label class="size" data-for="liquid"><span>잔물결 지속</span><input type="range" id="liquidDampRange" min="0" max="1" step="0.05" value="0.5" aria-label="물결이 남아 있는 시간"><output id="liquidDampOut">×0.5</output></label>
+    <label class="size" data-for="liquid"><span>잔물결 지속</span><input type="range" id="liquidDampRange" min="0" max="1" step="0.05" value="0.6" aria-label="물결이 남아 있는 시간"><output id="liquidDampOut">×0.6</output></label>
     <label class="size" data-for="liquid"><span>굴절</span><input type="range" id="liquidRefractRange" min="0.3" max="2.5" step="0.05" value="1" aria-label="굴절 세기"><output id="liquidRefractOut">×1.0</output></label>
     <label class="size" data-for="liquid"><span>물결 크기</span><input type="range" id="liquidScaleRange" min="0.5" max="2.5" step="0.05" value="1" aria-label="물결 크기"><output id="liquidScaleOut">×1.0</output></label>
     <label class="size" data-for="flux"><span>입자 크기</span><input type="range" id="fluxSizeRange" min="0.5" max="2.2" step="0.05" value="1" aria-label="입자 크기"><output id="fluxSizeOut">×1.0</output></label>
@@ -1184,7 +1189,7 @@
   const G = 0.16;                    // px / step^2
   const gMag = 1;                    // gravity strength factor
   let spinMul = 1, spreadMul = 1, windMul = 1, fluxSize = 1, fluxFlow = 1;
-  let liquidDamp = 0.98975, liquidRefract = 1, liquidScale = 1, waveAmp = 1, waveSpeed = 1, faceGlitch = 1, faceSize = 1, globeSats = 14, timeRefract = 1.4, timeRing = 1, citySpeed = 1; // per-effect options from the control panel
+  let liquidDamp = 0.9913, liquidRefract = 1, liquidScale = 1, waveAmp = 1, waveSpeed = 1, faceGlitch = 1, faceSize = 1, globeSats = 14, timeRefract = 1.4, timeRing = 1, citySpeed = 1; // per-effect options from the control panel
   let gAngle = Math.PI / 2;          // radians, PI/2 = down (screen y)
   let gFrom = gAngle, gTo = gAngle, gT0 = 0, G_DUR = 1100;
   let autoRotate = !reduceMotion;
@@ -2596,15 +2601,18 @@
         gl_FragColor = info;
       }`;
     const STEP_FRAG = `
-      uniform sampler2D uTex; uniform vec2 uDelta; uniform float uDamp; varying vec2 vUv;
+      uniform sampler2D uTex; uniform vec2 uDelta; uniform float uDamp, uKeep; varying vec2 vUv;
+      float h(vec2 o){ return texture2D(uTex, vUv + o * uDelta).r; }
       void main(){
         vec4 info = texture2D(uTex, vUv);
-        vec2 dx = vec2(uDelta.x, 0.0), dy = vec2(0.0, uDelta.y);
-        float avg = (texture2D(uTex, vUv - dx).r + texture2D(uTex, vUv + dx).r + texture2D(uTex, vUv - dy).r + texture2D(uTex, vUv + dy).r) * 0.25;
-        info.g += (avg - info.r) * 2.0;
+        // 9-point isotropic Laplacian: rings spread as circles, not diamonds or squares
+        float n4 = h(vec2(-1.0, 0.0)) + h(vec2(1.0, 0.0)) + h(vec2(0.0, -1.0)) + h(vec2(0.0, 1.0));
+        float nd = h(vec2(-1.0, -1.0)) + h(vec2(1.0, -1.0)) + h(vec2(-1.0, 1.0)) + h(vec2(1.0, 1.0));
+        float lap = (4.0 * n4 + nd - 20.0 * info.r) / 6.0;
+        info.g += lap * 0.22;   // a gentle Courant number keeps the wave speed the same in every direction
         info.g *= uDamp;
         info.r += info.g;
-        info.r *= 0.9995;
+        info.r *= uKeep;
         gl_FragColor = info;
       }`;
     const VIEW_FRAG = `
@@ -2694,7 +2702,7 @@
         vertexShader: QUAD_VERT, fragmentShader: DROP_FRAG
       });
       stepMat = new T.ShaderMaterial({
-        uniforms: { uTex: { value: null }, uDelta: { value: new T.Vector2() }, uDamp: { value: 0.993 } },
+        uniforms: { uTex: { value: null }, uDelta: { value: new T.Vector2() }, uDamp: { value: 0.993 }, uKeep: { value: 0.9995 } },
         vertexShader: QUAD_VERT, fragmentShader: STEP_FRAG
       });
       viewMat = new T.ShaderMaterial({
@@ -2740,8 +2748,9 @@
     }
 
     // queue a drop in screen pixels; applied on the next frame
+    const CALM = 0.8; // a touch softer than a hard splash
     function drop(x, y, radiusPx, strength) {
-      pending.push(x / W, 1 - y / H, radiusPx / H, strength);
+      pending.push(x / W, 1 - y / H, radiusPx / H, strength * CALM);
     }
 
     function refill() {
@@ -2798,8 +2807,8 @@
       }
       // gentle rain
       if (autoRotate && now >= nextRain) {
-        drop(Math.random() * W, Math.random() * H, 8 + Math.random() * 18, -(0.4 + Math.random() * 0.7));
-        nextRain = now + 140 + Math.random() * 520;
+        drop(Math.random() * W, Math.random() * H, 8 + Math.random() * 16, -(0.35 + Math.random() * 0.6));
+        nextRain = now + 260 + Math.random() * 700;
       }
 
       while (pending.length) {
@@ -2807,6 +2816,7 @@
         u.uCenter.value.set(s[0], s[1]); u.uRadius.value = s[2]; u.uStrength.value = s[3];
         pass(dropMat);
       }
+      // two steps per frame: rings travel at an unhurried pace and fade like real water
       stepMat.uniforms.uDamp.value = liquidDamp;
       pass(stepMat); pass(stepMat);
 
@@ -5068,11 +5078,26 @@
   const fullEl = document.getElementById('noteFull');
   const fullBtn = document.getElementById('noteFullBtn');
   const fullLabel = document.getElementById('noteFullLabel');
+  const copyBtn = document.getElementById('noteCopy');
+  const copyLabel = document.getElementById('noteCopyLabel');
+  // copy the whole note: title, the lines (a blank line where it pauses) and the credit
+  copyBtn.addEventListener('click', () => {
+    if (!note) return;
+    const body = note.lines[textLang] || [];
+    const bl = note.breaks ? (Array.isArray(note.breaks) ? note.breaks : note.breaks[textLang] || []) : [];
+    const credit = lines.length ? lines[lines.length - 1].textContent : '';
+    const text = [note.title[lang] || note.title.en, '', body.map((t, i) => bl.includes(i) && i < body.length - 1 ? t + '\n' : t).join('\n')]
+      .concat(credit ? ['', credit] : []).join('\n');
+    copyText(text).then(() => say(lang === 'ko' ? '전체 문장을 복사했어요' : 'Copied the full text'),
+                        () => say(lang === 'ko' ? '복사하지 못했어요' : 'Couldn\u2019t copy'));
+  });
   let resumeAfterFull = false;
   function fullLabels() {
     const on = fullOpen;
     fullLabel.textContent = lang === 'ko' ? (on ? '흐름 보기' : '전체 보기') : (on ? 'Flow' : 'Full text');
     fullBtn.setAttribute('aria-pressed', String(on));
+    copyBtn.hidden = !on;
+    copyLabel.textContent = lang === 'ko' ? '복사' : 'Copy';
   }
   function renderFull() {
     fullEl.textContent = '';
