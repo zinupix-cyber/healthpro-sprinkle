@@ -238,7 +238,7 @@
       go(i + 1); step();
     };
     const plain = lines[i].classList.contains('credit') || lines[i].classList.contains('ttl');
-    if (voice && synth && !plain && !vo()) {
+    if (false && voice && synth && !plain && !vo()) { // no synthetic voice: only real recordings are played
       synth.cancel();
       const u = new SpeechSynthesisUtterance(lines[i].textContent);
       u.lang = textLang === 'ko' ? 'ko-KR' : 'en-US';
@@ -472,11 +472,12 @@
     buildList();
     setTitle();
     fullLabels();
-    if (onPage && mode === 'reader' && fullOpen) { build(); state = 'paused'; go(0, false); renderFull(); return; }
+    if (onPage && mode === 'reader' && fullOpen) { stopSpeech(); build(); voice = !!vo(); state = 'paused'; go(0, false); renderFull(); return; }
     if (!active()) { labels(); return; }
     const was = state;
     stopSpeech();
     build();
+    voice = !!vo(); labels(); // the dub belongs to the Korean text only
     state = 'paused'; go(0, false);
     if (was !== 'paused') play();
   });
