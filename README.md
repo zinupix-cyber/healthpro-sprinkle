@@ -16,6 +16,7 @@ js/note.js              노트 화면 동작
 js/visitor.js           방문자 수
 audio/note1-ko.mp3      노트 1 한국어 더빙
 audio/affirmations-ko.mp3  자기암시 한국어 더빙
+audio/*-en.mp3          노트 영어 음성 (AI 음성 Kokoro · af_heart, 직접 녹음 전까지 임시)
 ```
 
 스크립트는 index.html에 적힌 순서대로 읽히고, core → effects → app 은 같은 최상위 범위를 공유합니다.
