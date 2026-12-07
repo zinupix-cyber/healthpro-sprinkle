@@ -11,7 +11,8 @@ const FX_LABEL = {
   face: { reset: '흩어졌다 모이기', aria: '스캔 라인 점으로 그려진 얼굴' },
   globe: { reset: '처음 시점으로', aria: '프리즘 색 점으로 그려진 자전하는 지구와 위성' },
   time: { reset: '색 바꾸기', aria: '유리 링이 떠 있는 현재 시각' },
-  city: { reset: '스캔 펄스', aria: '빛나는 선으로 그려진 미래 도시' }
+  city: { reset: '스캔 펄스', aria: '빛나는 선으로 그려진 미래 도시' },
+  ribbon: { reset: '흐름 바꾸기', aria: '빛의 입자로 엮은 3D 리본' }
 };
 function setEffect(name) {
   if (name === effect || !FX_LABEL[name]) return;
@@ -33,12 +34,15 @@ function setEffect(name) {
   if (name !== 'globe') globe.hide();
   if (name !== 'time') timefx.hide();
   if (name !== 'city') city.hide();
+  if (name !== 'ribbon') ribbon.hide();
   if (name === 'gumball') {
     gum.refill();
   } else if (name === 'vine') {
     vine.refill();
   } else if (name === 'city') {
     city.refill();
+  } else if (name === 'ribbon') {
+    ribbon.refill();
   } else if (name === 'time') {
     timefx.refill();
   } else if (name === 'globe') {
@@ -192,6 +196,7 @@ window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() =
   globe.resize();
   timefx.resize();
   city.resize();
+  ribbon.resize();
   if (effect === 'sprinkle' && phase === 'text') buildText(false);
 }, 120); });
 
