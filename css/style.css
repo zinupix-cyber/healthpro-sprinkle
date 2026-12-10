@@ -1107,3 +1107,40 @@
   @media (prefers-reduced-motion: reduce) {
     .mp-vinyl, .mp-disc::after { animation: none !important; }
   }
+
+  .lyr-foot .lyr-fullbtn[hidden] { display: none; }
+
+  /* instrumentals: the title rests in the middle */
+  .lyr-full .inst { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding-bottom: 8vh; }
+  .lyr-full .inst-t { margin: 0; font: 700 clamp(28px, 5vw, 56px)/1.1 "IBM Plex Mono", "Gothic A1", monospace; letter-spacing: -0.02em; color: var(--ink); text-shadow: 0 0 2px var(--bg), 0 0 18px var(--bg); }
+  .lyr-full .inst-s { margin: 10px 0 0; font: 11px/1.4 "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .lyr-full:has(.inst) { -webkit-mask-image: none; mask-image: none; overflow: hidden; padding: 0; left: 0; right: 0; max-width: none; pointer-events: none; } /* the effect under it stays live to cursor and touch */
+
+  /* next track */
+  .mp-next .i-fill { fill: currentColor; stroke-width: 1; }
+  .mp-next[hidden] { display: none !important; }
+  .mp[data-open="true"] .mp-pill { max-width: 360px; }
+  .lyr-foot .mp-next { width: 40px; height: 40px; }
+
+
+  /* song titles are always English, set in the site's display face */
+  .mp-t, .lyr-title, .mp-it, .lyr-full .inst-t, .lyr-full h3 { font-family: "Archivo Black", "Gothic A1", "Arial Black", sans-serif !important; font-weight: 400 !important; letter-spacing: -0.005em !important; text-transform: none !important; }
+  .lyr-full h3 { font-size: 13px; color: var(--muted); }
+  .mp-a, .lyr-by, .lyr-full .inst-s { font-family: "IBM Plex Mono", "Gothic A1", ui-monospace, monospace; }
+
+  /* the disc: an equalizer dances while music plays; at rest it settles into a note */
+  .mp-vinyl { display: none; }
+  .mp-eqz { width: 20px; height: 14px; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .mp-eqz .mp-wv { stroke: var(--ink); stroke-width: 1.4; }
+  .mp-eqz .mp-wv2 { stroke: var(--ink); stroke-width: 1; opacity: .3; }
+  /* on black the faint echo vanishes, so it is lifted there */
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mp-eqz .mp-wv2 { opacity: .55; stroke-width: 1.1; } }
+  :root[data-theme="dark"] .mp-eqz .mp-wv2 { opacity: .55; stroke-width: 1.1; }
+  .mp-note { width: 15px; height: 15px; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .mp-note circle { fill: var(--ink); stroke: none; }
+  .mp[data-state="paused"] .mp-eqz { display: none; }
+  .mp[data-state="playing"] .mp-note { display: none; }
+
+  /* progress lives in the ring around the disc; no second line under the pill */
+  .mp-prog { display: none !important; }
+

@@ -2,6 +2,7 @@
 window.SITE_SONGS = [
   {
     id: 'that-day',
+    hidden: true, // kept on file, off the player for now
     title: { ko: '그날의 나에게', en: 'To Me, On That Day' },
     artist: 'Steve Choo',
     src: 'audio/songs/that-day.mp3',
@@ -67,6 +68,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'tilted-umbrella',
+    hidden: true, // kept on file, off the player for now
     title: { ko: '기울어진 우산', en: 'The Tilted Umbrella' },
     artist: 'Steve Choo',
     src: 'audio/songs/tilted-umbrella.mp3',
@@ -118,5 +120,62 @@ window.SITE_SONGS = [
       [0, 0, ""],
       [165.19, 171.19, "비가 그치면 나도 조금은 괜찮아질까"]
     ]
+  },
+  {
+    id: 'the-quiet-pull',
+    title: { ko: 'The Quiet Pull', en: 'The Quiet Pull' },
+    artist: 'Steve Choo',
+    src: 'audio/songs/the-quiet-pull.mp3',
+    dur: '2:40',
+    // an instrumental: no lyrics, so the lyric view lets the background motion keep time with the music
+    lyrics: []
+  },
+  {
+    id: 'glass-city-overdrive',
+    title: { ko: 'Glass City Overdrive', en: 'Glass City Overdrive' },
+    artist: 'Steve Choo',
+    src: 'audio/songs/glass-city-overdrive.mp3',
+    dur: '2:59',
+    lyrics: [] // instrumental: the background motion keeps time with the music
+  },
+  {
+    id: 'paperwork-sunlight',
+    title: { ko: 'Paperwork Sunlight', en: 'Paperwork Sunlight' },
+    artist: 'Steve Choo',
+    src: 'audio/songs/paperwork-sunlight.mp3',
+    dur: '2:30',
+    lyrics: [] // instrumental: the background motion keeps time with the music
+  },
+  {
+    id: 'velvet-gravity',
+    title: { ko: 'Velvet Gravity', en: 'Velvet Gravity' },
+    artist: 'Steve Choo',
+    src: 'audio/songs/velvet-gravity.mp3',
+    dur: '2:27',
+    lyrics: [] // instrumental: the background motion keeps time with the music
+  },
+  {
+    id: 'neon-slipstream',
+    title: { ko: 'Neon Slipstream', en: 'Neon Slipstream' },
+    artist: 'Steve Choo',
+    src: 'audio/songs/neon-slipstream.mp3',
+    dur: '2:54',
+    lyrics: [] // instrumental: the background motion keeps time with the music
+  },
+  {
+    id: 'iron-horizon',
+    title: { ko: 'Iron Horizon', en: 'Iron Horizon' },
+    artist: 'Steve Choo',
+    src: 'audio/songs/iron-horizon.mp3',
+    dur: '2:43',
+    lyrics: [] // instrumental
+  },
+  {
+    id: 'blackwater-meridian',
+    title: { ko: 'Blackwater Meridian', en: 'Blackwater Meridian' },
+    artist: 'Steve Choo',
+    src: 'audio/songs/blackwater-meridian.mp3',
+    dur: '2:37',
+    lyrics: [] // instrumental
   }
 ];

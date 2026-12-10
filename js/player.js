@@ -1,7 +1,7 @@
 // floating music player: a small disc in the corner that opens into a pill, a track list, and a
 // full-screen lyric view that lights each line and word in time with the song, like the notes.
 (() => {
-  const SONGS = window.SITE_SONGS || [];
+  const SONGS = (window.SITE_SONGS || []).filter(s => !s.hidden); // hidden: true keeps a song on file but off the player
   const root = document.getElementById('mp');
   if (!root || !SONGS.length) return;
   const $ = id => document.getElementById(id);
@@ -16,7 +16,7 @@
   // the band is identical in both, so a linear crossfade keeps it steady and only the voice fades.
   const mr = new Audio();
   mr.preload = 'none';
-  let vocal = 1, ac = null, gV = null, gM = null, mrOn = false;
+  let vocal = 1, ac = null, gV = null, gM = null, mrOn = false, an = null, bins = null;
   try { const v = parseFloat(localStorage.getItem('mp-vocal')); if (v >= 0 && v <= 1) vocal = v; } catch (e) {}
   function graph() {
     if (ac || !(window.AudioContext || window.webkitAudioContext)) return;
@@ -25,6 +25,8 @@
       gV = ac.createGain(); gM = ac.createGain();
       ac.createMediaElementSource(audio).connect(gV).connect(ac.destination);
       ac.createMediaElementSource(mr).connect(gM).connect(ac.destination);
+      an = ac.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = 0.6;
+      gV.connect(an); gM.connect(an); bins = new Uint8Array(an.frequencyBinCount);
     } catch (e) { ac = null; }
   }
   function applyMix() {
@@ -36,10 +38,15 @@
     if (mrOn && !audio.paused && mr.paused) { mr.currentTime = audio.currentTime; realPlay.call(mr).catch(() => {}); }
   }
   let cur = -1, lines = [], lit = -1, raf = 0;
-  const lang = () => (document.documentElement.lang === 'ko' ? 'ko' : 'en');
+  // the site's language, as the router keeps it (the page's lang attribute starts as ko even in English)
+  let curLang = 'en';
+  try { curLang = localStorage.getItem('site-lang') === 'ko' ? 'ko' : 'en'; } catch (e) {}
+  const lang = () => curLang;
+  const markLang = () => { root.dataset.lang = curLang; lyr.dataset.lang = curLang; };
+  window.addEventListener('langchange', e => { curLang = e.detail === 'ko' ? 'ko' : 'en'; markLang(); });
   const T = {
-    ko: { full: '전체 가사', sync: '싱크 가사', mic: '보컬 끄기/켜기 (MR로 따라 부르기)', vocal: '보컬', share: '공유', copied: '링크를 복사했어요', copyFail: '링크를 복사하지 못했어요', open: '뮤직 플레이어', close: '플레이어 접기', play: '재생', pause: '일시정지', lyrics: '가사 보기', list: '곡 목록', shut: '가사 닫기', soon: '가사 준비 중' },
-    en: { full: 'Full lyrics', sync: 'Synced lyrics', mic: 'Vocals off/on (sing along to the instrumental)', vocal: 'Vocals', share: 'Share', copied: 'Link copied', copyFail: 'Couldn\u2019t copy the link', open: 'Music player', close: 'Collapse player', play: 'Play', pause: 'Pause', lyrics: 'Show lyrics', list: 'Track list', shut: 'Close lyrics', soon: 'Lyrics coming soon' }
+    ko: { next: '다음 곡', full: '전체 가사', sync: '싱크 가사', mic: '보컬 끄기/켜기 (MR로 따라 부르기)', vocal: '보컬', share: '공유', copied: '링크를 복사했어요', copyFail: '링크를 복사하지 못했어요', open: '뮤직 플레이어', close: '플레이어 접기', play: '재생', pause: '일시정지', lyrics: '가사 보기', list: '곡 목록', shut: '가사 닫기', soon: '가사 준비 중' },
+    en: { next: 'Next track', full: 'Full lyrics', sync: 'Synced lyrics', mic: 'Vocals off/on (sing along to the instrumental)', vocal: 'Vocals', share: 'Share', copied: 'Link copied', copyFail: 'Couldn\u2019t copy the link', open: 'Music player', close: 'Collapse player', play: 'Play', pause: 'Pause', lyrics: 'Show lyrics', list: 'Track list', shut: 'Close lyrics', soon: 'Lyrics coming soon' }
   };
   const tx = k => T[lang()][k];
   const pick = v => (v && typeof v === 'object' ? (v[lang()] || v.ko || v.en) : v || '');
@@ -71,6 +78,7 @@
     disc.setAttribute('aria-label', root.dataset.open === 'true' ? tx('close') : tx('open'));
     const playing = !audio.paused;
     [play, lyrPlay].forEach(b => b.setAttribute('aria-label', playing ? tx('pause') : tx('play')));
+    ['mpNext', 'lyrNext'].forEach(id => { const b = $(id); b.setAttribute('aria-label', tx('next')); b.title = tx('next'); b.hidden = SONGS.length < 2; });
     titleBtn.setAttribute('aria-label', tx('lyrics'));
     listBtn.setAttribute('aria-label', tx('list')); lyrList.setAttribute('aria-label', tx('list'));
     lyrClose.setAttribute('aria-label', tx('shut'));
@@ -158,6 +166,7 @@
       }
     }
     if (fullOpen) fullTick(t);
+    eqTick();
     // keep the instrumental locked to the mix: nudge its speed for small drift, jump for large
     if (mrOn && !audio.paused && !mr.paused) {
       const d = audio.currentTime - mr.currentTime;
@@ -174,6 +183,7 @@
       const s = SONGS[i];
       audio.src = s.src; audio.preload = 'auto';
       mr.pause(); if (s.mr) { mr.src = s.mr; mr.preload = 'auto'; } else mr.removeAttribute('src');
+      if (fullOpen) { renderFull(); fullAt = -2; }
       mixUI(); applyMix(); // a song without an instrumental always plays with its voice
       buildLines();
       labels();
@@ -181,8 +191,10 @@
     if (autoplay) audio.play().catch(() => {});
     kick();
   }
+  let userPaused = false;
   function toggle() {
     if (cur < 0) select(0, false);
+    userPaused = !audio.paused;
     if (audio.paused) audio.play().catch(() => {}); else audio.pause();
   }
   // ?sync in the address: tap (or press space) as each line begins, then copy the timings out
@@ -226,6 +238,7 @@
     if (cur < 0) select(0, false);
     lyr.hidden = false;
     if (SYNC && !marks) startSync();
+    else if (!SYNC) setFull(true); // lyrics are shown as the whole song; the line being sung is marked as it plays
     document.documentElement.classList.add('lyr-open');
     requestAnimationFrame(() => { lyr.classList.add('in'); lit = -2; kick(); tick(); });
     lyrClose.focus({ preventScroll: true });
@@ -342,14 +355,73 @@
     e.preventDefault(); e.stopPropagation();
   });
   audio.addEventListener('loadedmetadata', () => { lyrDur.textContent = fmt(audio.duration); kick(); });
-  audio.addEventListener('ended', () => { audio.currentTime = 0; lit = -2; tick(); });
+  // next track: the button skips ahead, and a song that ends rolls into the next one
+  function nextTrack(autoplay) {
+    if (SONGS.length < 2) { audio.currentTime = 0; lit = -2; tick(); return; }
+    select((cur + 1) % SONGS.length, autoplay);
+    lit = -2; kick(); tick();
+  }
+  ['mpNext', 'lyrNext'].forEach(id => $(id).addEventListener('click', () => nextTrack(true)));
+  audio.addEventListener('ended', () => { if (marks) return; nextTrack(true); });
   window.addEventListener('langchange', () => { if (cur >= 0) { buildLines(); lit = -2; tick(); } labels(); });
   window.addEventListener('resize', () => { lit = -2; kick(); });
+  // instrumentals have no words: the lyric view shows the title, and the effect behaves as always
+  const isInst = i => i >= 0 && !(SONGS[i].lyrics || []).some(r => r[2]);
+
+  // the disc shows one fine waveform line drawn from the music itself:
+  // bass sets the swell, mids and highs ripple it, a faint echo line trails behind
+  const wv = document.querySelector('.mp-wv'), wv2 = document.querySelector('.mp-wv2');
+  const BANDS = [[1, 4], [5, 14], [15, 45], [46, 120]];
+  const eqLv = [0, 0, 0, 0], eqPk = [0.2, 0.2, 0.2, 0.2];
+  let eqLive = false, eqSilent = 0, ph = 0, lastT = 0;
+  const reduceMo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function wave(amp, ripple, phase, cyc) {
+    let d = '';
+    for (let n = 0; n <= 40; n++) {
+      const u = n / 40, x = 1 + u * 18;
+      const taper = Math.pow(Math.sin(Math.PI * u), 1.4); // ends rest on the centre line
+      const y = 7 - taper * (amp * Math.sin(u * Math.PI * 2 * cyc + phase) + ripple * Math.sin(u * Math.PI * 2 * cyc * 2.6 - phase * 1.7)) * 6;
+      d += (n ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2);
+    }
+    return d;
+  }
+  function eqTick() {
+    if (!wv || audio.paused) { if (eqLive) { eqLive = false; root.classList.remove('eq-live'); } return; }
+    const now = performance.now(), dt = Math.min(0.05, lastT ? (now - lastT) / 1000 : 0.016); lastT = now;
+    let sum = 0;
+    if (an) {
+      an.getByteFrequencyData(bins);
+      BANDS.forEach(([a, b], k) => {
+        let v = 0; for (let j = a; j <= b; j++) v += bins[j]; v /= (b - a + 1) * 255;
+        eqPk[k] = Math.max(eqPk[k] * 0.996, v);
+        v = Math.pow(Math.min(1, v / Math.max(eqPk[k], 0.04)), 1.8);
+        eqLv[k] += (v - eqLv[k]) * (v > eqLv[k] ? 0.5 : 0.14); // soft rise, slow settle
+        sum += v;
+      });
+    }
+    eqSilent = sum < 0.01 ? eqSilent + 1 : 0;
+    const live = eqSilent < 30;
+    if (live !== eqLive) { eqLive = live; root.classList.toggle('eq-live', live); }
+    let amp, rip;
+    if (live) { amp = 0.18 + eqLv[0] * 0.55 + eqLv[1] * 0.25; rip = eqLv[2] * 0.16 + eqLv[3] * 0.12; }
+    else { amp = 0.45 + Math.sin(now / 900) * 0.15; rip = 0.08; } // no signal: a calm breathing line
+    if (reduceMo) { amp = 0.5; rip = 0; } else ph += dt * (2.2 + (live ? eqLv[1] * 3 : 0));
+    wv.setAttribute('d', wave(Math.min(amp, 0.95), rip, ph, 1.5));
+    wv2.setAttribute('d', wave(Math.min(amp * 0.6, 0.6), rip * 0.5, ph - 1.1, 1.5));
+  }
+
   // full lyrics: the whole song to read or scroll, the music carries on; the sung line stays marked
   const fullBtn = $('lyrFullBtn'), full = $('lyrFull');
   let fullOpen = false, fullRows = [], fullAt = -1, userScroll = 0;
   function renderFull() {
     const s = SONGS[cur]; full.innerHTML = ''; fullRows = []; fullAt = -1;
+    if (isInst(cur)) { // no words: the title rests in the middle while the motion keeps time with the music
+      const w = document.createElement('div'); w.className = 'inst';
+      w.innerHTML = '<p class="inst-t"></p><p class="inst-s"></p>';
+      w.querySelector('.inst-t').textContent = pick(s.title);
+      w.querySelector('.inst-s').textContent = s.artist || '';
+      full.appendChild(w); return;
+    }
     const h = document.createElement('h3'); h.textContent = pick(s.title); full.appendChild(h);
     let stanza = false;
     (s.lyrics || []).forEach(r => {
@@ -384,6 +456,7 @@
   }
   ['wheel', 'touchmove'].forEach(ev => full.addEventListener(ev, () => { userScroll = performance.now(); }, { passive: true }));
   fullBtn.addEventListener('click', () => setFull(!fullOpen));
+  fullBtn.hidden = !SYNC; // only the sync tool still uses the line-by-line view
   window.addEventListener('langchange', () => { if (fullOpen) renderFull(); });
 
   // share: the phone's share sheet where there is one, otherwise copy a link that opens this song
@@ -407,7 +480,34 @@
   // a shared link (?song=id) opens that song's lyrics, ready to play
   const want = new URLSearchParams(location.search).get('song');
   const wi = SONGS.findIndex(s => s.id === want);
-  select(wi >= 0 ? wi : 0, false);
-  setState();
+  markLang();
+  // on arrival a random song starts; if the browser holds sound back until the visitor
+  // interacts, it begins with their first tap, click or key
+  // the first song is the one that suits the motion the visitor landed on
+  // (tempo, weight and colour of each track, matched to the feel of each effect)
+  const FX_SONG = {
+    sprinkle: 'paperwork-sunlight', gumball: 'paperwork-sunlight', vine: 'the-quiet-pull', needle: 'iron-horizon',
+    flux: 'velvet-gravity', liquid: 'blackwater-meridian', wave: 'the-quiet-pull', face: 'the-quiet-pull',
+    globe: 'iron-horizon', city: 'glass-city-overdrive', ribbon: 'neon-slipstream', time: 'iron-horizon'
+  };
+  const fitFor = fx => SONGS.findIndex(s => s.id === FX_SONG[fx]);
+  function start(fx) {
+    const f = fitFor(fx);
+    select(wi >= 0 ? wi : f >= 0 ? f : Math.floor(Math.random() * SONGS.length), false);
+    setState();
+    if (SYNC) return;
+    const go = e => {
+      ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.removeEventListener(ev, go, true));
+      if (e.target && e.target.closest && e.target.closest('#mp, #lyr')) return; // the player's own controls decide for themselves
+      if (audio.paused && !userPaused) audio.play().catch(() => {});
+    };
+    audio.play().then(() => {}, () => ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, go, true)));
+  }
+  // the motion is chosen once the fonts are in; the song follows it (or a deep link wins)
+  select(wi >= 0 ? wi : 0, false); setState();
+  let started = false;
+  const once = fx => { if (started) return; started = true; start(fx); };
+  if (window.__fxPicked) once(window.__fxPicked);
+  else { window.addEventListener('fxpicked', e => once(e.detail), { once: true }); setTimeout(() => once(typeof effect !== 'undefined' ? effect : ''), 2500); }
   if (wi >= 0 && !SYNC) { root.dataset.open = 'true'; labels(); setTimeout(openLyrics, 600); }
 })();

@@ -214,6 +214,7 @@ fontReady.catch(() => {}).then(() => {
   const pickFx = fxBtns[Math.floor(Math.random() * fxBtns.length)].dataset.fx;
   if (pickFx !== 'sprinkle') setEffect(pickFx);
   else if (startPage && startPage !== 'home') release(W / 2, H * 0.78);
+  window.__fxPicked = effect; window.dispatchEvent(new CustomEvent('fxpicked', { detail: effect })); // the music player picks a song to match
   last = performance.now();
   requestAnimationFrame(frame);
 });
