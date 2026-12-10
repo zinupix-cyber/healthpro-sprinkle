@@ -8,15 +8,15 @@
   const disc = $('mpDisc'), play = $('mpPlay'), titleBtn = $('mpTitle'), listBtn = $('mpListBtn'), list = $('mpList');
   const tEl = $('mpT'), aEl = $('mpA'), prog = $('mpProg');
   const lyr = $('lyr'), lyrWrap = $('lyrLines'), lyrTitle = $('lyrTitle'), lyrBy = $('lyrBy'), lyrClose = $('lyrClose'),
-    lyrPlay = $('lyrPlay'), lyrBar = $('lyrBar'), lyrFill = $('lyrFill'), lyrNow = $('lyrNow'), lyrDur = $('lyrDur'), lyrList = $('lyrListBtn');
+    lyrPlay = $('lyrPlay'), ring = $('mpRing'), shareBtn = $('lyrShare'), toast = $('lyrToast'), lyrBar = $('lyrBar'), lyrFill = $('lyrFill'), lyrNow = $('lyrNow'), lyrDur = $('lyrDur'), lyrList = $('lyrListBtn');
 
   const audio = new Audio();
   audio.preload = 'none';
   let cur = -1, lines = [], lit = -1, raf = 0;
   const lang = () => (document.documentElement.lang === 'ko' ? 'ko' : 'en');
   const T = {
-    ko: { open: '뮤직 플레이어', close: '플레이어 접기', play: '재생', pause: '일시정지', lyrics: '가사 보기', list: '곡 목록', shut: '가사 닫기', soon: '가사 준비 중' },
-    en: { open: 'Music player', close: 'Collapse player', play: 'Play', pause: 'Pause', lyrics: 'Show lyrics', list: 'Track list', shut: 'Close lyrics', soon: 'Lyrics coming soon' }
+    ko: { share: '공유', copied: '링크를 복사했어요', copyFail: '링크를 복사하지 못했어요', open: '뮤직 플레이어', close: '플레이어 접기', play: '재생', pause: '일시정지', lyrics: '가사 보기', list: '곡 목록', shut: '가사 닫기', soon: '가사 준비 중' },
+    en: { share: 'Share', copied: 'Link copied', copyFail: 'Couldn\u2019t copy the link', open: 'Music player', close: 'Collapse player', play: 'Play', pause: 'Pause', lyrics: 'Show lyrics', list: 'Track list', shut: 'Close lyrics', soon: 'Lyrics coming soon' }
   };
   const tx = k => T[lang()][k];
   const pick = v => (v && typeof v === 'object' ? (v[lang()] || v.ko || v.en) : v || '');
@@ -50,6 +50,7 @@
     titleBtn.setAttribute('aria-label', tx('lyrics'));
     listBtn.setAttribute('aria-label', tx('list')); lyrList.setAttribute('aria-label', tx('list'));
     lyrClose.setAttribute('aria-label', tx('shut'));
+    shareBtn.setAttribute('aria-label', tx('share')); shareBtn.title = tx('share');
     if (cur >= 0) { const s = SONGS[cur]; tEl.textContent = pick(s.title); aEl.textContent = s.artist || ''; lyrTitle.textContent = pick(s.title); lyrBy.textContent = s.artist || ''; }
     renderList();
   }
@@ -112,6 +113,7 @@
     const t = audio.currentTime, d = audio.duration || SONGS[cur]?.length || 0;
     const f = d ? t / d : 0;
     prog.style.transform = 'scaleX(' + f + ')';
+    if (ring) ring.style.strokeDashoffset = (109.96 * (1 - f)).toFixed(2);
     lyrFill.style.transform = 'scaleX(' + f + ')';
     lyrNow.textContent = fmt(t); if (d) lyrDur.textContent = fmt(d);
     if (lines.length) {
@@ -202,14 +204,20 @@
   disc.addEventListener('click', () => {
     const open = root.dataset.open !== 'true';
     root.dataset.open = String(open);
+    if (open) closeMenu();
     if (!open) { list.hidden = true; listBtn.setAttribute('aria-expanded', 'false'); }
     if (open && cur < 0) select(0, false);
     labels();
   });
+  // the player and the effect controls share the bottom row: opening one closes the other
+  const controls = document.getElementById('controls');
+  function closeMenu() { if (controls && controls.dataset.open === 'true' && typeof setMenu === 'function') setMenu(false); }
+  function collapse() { root.dataset.open = 'false'; list.hidden = true; listBtn.setAttribute('aria-expanded', 'false'); labels(); }
+  if (controls) new MutationObserver(() => { if (controls.dataset.open === 'true') collapse(); }).observe(controls, { attributes: true, attributeFilter: ['data-open'] });
   play.addEventListener('click', toggle);
   lyrPlay.addEventListener('click', toggle);
   titleBtn.addEventListener('click', openLyrics);
-  const flipList = () => { list.hidden = !list.hidden; listBtn.setAttribute('aria-expanded', String(!list.hidden)); if (!list.hidden) { root.dataset.open = 'true'; renderList(); } };
+  const flipList = () => { list.hidden = !list.hidden; listBtn.setAttribute('aria-expanded', String(!list.hidden)); if (!list.hidden) { closeMenu(); root.dataset.open = 'true'; renderList(); } };
   listBtn.addEventListener('click', flipList);
   lyrList.addEventListener('click', () => { closeLyrics(); root.dataset.open = 'true'; list.hidden = false; listBtn.setAttribute('aria-expanded', 'true'); renderList(); });
   lyrClose.addEventListener('click', closeLyrics);
@@ -235,6 +243,28 @@
   audio.addEventListener('ended', () => { audio.currentTime = 0; lit = -2; tick(); });
   window.addEventListener('langchange', () => { if (cur >= 0) { buildLines(); lit = -2; tick(); } labels(); });
   window.addEventListener('resize', () => { lit = -2; kick(); });
-  select(0, false);
+  // share: the phone's share sheet where there is one, otherwise copy a link that opens this song
+  let toastT = 0;
+  const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 2200); };
+  const copyText = text => {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise((ok, fail) => {
+      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;opacity:0';
+      document.body.appendChild(ta); ta.select(); let done = false; try { done = document.execCommand('copy'); } catch (e) {} ta.remove(); done ? ok() : fail();
+    });
+  };
+  shareBtn.addEventListener('click', () => {
+    const s = SONGS[Math.max(0, cur)];
+    const url = location.origin + location.pathname + '?song=' + encodeURIComponent(s.id) + location.hash;
+    const title = pick(s.title) + ' — ' + (s.artist || 'Steve Choo');
+    if (navigator.share && matchMedia('(hover: none)').matches) { navigator.share({ title, text: title, url }).catch(() => {}); return; }
+    copyText(url).then(() => say(tx('copied')), () => say(tx('copyFail')));
+  });
+
+  // a shared link (?song=id) opens that song's lyrics, ready to play
+  const want = new URLSearchParams(location.search).get('song');
+  const wi = SONGS.findIndex(s => s.id === want);
+  select(wi >= 0 ? wi : 0, false);
   setState();
+  if (wi >= 0 && !SYNC) { root.dataset.open = 'true'; labels(); setTimeout(openLyrics, 600); }
 })();
