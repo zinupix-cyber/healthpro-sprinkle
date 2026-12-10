@@ -496,12 +496,18 @@
     select(wi >= 0 ? wi : f >= 0 ? f : Math.floor(Math.random() * SONGS.length), false);
     setState();
     if (SYNC) return;
+    // phones and tablets refuse sound until a real tap: only the end of a tap (touchend / pointerup)
+    // counts there, and a scroll does not, so keep listening until a play actually succeeds
+    const EVS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+    let waiting = false;
+    const stop = () => { waiting = false; EVS.forEach(ev => window.removeEventListener(ev, go, true)); };
     const go = e => {
-      ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.removeEventListener(ev, go, true));
-      if (e.target && e.target.closest && e.target.closest('#mp, #lyr')) return; // the player's own controls decide for themselves
-      if (audio.paused && !userPaused) audio.play().catch(() => {});
+      if (!waiting) return;
+      if (e.target && e.target.closest && e.target.closest('#mp, #lyr')) return stop(); // the player's own controls decide for themselves
+      if (!audio.paused || userPaused) return stop();
+      audio.play().then(stop, () => {}); // a refused attempt (say, a pointerdown) just waits for the next event
     };
-    audio.play().then(() => {}, () => ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, go, true)));
+    audio.play().then(() => {}, () => { if (audio.paused && !userPaused) { waiting = true; EVS.forEach(ev => window.addEventListener(ev, go, true)); } });
   }
   // the motion is chosen once the fonts are in; the song follows it (or a deep link wins)
   select(wi >= 0 ? wi : 0, false); setState();
