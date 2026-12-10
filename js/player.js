@@ -70,7 +70,7 @@
       b.innerHTML = '<span class="mp-n">' + String(i + 1).padStart(2, '0') + '</span><span class="mp-it"></span><span class="mp-id"></span>';
       b.querySelector('.mp-it').textContent = pick(s.title);
       b.querySelector('.mp-id').textContent = s.dur || '';
-      b.addEventListener('click', () => { select(i, true); list.hidden = true; listBtn.setAttribute('aria-expanded', 'false'); openLyrics(); });
+      b.addEventListener('click', () => { select(i, true); list.hidden = true; listBtn.setAttribute('aria-expanded', 'false'); }); // just change the song; the pill stays as it is
       list.appendChild(b);
     });
   }
@@ -85,7 +85,8 @@
     { const fb = $('lyrFullBtn'), on = fb.getAttribute('aria-pressed') === 'true'; fb.setAttribute('aria-label', on ? tx('sync') : tx('full')); fb.title = on ? tx('sync') : tx('full'); }
     $('vox').setAttribute('aria-label', tx('vocal')); $('vox').title = tx('mic');
     shareBtn.setAttribute('aria-label', tx('share')); shareBtn.title = tx('share');
-    if (cur >= 0) { const s = SONGS[cur]; tEl.textContent = pick(s.title); aEl.textContent = s.artist || ''; lyrTitle.textContent = pick(s.title); lyrBy.textContent = s.artist || ''; }
+    if (cur >= 0) { const s = SONGS[cur]; tEl.textContent = pick(s.title); aEl.textContent = s.artist || ''; // the song's own name is already large in the middle, so the corner names the view and the place in the list
+      lyrTitle.textContent = 'Now Playing'; lyrBy.textContent = 'Track ' + String(cur + 1).padStart(2, '0') + ' / ' + String(SONGS.length).padStart(2, '0'); }
     renderList();
   }
   function setState() {
@@ -495,6 +496,7 @@
     const f = fitFor(fx);
     select(wi >= 0 ? wi : f >= 0 ? f : Math.floor(Math.random() * SONGS.length), false);
     setState();
+    intro();
     if (SYNC) return;
     // phones and tablets: no sound on arrival — the music waits for the play button
     const touchDev = matchMedia('(hover: none) and (pointer: coarse)').matches || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
@@ -511,6 +513,18 @@
       audio.play().then(stop, () => {}); // a refused attempt (say, a pointerdown) just waits for the next event
     };
     audio.play().then(() => {}, () => { if (audio.paused && !userPaused) { waiting = true; EVS.forEach(ev => window.addEventListener(ev, go, true)); } });
+  }
+  // on arrival the player shows itself at the middle size for a few seconds, then folds back to the disc;
+  // a pointer resting on it (or keyboard focus inside) holds it open until it leaves
+  function intro() {
+    if (wi >= 0 || SYNC || root.dataset.open === 'true') return;
+    root.dataset.open = 'true'; labels();
+    let hover = false, due = false, done = false;
+    const fold = () => { if (done) return; done = true; if (list.hidden && root.dataset.open === 'true') collapse(); };
+    root.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
+    root.addEventListener('pointerleave', () => { hover = false; if (due) fold(); });
+    root.addEventListener('click', () => { done = true; }, { once: true }); // they took it over: leave it to them
+    setTimeout(() => { due = true; if (!hover && !root.contains(document.activeElement)) fold(); }, 2000);
   }
   // the motion is chosen once the fonts are in; the song follows it (or a deep link wins)
   select(wi >= 0 ? wi : 0, false); setState();
