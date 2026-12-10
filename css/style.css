@@ -269,6 +269,13 @@
   }
   .next span { display: none; } /* no numbering, same as the home menu */
   .next:hover { transform: translateX(10px); }
+  /* same arrow as the home menu's hover */
+  .next .arr {
+    align-self: center;
+    width: .5em; height: .5em; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
+    opacity: .55;
+  }
 
   /* ---------- note: synced-lyrics reading ---------- */
   .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

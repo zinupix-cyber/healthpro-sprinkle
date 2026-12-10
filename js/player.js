@@ -496,7 +496,10 @@
     select(wi >= 0 ? wi : f >= 0 ? f : Math.floor(Math.random() * SONGS.length), false);
     setState();
     if (SYNC) return;
-    // phones and tablets refuse sound until a real tap: only the end of a tap (touchend / pointerup)
+    // phones and tablets: no sound on arrival — the music waits for the play button
+    const touchDev = matchMedia('(hover: none) and (pointer: coarse)').matches || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    if (touchDev) return;
+    // desktop browsers may also refuse sound until a real tap: only the end of a tap (touchend / pointerup)
     // counts there, and a scroll does not, so keep listening until a play actually succeeds
     const EVS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
     let waiting = false;
