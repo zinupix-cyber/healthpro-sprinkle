@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=Gothic+A1:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261207d">
+<link rel="stylesheet" href="css/style.css?v=20261210a">
 </head>
 <body>
 <canvas id="c" aria-label="중력에 따라 쏟아지는 스프링클 파티클"></canvas>
@@ -182,6 +182,32 @@
   </section>
 </main>
 
+<!-- floating music player -->
+<div class="mp" id="mp" data-open="false" data-state="paused">
+  <div class="mp-list" id="mpList" hidden></div>
+  <div class="mp-pill">
+    <button type="button" class="mp-disc" id="mpDisc" aria-label="뮤직 플레이어"><span class="mp-vinyl" aria-hidden="true"><i></i></span><span class="mp-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    <button type="button" class="mp-title" id="mpTitle"><span class="mp-t" id="mpT"></span><span class="mp-a" id="mpA"></span></button>
+    <button type="button" class="mp-btn" id="mpListBtn" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></button>
+    <button type="button" class="mp-btn mp-play" id="mpPlay"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M5 3.2v9.6L12.6 8z"/><path class="i-pause" d="M5.5 3.5v9M10.5 3.5v9"/></svg></button>
+    <span class="mp-prog" aria-hidden="true"><i id="mpProg"></i></span>
+  </div>
+</div>
+<div class="lyr" id="lyr" hidden data-state="paused" role="dialog" aria-modal="false" aria-labelledby="lyrTitle">
+  <div class="lyr-head">
+    <div><h2 class="lyr-title" id="lyrTitle"></h2><p class="lyr-by" id="lyrBy"></p></div>
+    <button type="button" class="icon-btn lyr-x" id="lyrClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="lyrics-wrap lyr-wrap"><div class="lyrics lyr-lines" id="lyrLines" aria-live="off"></div></div>
+  <div class="lyr-foot">
+    <button type="button" class="mp-btn mp-play" id="lyrPlay"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M5 3.2v9.6L12.6 8z"/><path class="i-pause" d="M5.5 3.5v9M10.5 3.5v9"/></svg></button>
+    <span class="lyr-time" id="lyrNow">0:00</span>
+    <span class="lyr-bar" id="lyrBar" role="slider" tabindex="0" aria-label="재생 위치"><i id="lyrFill"></i></span>
+    <span class="lyr-time" id="lyrDur">0:00</span>
+    <button type="button" class="mp-btn" id="lyrListBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></button>
+  </div>
+</div>
+
 <button id="langBtn" class="icon-btn lang-btn" aria-label="한국어로 보기" title="한국어 / English">KO</button>
 <button id="themeBtn" class="icon-btn theme-btn" aria-label="테마 바꾸기" title="테마 바꾸기">
   <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>
@@ -226,22 +252,24 @@
   </div>
 </div>
 
-<script src="js/core.js?v=20261207d"></script>
-<script src="js/effects/02-gumball.js?v=20261207d"></script>
-<script src="js/effects/03-vine.js?v=20261207d"></script>
-<script src="js/effects/04-needle.js?v=20261207d"></script>
-<script src="js/effects/05-flux.js?v=20261207d"></script>
-<script src="js/effects/06-liquid.js?v=20261207d"></script>
-<script src="js/effects/07-wave.js?v=20261207d"></script>
-<script src="js/effects/08-face.js?v=20261207d"></script>
-<script src="js/effects/09-globe.js?v=20261207d"></script>
-<script src="js/effects/time.js?v=20261207d"></script>
-<script src="js/effects/11-ribbon.js?v=20261207d"></script>
-<script src="js/effects/10-city.js?v=20261207d"></script>
-<script src="js/app.js?v=20261207d"></script>
-<script src="js/router.js?v=20261207d"></script>
-<script src="js/notes-data.js?v=20261207d"></script>
-<script src="js/note.js?v=20261207d"></script>
-<script src="js/visitor.js?v=20261207d"></script>
+<script src="js/core.js?v=20261210a"></script>
+<script src="js/effects/02-gumball.js?v=20261210a"></script>
+<script src="js/effects/03-vine.js?v=20261210a"></script>
+<script src="js/effects/04-needle.js?v=20261210a"></script>
+<script src="js/effects/05-flux.js?v=20261210a"></script>
+<script src="js/effects/06-liquid.js?v=20261210a"></script>
+<script src="js/effects/07-wave.js?v=20261210a"></script>
+<script src="js/effects/08-face.js?v=20261210a"></script>
+<script src="js/effects/09-globe.js?v=20261210a"></script>
+<script src="js/effects/time.js?v=20261210a"></script>
+<script src="js/effects/11-ribbon.js?v=20261210a"></script>
+<script src="js/effects/10-city.js?v=20261210a"></script>
+<script src="js/app.js?v=20261210a"></script>
+<script src="js/router.js?v=20261210a"></script>
+<script src="js/notes-data.js?v=20261210a"></script>
+<script src="js/note.js?v=20261210a"></script>
+<script src="js/visitor.js?v=20261210a"></script>
+<script src="js/songs-data.js?v=20261210a"></script>
+<script src="js/player.js?v=20261210a"></script>
 </body>
 </html>
