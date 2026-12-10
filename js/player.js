@@ -87,7 +87,7 @@
       p.className = stanza ? 'ln stanza' : 'ln'; stanza = false;
       text.split(/(\s+)/).forEach(w => {
         if (/^\s+$/.test(w)) { p.appendChild(document.createTextNode(w)); return; }
-        const sp = document.createElement('span'); sp.className = 'wd'; sp.textContent = w; p.appendChild(sp);
+        const sp = document.createElement('span'); sp.className = /^\(.*\)$/.test(w) ? 'wd bgv' : 'wd'; sp.textContent = w; p.appendChild(sp);
       });
       if (gloss && pick(gloss)) { const g = document.createElement('span'); g.className = 'gl'; g.textContent = pick(gloss); p.appendChild(g); }
       p.addEventListener('click', () => { if (marks) return; audio.currentTime = t0; if (audio.paused) audio.play().catch(() => {}); });
