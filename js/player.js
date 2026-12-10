@@ -125,14 +125,15 @@
   function centre(i, now) {
     if (!lines[i]) return;
     const el = lines[i].el, box = lyrWrap.parentNode;
-    const y = box.clientHeight * 0.48 - (el.offsetTop + el.offsetHeight / 2);
-    lyrWrap.style.setProperty('--y', y + 'px');
+    // set the states first: a finished countdown folds away, so measure only after it has
     lines.forEach((l, k) => {
       l.el.classList.toggle('on', k === i);
       l.el.classList.toggle('done', k < i);
       const d = Math.abs(k - i);
       l.el.style.setProperty('--blur', (lyr.hidden ? 0 : Math.min(d * 0.8, 3)) + 'px');
     });
+    const y = box.clientHeight * 0.48 - (el.offsetTop + el.offsetHeight / 2);
+    lyrWrap.style.setProperty('--y', y + 'px');
   }
   function tick() {
     raf = 0;
@@ -173,7 +174,7 @@
       const s = SONGS[i];
       audio.src = s.src; audio.preload = 'auto';
       mr.pause(); if (s.mr) { mr.src = s.mr; mr.preload = 'auto'; } else mr.removeAttribute('src');
-      mixUI();
+      mixUI(); applyMix(); // a song without an instrumental always plays with its voice
       buildLines();
       labels();
     }
