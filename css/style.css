@@ -1011,6 +1011,80 @@
   .lyr-bar::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: var(--line); }
   .lyr-bar i { position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; margin-top: 0; background: var(--ink); transform-origin: 0 50%; transform: scaleX(0); }
   .lyr-bar:focus-visible { outline: 1px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
+  /* vocal pill, bottom right above the time line: a frosted glass capsule; the soft-lit fill is the voice left */
+  .vox {
+    --v: 1;
+    position: absolute; z-index: 2;
+    right: calc(env(safe-area-inset-right, 0px) + 40px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+    width: 46px; height: 100px; border-radius: 23px; overflow: hidden; isolation: isolate;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 9%, transparent), color-mix(in srgb, var(--ink) 15%, transparent));
+    -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 22%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 14%, transparent), 0 10px 30px -12px rgba(0,0,0,.45);
+    cursor: ns-resize; touch-action: none; pointer-events: auto;
+    transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease;
+  }
+  .vox[hidden] { display: none; }
+  .vox.drag { transform: scaleX(1.08) scaleY(1.04); }
+  .vox:focus-visible { outline: 1px solid var(--ring); outline-offset: 3px; }
+  .vox-fill {
+    position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--v) * 100%);
+    background: linear-gradient(to top, color-mix(in srgb, var(--ink) 94%, transparent), color-mix(in srgb, var(--ink) 76%, transparent));
+    transition: height .16s cubic-bezier(.2,.8,.2,1);
+  }
+  /* the level edge: a fine bright line riding on top of the fill */
+  .vox-fill::before { content: ""; position: absolute; left: 10px; right: 10px; top: 0; height: 1px; border-radius: 1px; background: var(--bg); opacity: .35; }
+  .vox.drag .vox-fill { transition: none; }
+  .vox-ic {
+    position: absolute; left: 50%; bottom: 12px; width: 22px; height: 22px; transform: translateX(-50%);
+    fill: none; stroke: var(--bg); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+    transition: stroke .25s ease;
+  }
+  .vox-ic .head { fill: var(--bg); transition: fill .25s ease; }
+  .vox-ic .handle { stroke-width: 2.4; }
+  .vox-ic .grill { stroke: color-mix(in srgb, var(--ink) 60%, transparent); stroke-width: 1; }
+  .vox-ic .spark { opacity: .85; }
+  .vox.low .vox-ic { stroke: var(--ink); }
+  .vox.low .vox-ic .head { fill: var(--ink); }
+  .vox.low .vox-ic .grill { stroke: color-mix(in srgb, var(--bg) 60%, transparent); }
+  .vox.off .vox-ic { opacity: .55; }
+  .vox.off .vox-ic .head { fill: none; }
+  .vox.off .vox-ic .spark { opacity: 0; }
+  /* full-lyrics toggle: a ring like the play button, filled when it is on */
+  .lyr-foot .lyr-fullbtn { width: 40px; height: 40px; border: 1px solid var(--line) !important; transition: background .25s ease, color .25s ease, border-color .25s ease; }
+  .lyr-foot .lyr-fullbtn[aria-pressed="true"] { background: var(--ink) !important; color: var(--bg) !important; border-color: var(--ink) !important; }
+  .lyr-head-btns { display: flex; gap: 8px; }
+  @media (max-width: 640px) {
+    .vox { right: calc(env(safe-area-inset-right, 0px) + 20px); bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); width: 42px; height: 88px; }
+  }
+  /* full lyrics: the whole song as text, scrolling under the head and above the controls */
+  .lyr-full {
+    position: absolute; z-index: 1;
+    top: calc(env(safe-area-inset-top, 0px) + 76px); bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+    left: calc(env(safe-area-inset-left, 0px) + 40px); right: 40px;
+    max-width: 640px; overflow-y: auto; overscroll-behavior: contain;
+    pointer-events: auto; padding: 8px 0 30vh;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 88%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 88%, transparent 100%);
+    scrollbar-width: none;
+  }
+  .lyr-full::-webkit-scrollbar { display: none; }
+  .lyr-full h3 { margin: 0 0 18px; font: 600 11px/1.4 "IBM Plex Mono", monospace; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+  .lyr-full .fl {
+    margin: 0; padding: 3px 0; cursor: pointer;
+    font: 600 clamp(17px, 2.1vw, 22px)/1.55 "Gothic A1", sans-serif; letter-spacing: -0.01em;
+    color: var(--muted); text-shadow: 0 0 2px var(--bg), 0 0 12px var(--bg);
+    transition: color .35s ease, opacity .35s ease;
+  }
+  .lyr-full .fl.done { opacity: .6; }
+  .lyr-full .fl.on { color: var(--ink); opacity: 1; }
+  .lyr-full .fl.stanza { margin-top: 1.1em; }
+  .lyr-full .fl:hover { color: var(--ink); }
+  .lyr.is-full .lyr-wrap { opacity: 0; visibility: hidden; }
+  .lyr .lyr-wrap { transition: opacity .35s ease; }
+  @media (max-width: 640px) {
+    .lyr-full { left: calc(env(safe-area-inset-left, 0px) + 22px); right: 72px; bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); }
+  }
   .lyr-toast { z-index: 3; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
   .lyr-sync { position: absolute; z-index: 2; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 74px); transform: translateX(-50%); max-width: calc(100% - 40px); padding: 8px 14px; border-radius: 14px; background: var(--ink); color: var(--bg); font: 11px/1.4 "IBM Plex Mono", "Gothic A1", monospace; text-align: center; }
   .lyr-sync.done { display: flex; flex-direction: column; gap: 8px; width: min(520px, calc(100% - 40px)); }
