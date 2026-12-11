@@ -207,7 +207,7 @@ const wave = (() => {
       const q = pick(ptr.x, ptr.y);
       if (q) ripple(q.x, q.z, 150 * waveAmp);
     }
-    if (autoRotate && now >= nextSwell) {
+    if (now >= nextSwell) { // swells always roll in; there is no on/off for the waves
       ripple((Math.random() - 0.5) * W * 2, -H * (0.6 + Math.random() * 2.6), 70 + Math.random() * 60);
       nextSwell = now + 2200 + Math.random() * 2600;
     }

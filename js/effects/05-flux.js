@@ -233,7 +233,7 @@ const flux = (() => {
 
     const mx = (ptr.x / W) * 2 - 1, my = -(ptr.y / H) * 2 + 1;
     if ((ptr.presses || 0) !== seen) { seen = ptr.presses || 0; next(now, mx, my); nextAuto = now + 9000; }
-    if (autoRotate && now >= nextAuto) { next(now, 0, 0); nextAuto = now + 7000; }
+    if (now >= nextAuto) { next(now, 0, 0); nextAuto = now + 7000; } // the nebula always moves on to its next shape; there is no on/off for it
 
     mouseOn += ((ptr.inside ? 1 : 0) - mouseOn) * (1 - Math.exp(-dt * 6));
     uni.uMouse.value.set(mx, my);

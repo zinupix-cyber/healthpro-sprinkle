@@ -204,7 +204,7 @@ const gum = (() => {
     // drag to spin, otherwise a slow turn in space
     if (ptr.down && ptr.inside) { avY += ptr.vx * 0.03; avX += -ptr.vy * 0.03; }
     const k = Math.exp(-dt * 2.2); avX *= k; avY *= k;
-    const spin = autoRotate ? spinMul : 0;
+    const spin = spinMul; // no on/off for the gumballs: the speed slider (down to 0) is the control
     eul.set(0.05 * spin * dt + avX * dt, 0.22 * spin * dt + avY * dt, 0);
     dq.setFromEuler(eul);
     group.quaternion.premultiply(dq).normalize();

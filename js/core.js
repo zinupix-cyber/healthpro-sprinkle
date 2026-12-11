@@ -115,8 +115,8 @@ function resize(first) {
 // ---------- gravity ----------
 const G = 0.16;                    // px / step^2
 const gMag = 1;                    // gravity strength factor
-let spinMul = 1, spreadMul = 1, windMul = 1, fluxSize = 1, fluxFlow = 1;
-let liquidDamp = 0.9913, liquidRefract = 1, liquidScale = 1, waveAmp = 1, waveSpeed = 1, faceGlitch = 1, faceSize = 1, globeSats = 14, timeRefract = 1.4, timeRing = 1, citySpeed = 1; // per-effect options from the control panel
+let spinMul = 1.6, spreadMul = 1.4, windMul = 1, fluxSize = 0.8, fluxFlow = 3;
+let liquidDamp = 0.9913, liquidRefract = 1, liquidScale = 1, waveAmp = 2.1, waveSpeed = 1.4, faceGlitch = 2.5, faceSize = 0.7, globeSats = 14, timeRefract = 1.4, timeRing = 1, citySpeed = 1; // per-effect options from the control panel
 let gAngle = Math.PI / 2;          // radians, PI/2 = down (screen y)
 let gFrom = gAngle, gTo = gAngle, gT0 = 0, G_DUR = 1100;
 let autoRotate = !reduceMotion;
@@ -149,8 +149,10 @@ const AUTO_LABEL = { sprinkle: '중력 회전', gumball: '구 회전', needle: '
 function labelAuto() {
   autoBtn.textContent = (AUTO_LABEL[effect] || '자동 회전') + (autoRotate ? ' 켜짐' : ' 꺼짐');
 }
+const NO_RESET = ['flux', 'wave', 'face', 'diamond'];
 function syncPanel() {
   document.querySelectorAll('#panel [data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(effect); });
+  pourBtn.hidden = NO_RESET.includes(effect); // some motions change on their own and need no reset button
   labelAuto();
 }
 

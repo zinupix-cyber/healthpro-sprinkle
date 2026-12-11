@@ -197,7 +197,7 @@ const face = (() => {
     if (ptr.inside) {
       ty = ((ptr.x - (points.position.x + W / 2)) / W) * 0.6;
       tp = ((ptr.y - H / 2) / H) * 0.25;
-    } else if (autoRotate) {
+    } else { // the face always turns gently on its own; there is no on/off for it
       ty = Math.sin(now * 0.00045) * 0.28; tp = Math.sin(now * 0.00031) * 0.05;
     }
     yaw += (Math.max(-0.38, Math.min(0.38, ty)) - yaw) * follow;

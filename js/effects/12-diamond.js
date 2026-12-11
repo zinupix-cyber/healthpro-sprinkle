@@ -4,12 +4,12 @@
 // edges catching a lamp, and from its trailing side fine shards come loose and drift away in a slow,
 // dreamy stream. wheel or pinch (or the size slider) zooms; the cursor tilts the gem and loosens the
 // points it passes over; a press bursts it into a cloud that gathers back into the stone.
-let diamondZoom = 1, diamondShards = 1;
+let diamondZoom = 2.2, diamondShards = 2;
 const diamond = (() => {
   let ready = false, active = false;
   let T, renderer, scene, camera, glc, mat, dustMat, uni, pts, dust;
   let lastT = 0, seen = 0, themeMode = '', builtFor = 0;
-  let ang = 0, lean = 0, tiltV = 0, burst = 0, glint = 0, mOn = 0, zoom = 0.4, zoomT = 1;
+  let ang = 0, lean = 0, tiltV = 0, burst = 0, glint = 0, mOn = 0, zoom = 0.4, zoomT = 2.2;
   const pinch = new Map(); let pinchD = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -170,7 +170,7 @@ const diamond = (() => {
     uni = {
       uTime: { value: 0 }, uAng: { value: 0 }, uTilt: { value: 0.42 }, uLean: { value: 0 }, uScale: { value: 1 },
       uPR: { value: 1 }, uSize: { value: 1.45 }, uFocus: { value: 8 }, uAp: { value: 0.5 }, uBurst: { value: 0 },
-      uLight: { value: 0 }, uGlint: { value: 0 }, uShards: { value: 1 },
+      uLight: { value: 0 }, uGlint: { value: 0 }, uShards: { value: 2 },
       uMouse: { value: new T.Vector3(99, 99, 99) }, uMouseOn: { value: 0 }
     };
     mat = new T.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, depthTest: false, blending: T.AdditiveBlending });
@@ -300,7 +300,7 @@ const diamond = (() => {
 
     // the stone turns; the cursor tilts and leans it
     const nx = ptr.inside ? (ptr.x / W) * 2 - 1 : 0, ny = ptr.inside ? (ptr.y / H) * 2 - 1 : 0;
-    ang += dt * (autoRotate ? 0.16 : 0.04) * (1 + burst * 2);
+    ang += dt * 0.16 * (1 + burst * 2); // always turning; there is no on/off for the stone
     tiltV += ((0.42 + ny * 0.35 + Math.sin(t * 0.21) * 0.08) - tiltV) * (1 - Math.exp(-dt * 2));
     lean += ((-nx * 0.22 + Math.sin(t * 0.13) * 0.06) - lean) * (1 - Math.exp(-dt * 2));
     uni.uAng.value = ang + nx * 0.35; uni.uTilt.value = tiltV; uni.uLean.value = lean;
