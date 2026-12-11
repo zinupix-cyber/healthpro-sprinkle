@@ -677,7 +677,7 @@
   // (tempo, weight and colour of each track, matched to the feel of each effect)
   const FX_SONG = {
     sprinkle: 'gravity-well', gumball: 'paperwork-sunlight', vine: 'the-quiet-pull', needle: 'under-the-iron-press',
-    flux: 'velvet-gravity', liquid: 'blackwater-meridian', wave: 'the-weight-of-the-current', face: 'neon-slipstream',
+    flux: 'velvet-gravity', liquid: 'beneath-the-surface-tide', wave: 'the-weight-of-the-current', face: 'neon-slipstream',
     globe: 'looming-horizon', city: 'glass-city-overdrive', ribbon: 'racing-the-spectrum', diamond: 'pressure-at-depth', time: 'iron-horizon'
   };
   const fitFor = fx => SONGS.findIndex(s => s.id === FX_SONG[fx]);

@@ -225,5 +225,13 @@ window.SITE_SONGS = [
     src: 'audio/songs/under-the-iron-press.mp3',
     dur: '2:55',
     lyrics: [] // instrumental
+  },
+  {
+    id: 'beneath-the-surface-tide',
+    title: { ko: 'Beneath the Surface Tide', en: 'Beneath the Surface Tide' },
+    artist: 'Steve Choo',
+    src: 'audio/songs/beneath-the-surface-tide.mp3',
+    dur: '2:52',
+    lyrics: [] // instrumental
   }
 ];
