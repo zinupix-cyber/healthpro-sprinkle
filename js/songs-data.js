@@ -185,5 +185,21 @@ window.SITE_SONGS = [
     src: 'audio/songs/racing-the-spectrum.mp3',
     dur: '2:54',
     lyrics: [] // instrumental
+  },
+  {
+    id: 'looming-horizon',
+    title: { ko: 'Looming Horizon', en: 'Looming Horizon' },
+    artist: 'Steve Choo',
+    src: 'audio/songs/looming-horizon.mp3',
+    dur: '3:02',
+    lyrics: [] // instrumental
+  },
+  {
+    id: 'the-weight-of-the-current',
+    title: { ko: 'The Weight Of The Current', en: 'The Weight Of The Current' },
+    artist: 'Steve Choo',
+    src: 'audio/songs/the-weight-of-the-current.mp3',
+    dur: '2:56',
+    lyrics: [] // instrumental
   }
 ];
