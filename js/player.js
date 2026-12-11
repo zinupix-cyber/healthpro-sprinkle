@@ -386,6 +386,13 @@
     e.preventDefault(); lit = -2; kick(); tick();
   });
   ['play', 'pause', 'ended'].forEach(ev => audio.addEventListener(ev, () => { setState(); kick(); }));
+  // let the rest of the page know which song started (the visit counter listens for this)
+  audio.addEventListener('play', () => {
+    if (cur < 0) return;
+    const detail = { id: SONGS[cur].id, title: SONGS[cur].title.en || pick(SONGS[cur].title) };
+    window.__songPlaying = detail;   // for listeners that load after the first song has already started
+    window.dispatchEvent(new CustomEvent('songplay', { detail }));
+  });
   audio.addEventListener('play', () => { applyMix(); if (mrOn) { mr.currentTime = audio.currentTime; realPlay.call(mr).catch(() => {}); } });
   audio.addEventListener('pause', () => mr.pause());
   audio.addEventListener('seeked', () => { if (mrOn) mr.currentTime = audio.currentTime; });
