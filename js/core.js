@@ -149,7 +149,7 @@ const AUTO_LABEL = { sprinkle: '중력 회전', gumball: '구 회전', needle: '
 function labelAuto() {
   autoBtn.textContent = (AUTO_LABEL[effect] || '자동 회전') + (autoRotate ? ' 켜짐' : ' 꺼짐');
 }
-const NO_RESET = ['flux', 'wave', 'face', 'diamond'];
+const NO_RESET = ['flux', 'wave', 'face', 'diamond', 'shadow'];
 function syncPanel() {
   document.querySelectorAll('#panel [data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(effect); });
   pourBtn.hidden = NO_RESET.includes(effect); // some motions change on their own and need no reset button

@@ -349,7 +349,7 @@ function frame(now) {
   updateGravity(now);
 
   let guard = 0;
-  const sim = effect === 'gumball' ? gum : effect === 'vine' ? vine : effect === 'needle' ? needle : effect === 'flux' ? flux : effect === 'liquid' ? liquid : effect === 'wave' ? wave : effect === 'face' ? face : effect === 'globe' ? globe : effect === 'time' ? timefx : effect === 'city' ? city : effect === 'ribbon' ? ribbon : effect === 'diamond' ? diamond : null;
+  const sim = effect === 'gumball' ? gum : effect === 'vine' ? vine : effect === 'needle' ? needle : effect === 'flux' ? flux : effect === 'liquid' ? liquid : effect === 'wave' ? wave : effect === 'face' ? face : effect === 'globe' ? globe : effect === 'time' ? timefx : effect === 'city' ? city : effect === 'ribbon' ? ribbon : effect === 'diamond' ? diamond : effect === 'shadow' ? shadow : null;
   while (acc >= STEP_MS && guard < 3) { if (sim) sim.step(); else step(now); acc -= STEP_MS; guard++; }
   if (guard >= 3) acc = 0;
 

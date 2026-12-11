@@ -13,7 +13,8 @@ const FX_LABEL = {
   time: { reset: '색 바꾸기', aria: '유리 링이 떠 있는 현재 시각' },
   city: { reset: '스캔 펄스', aria: '빛나는 선으로 그려진 미래 도시' },
   ribbon: { reset: '흐름 바꾸기', aria: '빛의 입자로 엮은 3D 리본' },
-  diamond: { reset: '반짝이기', aria: '빛나는 입자로 이루어져 파편이 흩날리는 3D 다이아몬드' }
+  diamond: { reset: '반짝이기', aria: '빛나는 입자로 이루어져 파편이 흩날리는 3D 다이아몬드' },
+  shadow: { reset: '', aria: '빛나는 공이 위에서 떨어지며 기둥에 튕기는 핀볼' }
 };
 function setEffect(name) {
   if (name === effect || !FX_LABEL[name]) return;
@@ -37,6 +38,7 @@ function setEffect(name) {
   if (name !== 'city') city.hide();
   if (name !== 'ribbon') ribbon.hide();
   if (name !== 'diamond') diamond.hide();
+  if (name !== 'shadow') shadow.hide();
   if (name === 'gumball') {
     gum.refill();
   } else if (name === 'vine') {
@@ -47,6 +49,8 @@ function setEffect(name) {
     ribbon.refill();
   } else if (name === 'diamond') {
     diamond.refill();
+  } else if (name === 'shadow') {
+    shadow.refill();
   } else if (name === 'time') {
     timefx.refill();
   } else if (name === 'globe') {
@@ -131,6 +135,9 @@ bindRange('timeRingRange', 'timeRingOut', v => { timeRing = v; });
 bindRange('citySpeedRange', 'citySpeedOut', v => { citySpeed = v; });
 bindRange('diamondZoomRange', 'diamondZoomOut', v => { diamondZoom = v; });
 bindRange('diamondShardRange', 'diamondShardOut', v => { diamondShards = v; });
+bindRange('shadowSpeedRange', 'shadowSpeedOut', v => { shadowSpeed = v; });
+{ const el = document.getElementById('shadowLightsRange'), out = document.getElementById('shadowLightsOut');
+  el.addEventListener('input', () => { shadowLights = parseInt(el.value, 10); out.textContent = el.value; }); }
 { const el = document.getElementById('globeSatRange'), out = document.getElementById('globeSatOut');
   el.addEventListener('input', () => { globeSats = parseInt(el.value, 10); out.textContent = el.value; }); }
 // globe input: zoom on wheel/pinch, drag to spin
@@ -210,6 +217,7 @@ window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() =
   city.resize();
   ribbon.resize();
   diamond.resize();
+  shadow.resize();
   if (effect === 'sprinkle' && phase === 'text') buildText(false);
 }, 120); });
 
