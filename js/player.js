@@ -386,7 +386,7 @@
     else return;
     e.preventDefault(); lit = -2; kick(); tick();
   });
-  ['play', 'pause', 'ended'].forEach(ev => audio.addEventListener(ev, () => { setState(); kick(); }));
+  ['play', 'pause', 'ended'].forEach(ev => audio.addEventListener(ev, () => { setState(); kick(); window.dispatchEvent(new Event('songstate')); }));
   // let the rest of the page know which song started (the visit counter listens for this)
   audio.addEventListener('play', () => {
     if (cur < 0) return;
@@ -681,6 +681,19 @@
     globe: 'looming-horizon', city: 'glass-city-overdrive', ribbon: 'racing-the-spectrum', diamond: 'pressure-at-depth', shadow: 'blackwater-meridian', time: 'iron-horizon'
   };
   const fitFor = fx => SONGS.findIndex(s => s.id === FX_SONG[fx]);
+  // a small handle for the rest of the page (the motion info card plays a motion's own song)
+  window.sitePlayer = {
+    songFor: fx => { const s = SONGS.find(x => x.id === FX_SONG[fx]); return s ? { id: s.id, title: s.title.en || pick(s.title), dur: s.dur } : null; },
+    current: () => (cur >= 0 ? SONGS[cur].id : null),
+    playing: () => !audio.paused,
+    play: id => {
+      const i = SONGS.findIndex(x => x.id === id);
+      if (i < 0) return;
+      userPaused = false;
+      if (i !== cur) select(i, true); else audio.play().catch(() => {});
+    },
+    pause: () => { userPaused = true; audio.pause(); }
+  };
   function start(fx) {
     const f = fitFor(fx);
     select(wi >= 0 ? wi : f >= 0 ? f : Math.floor(Math.random() * SONGS.length), false);

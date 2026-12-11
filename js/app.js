@@ -99,6 +99,43 @@ fxBtns.forEach(b => b.addEventListener('click', () => setEffect(b.dataset.fx)));
   const setOpen = open => { sw.classList.toggle('open', open); nameBtn.setAttribute('aria-expanded', String(open)); };
   nameBtn.addEventListener('click', e => { e.stopPropagation(); setOpen(!sw.classList.contains('open')); });
   const step = d => { const n = fxBtns.length; pick(fxBtns[(idx() + d + n) % n].dataset.fx); };
+  // swipe the switcher sideways to change the motion: left for the next one, right for the previous.
+  // the name follows the finger, then the new name slides in from the side it was pushed toward
+  let sw0 = null, swiped = false;
+  const pill = sw;
+  pill.addEventListener('pointerdown', e => {
+    if (e.target.closest('#fxList') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    sw0 = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, dx: 0 }; swiped = false;
+  });
+  pill.addEventListener('pointermove', e => {
+    if (!sw0 || e.pointerId !== sw0.id) return;
+    const dx = e.clientX - sw0.x, dy = e.clientY - sw0.y;
+    if (!sw0.on) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+      sw0.on = true; try { pill.setPointerCapture(e.pointerId); } catch (err) {}
+      nameBtn.classList.add('dragging'); setOpen(false);
+    }
+    sw0.dx = dx;
+    nameBtn.style.setProperty('--dx', (dx * 0.5).toFixed(1) + 'px');
+    nameBtn.style.setProperty('--fade', Math.max(0.2, 1 - Math.abs(dx) / 140).toFixed(2));
+  });
+  const swEnd = e => {
+    if (!sw0 || e.pointerId !== sw0.id) return;
+    const { dx, on } = sw0; sw0 = null;
+    nameBtn.classList.remove('dragging'); nameBtn.style.removeProperty('--dx'); nameBtn.style.removeProperty('--fade');
+    if (!on) return;
+    swiped = true; setTimeout(() => { swiped = false; }, 350);    // the click after a swipe is not a tap
+    if (Math.abs(dx) < 36) return;
+    const d = dx < 0 ? 1 : -1;
+    step(d);
+    if (window.sfxPlay) window.sfxPlay('fx');                 // same sound as the arrows
+    nameBtn.classList.remove('sw-in-l', 'sw-in-r'); void nameBtn.offsetWidth;
+    nameBtn.classList.add(d > 0 ? 'sw-in-r' : 'sw-in-l');
+    setTimeout(() => nameBtn.classList.remove('sw-in-l', 'sw-in-r'), 420);
+  };
+  pill.addEventListener('pointerup', swEnd);
+  pill.addEventListener('pointercancel', swEnd);
+  pill.addEventListener('click', e => { if (swiped) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   document.getElementById('fxPrev').addEventListener('click', () => step(-1));
   document.getElementById('fxNext').addEventListener('click', () => step(1));
   document.addEventListener('click', e => { if (!sw.contains(e.target)) setOpen(false); });

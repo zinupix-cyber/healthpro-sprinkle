@@ -58,6 +58,7 @@
     const kind = a.matches(FX) ? 'fx' : a.matches('.pages a') ? 'menu' : a.matches('a.back') || a.getAttribute('href') === '#home' ? 'home' : 'next';
     try { ctx(); SOUNDS[kind](); } catch (err) {}
   }, true);
+  window.sfxPlay = kind => { try { ctx(); SOUNDS[kind](); } catch (err) {} };   // for gestures that are not clicks
 })();
 
 /* haptics: a light tick under the finger on the main menu and on the ways back home only.

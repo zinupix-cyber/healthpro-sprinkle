@@ -4,12 +4,12 @@
 // edges catching a lamp, and from its trailing side fine shards come loose and drift away in a slow,
 // dreamy stream. wheel or pinch (or the size slider) zooms; the cursor tilts the gem and loosens the
 // points it passes over; a press bursts it into a cloud that gathers back into the stone.
-let diamondZoom = 2.2, diamondShards = 2;
+let diamondZoom = 1.4, diamondShards = 2;
 const diamond = (() => {
   let ready = false, active = false;
   let T, renderer, scene, camera, glc, mat, dustMat, uni, pts, dust;
   let lastT = 0, seen = 0, themeMode = '', builtFor = 0;
-  let ang = 0, dYaw = 0, vYaw = 0, dTilt = 0, lean = 0, tiltV = 0, burst = 0, glint = 0, mOn = 0, zoom = 0.4, zoomT = 2.2;
+  let ang = 0, dYaw = 0, vYaw = 0, dTilt = 0, lean = 0, tiltV = 0, burst = 0, glint = 0, mOn = 0, zoom = 0.4, zoomT = 1.4;
   const pinch = new Map(); let pinchD = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
 

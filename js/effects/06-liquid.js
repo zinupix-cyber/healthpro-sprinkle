@@ -226,7 +226,7 @@ const liquid = (() => {
       drop(ptr.x, ptr.y, 18 * liquidScale, 1.4);
     }
     // gentle rain
-    if (autoRotate && now >= nextRain) {
+    if (now >= nextRain) { // the rain always falls; there is no on/off for it
       drop(Math.random() * W, Math.random() * H, 8 + Math.random() * 16, -(0.35 + Math.random() * 0.6));
       nextRain = now + 260 + Math.random() * 700;
     }
