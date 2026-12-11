@@ -10,13 +10,25 @@
     const h = location.hash.replace(/^#\/?/, '');
     return '/healthpro-sprinkle/' + (h && h !== 'home' ? h : '');
   };
+  // page names on the dashboard, always in English so one page never shows up under two names.
+  // a note is named from the notes list itself, so every note added later is counted on its own
+  // (path /healthpro-sprinkle/note/<id>, title "Note: <its title>") with nothing else to set up
+  const PAGES = { '': 'Home', about: 'About', experience: 'Experience', recognition: 'Honors', contact: 'Contact', note: 'Note' };
+  const title = () => {
+    const [page, id] = location.hash.replace(/^#\/?/, '').split('/');
+    if (page === 'note' && id) {
+      const n = (window.SITE_NOTES || []).find(x => x.id === id);
+      if (n) return 'Note: ' + (n.title.en || n.title.ko || id);
+    }
+    return PAGES[page && page !== 'home' ? page : ''] || document.title;
+  };
   const hit = () => {
     const gc = window.goatcounter;
     if (!gc || !gc.count) return;
     const p = path();
     if (p === last) return;
     last = p;
-    gc.count({ path: p, title: document.title });
+    gc.count({ path: p, title: title() });
   };
   // song plays: queued until the counter script has arrived (the first song can start before it does)
   const played = new Set(), queue = [];
