@@ -159,9 +159,10 @@
     const y = box.clientHeight * 0.48 - (el.offsetTop + el.offsetHeight / 2);
     lyrWrap.style.setProperty('--y', y + 'px');
   }
+  const listDur = s => { const m = s && /^(\d+):(\d\d)$/.exec(s.dur || ''); return m ? +m[1] * 60 + +m[2] : 0; };
   function tick() {
     raf = 0;
-    const t = audio.currentTime, d = audio.duration || SONGS[cur]?.length || 0;
+    const t = audio.currentTime, d = audio.duration || listDur(SONGS[cur]) || 0;
     const f = d ? t / d : 0;
     prog.style.transform = 'scaleX(' + f + ')';
     if (ring) ring.style.strokeDashoffset = (109.96 * (1 - f)).toFixed(2);
@@ -197,8 +198,10 @@
     if (i !== cur) {
       cur = i;
       const s = SONGS[i];
-      audio.src = s.src; audio.preload = 'auto';
-      mr.pause(); if (s.mr) { mr.src = s.mr; mr.preload = 'auto'; } else mr.removeAttribute('src');
+      // nothing is fetched up front; the song downloads when it is played, so a visit that never presses
+      // play (every phone, until a tap) costs nothing in audio. the length shown meanwhile comes from the list
+      audio.src = s.src; audio.preload = autoplay ? 'auto' : 'none';
+      mr.pause(); if (s.mr) { mr.src = s.mr; mr.preload = 'none'; } else mr.removeAttribute('src');
       if (fullOpen) { renderFull(); fullAt = -2; }
       mixUI(); applyMix(); // a song without an instrumental always plays with its voice
       buildLines();
@@ -355,7 +358,7 @@
   // follow the finger, and the music moves when it is let go
   const frac = x => { const r = lyrBar.getBoundingClientRect(); return Math.min(1, Math.max(0, (x - r.left) / r.width)); };
   const showAt = f => {
-    const d = audio.duration || 0;
+    const d = audio.duration || listDur(SONGS[cur]) || 0;
     lyrFill.style.transform = 'scaleX(' + f + ')'; lyr.style.setProperty('--pos', f);
     if (d) lyrNow.textContent = fmt(f * d);
   };
@@ -369,7 +372,7 @@
   lyrBar.addEventListener('pointermove', e => { if (scrub && e.pointerId === scrub.id) { scrub.f = frac(e.clientX); showAt(scrub.f); } });
   const scrubEnd = e => {
     if (!scrub || e.pointerId !== scrub.id) return;
-    const d = audio.duration || 0, f = scrub.f; scrub = null;
+    const d = audio.duration || listDur(SONGS[cur]) || 0, f = scrub.f; scrub = null;
     lyrBar.classList.remove('scrubbing');
     if (d) audio.currentTime = Math.min(d - 0.05, f * d);
     lit = -2; kick(); tick();

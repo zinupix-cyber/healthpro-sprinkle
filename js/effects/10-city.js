@@ -191,7 +191,7 @@ const city = (() => {
     glc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:none;z-index:1;pointer-events:none;';
     cvs.parentNode.insertBefore(glc, cvs);
     renderer = new T.WebGLRenderer({ canvas: glc, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setPixelRatio(glDPR());
     renderer.setClearColor(0x000000, 0);
     scene = new T.Scene();
     camera = new T.PerspectiveCamera(62, 1, 1, 6000);

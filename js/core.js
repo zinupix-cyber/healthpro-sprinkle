@@ -284,6 +284,10 @@ function spawnOne(s) {
   }
 }
 
+// pixel density for the 3D (WebGL) motions: phones are capped at 1.5x, which looks the same on the
+// moving particles but is far lighter on the GPU, memory and battery than 3x
+function glDPR() { return Math.min(window.innerWidth < 700 ? 1.5 : 2, window.devicePixelRatio || 1); }
+
 // ---------- pointer ----------
 const ptr = { x: -9999, y: -9999, lx: -9999, ly: -9999, vx: 0, vy: 0, inside: false, down: false, type: 'mouse' };
 function ptrPos(e) { ptr.x = e.clientX; ptr.y = e.clientY; ptr.type = e.pointerType || 'mouse'; }

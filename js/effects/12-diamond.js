@@ -236,7 +236,7 @@ const diamond = (() => {
   function resize() {
     if (!ready) return;
     if ((W < 700 ? 1 : 2) !== builtFor) { build(); return; }
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setPixelRatio(glDPR());
     renderer.setSize(W, H, false);
     camera.aspect = W / H; camera.updateProjectionMatrix();
     uni.uPR.value = renderer.getPixelRatio() * Math.min(1.2, Math.max(0.7, H / 800));
