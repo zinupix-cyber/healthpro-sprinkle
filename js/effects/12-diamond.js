@@ -9,7 +9,7 @@ const diamond = (() => {
   let ready = false, active = false;
   let T, renderer, scene, camera, glc, mat, dustMat, uni, pts, dust;
   let lastT = 0, seen = 0, themeMode = '', builtFor = 0;
-  let ang = 0, lean = 0, tiltV = 0, burst = 0, glint = 0, mOn = 0, zoom = 0.4, zoomT = 2.2;
+  let ang = 0, dYaw = 0, vYaw = 0, dTilt = 0, lean = 0, tiltV = 0, burst = 0, glint = 0, mOn = 0, zoom = 0.4, zoomT = 2.2;
   const pinch = new Map(); let pinchD = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -292,18 +292,27 @@ const diamond = (() => {
       mat.blending = bl; dustMat.blending = bl; mat.needsUpdate = true; dustMat.needsUpdate = true;
       uni.uLight.value = dark ? 0 : 1;
     }
-    if ((ptr.presses || 0) !== seen && !pinch.size) { seen = ptr.presses || 0; burst = 1.15; glint = 1; }
+    // touch screens: a finger only turns the stone (drag sideways to spin it, up and down to tip it);
+    // no burst, no loosened points. the mouse keeps its hover and click play.
+    const touch = ptr.type !== 'mouse';
+    if ((ptr.presses || 0) !== seen) { seen = ptr.presses || 0; if (!touch && !pinch.size) { burst = 1.15; glint = 1; } }
+    if (touch && ptr.down && pinch.size < 2) {
+      vYaw = ptr.vx * 0.012;
+      dTilt = Math.max(-0.7, Math.min(0.7, dTilt + ptr.vy * 0.006));
+    } else vYaw *= Math.exp(-dt * 2.5);   // let go: the spin carries on a moment and eases out
+    dYaw += vYaw;
     burst *= Math.exp(-dt * 1.5);
     glint *= Math.exp(-dt * 1.8);
     if (diamondZoom !== zoomT) zoomT = clampZ(diamondZoom);
     zoom += (zoomT - zoom) * (1 - Math.exp(-dt * 3));
 
     // the stone turns; the cursor tilts and leans it
-    const nx = ptr.inside ? (ptr.x / W) * 2 - 1 : 0, ny = ptr.inside ? (ptr.y / H) * 2 - 1 : 0;
+    const hov = ptr.inside && !touch;
+    const nx = hov ? (ptr.x / W) * 2 - 1 : 0, ny = hov ? (ptr.y / H) * 2 - 1 : 0;
     ang += dt * 0.16 * (1 + burst * 2); // always turning; there is no on/off for the stone
-    tiltV += ((0.42 + ny * 0.35 + Math.sin(t * 0.21) * 0.08) - tiltV) * (1 - Math.exp(-dt * 2));
+    tiltV += ((0.42 + dTilt + ny * 0.35 + Math.sin(t * 0.21) * 0.08) - tiltV) * (1 - Math.exp(-dt * 2));
     lean += ((-nx * 0.22 + Math.sin(t * 0.13) * 0.06) - lean) * (1 - Math.exp(-dt * 2));
-    uni.uAng.value = ang + nx * 0.35; uni.uTilt.value = tiltV; uni.uLean.value = lean;
+    uni.uAng.value = ang + dYaw + nx * 0.35; uni.uTilt.value = tiltV; uni.uLean.value = lean;
     uni.uTime.value = t; uni.uBurst.value = burst * burst; uni.uGlint.value = glint;
     uni.uShards.value = diamondShards;
     const mobile = W < 700;
@@ -316,7 +325,7 @@ const diamond = (() => {
     camera.position.set(ox, 0.15, dist); camera.lookAt(ox, 0, 0);
     uni.uFocus.value = dist;
     // the cursor, on the plane through the stone
-    mOn += ((ptr.inside ? 1 : 0) - mOn) * (1 - Math.exp(-dt * 3));
+    mOn += ((hov ? 1 : 0) - mOn) * (1 - Math.exp(-dt * 3));
     if (ptr.inside) {
       const v = new T.Vector3((ptr.x / W) * 2 - 1, -(ptr.y / H) * 2 + 1, 0.5).unproject(camera).sub(camera.position).normalize();
       if (Math.abs(v.z) > 1e-4) { const k = -camera.position.z / v.z; uni.uMouse.value.copy(camera.position).addScaledVector(v, k); }
