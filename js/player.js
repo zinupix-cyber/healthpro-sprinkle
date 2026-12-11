@@ -164,6 +164,7 @@
     raf = 0;
     const t = audio.currentTime, d = audio.duration || listDur(SONGS[cur]) || 0;
     const f = d ? t / d : 0;
+    pulse(t);
     prog.style.transform = 'scaleX(' + f + ')';
     if (ring) ring.style.strokeDashoffset = (109.96 * (1 - f)).toFixed(2);
     if (!scrub) { lyrFill.style.transform = 'scaleX(' + f + ')'; lyr.style.setProperty('--pos', f); lyrNow.textContent = fmt(t); }
@@ -561,6 +562,33 @@
   full.addEventListener('pointerup', fswEnd);
   full.addEventListener('pointercancel', fswEnd);
   let fullOpen = false, fullRows = [], fullAt = -1, userScroll = 0;
+  // the big title in the full view pulses on the beat: each song's beats were found in the audio
+  // beforehand (js/beats-data.js), so it lands on time on every device, with no live analysis needed.
+  // a beat swells the title by a few percent and lets it settle; stronger beats swell it more.
+  const beatCache = {};
+  function beatsOf(id) {
+    if (beatCache[id]) return beatCache[id];
+    const raw = (window.SITE_BEATS || {})[id] || '';
+    const t = [], v = [];
+    raw.split(';').forEach(x => { const [a, b] = x.split(','); if (a) { t.push(+a); v.push(+b || 0); } });
+    return (beatCache[id] = { t, v });
+  }
+  function pulse(time) {
+    if (!fullOpen || lyr.hidden || cur < 0) return;
+    const el = full.querySelector('.inst');
+    if (!el) return;
+    let p = 0;
+    if (!audio.paused && !reduceMo) {
+      const B = beatsOf(SONGS[cur].id);
+      let lo = 0, hi = B.t.length - 1, k = -1;
+      while (lo <= hi) { const m = (lo + hi) >> 1; if (B.t[m] <= time + 0.02) { k = m; lo = m + 1; } else hi = m - 1; }
+      if (k >= 0) {
+        const dt = time + 0.02 - B.t[k], s = B.v[k];
+        p = s * s * Math.exp(-dt * 6.5);     // quick swell, soft settle; quiet beats barely move it
+      }
+    }
+    el.style.setProperty('--pulse', p.toFixed(3));
+  }
   // the title arrives letter by letter: each one rises out of a soft blur, a few hundredths apart;
   // words stay whole so a long title still wraps between words
   function letters(el, text) {
@@ -648,8 +676,8 @@
   // the first song is the one that suits the motion the visitor landed on
   // (tempo, weight and colour of each track, matched to the feel of each effect)
   const FX_SONG = {
-    sprinkle: 'gravity-well', gumball: 'paperwork-sunlight', vine: 'the-quiet-pull', needle: 'neon-slipstream',
-    flux: 'velvet-gravity', liquid: 'blackwater-meridian', wave: 'the-weight-of-the-current', face: 'the-quiet-pull',
+    sprinkle: 'gravity-well', gumball: 'paperwork-sunlight', vine: 'the-quiet-pull', needle: 'under-the-iron-press',
+    flux: 'velvet-gravity', liquid: 'blackwater-meridian', wave: 'the-weight-of-the-current', face: 'neon-slipstream',
     globe: 'looming-horizon', city: 'glass-city-overdrive', ribbon: 'racing-the-spectrum', diamond: 'pressure-at-depth', time: 'iron-horizon'
   };
   const fitFor = fx => SONGS.findIndex(s => s.id === FX_SONG[fx]);

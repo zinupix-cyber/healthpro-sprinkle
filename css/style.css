@@ -1119,7 +1119,7 @@
 
   /* instrumentals: the title rests in the middle */
   .lyr-full .inst { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding-bottom: 8vh; }
-  .lyr-full .inst-t { margin: 0; font: 700 clamp(28px, 5vw, 56px)/1.1 "IBM Plex Mono", "Gothic A1", monospace; letter-spacing: -0.02em; color: var(--ink); text-shadow: 0 0 2px var(--bg), 0 0 18px var(--bg); }
+  .lyr-full .inst-t { margin: 0; font: 700 clamp(28px, 5vw, 56px)/1.1 "IBM Plex Mono", "Gothic A1", monospace; letter-spacing: -0.02em; color: var(--ink); }
   .lyr-full .inst-s { margin: 10px 0 0; font: 11px/1.4 "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .lyr-full:has(.inst) { -webkit-mask-image: none; mask-image: none; overflow: hidden; padding: 0; left: 0; right: 0; max-width: none; pointer-events: none; } /* the effect under it stays live to cursor and touch */
 
@@ -1212,3 +1212,7 @@
   .mp-list::-webkit-scrollbar, .lyr-tracks::-webkit-scrollbar { width: 4px; }
   .mp-list::-webkit-scrollbar-thumb, .lyr-tracks::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 4px; }
   .mp-list::-webkit-scrollbar-track, .lyr-tracks::-webkit-scrollbar-track { background: transparent; margin: 12px 0; }
+
+  /* ---- full view: the title breathes with the beat (scale is its own property, so it never fights the swipe) ---- */
+  .lyr-full .inst .inst-t { scale: calc(1 + var(--pulse, 0) * .05); }
+  .lyr-full .inst .inst-s { opacity: calc(.7 + var(--pulse, 0) * .3); }
