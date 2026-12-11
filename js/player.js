@@ -101,7 +101,7 @@
     $('vox').setAttribute('aria-label', tx('vocal')); $('vox').title = tx('mic');
     shareBtn.setAttribute('aria-label', tx('share')); shareBtn.title = tx('share');
     if (cur >= 0) { const s = SONGS[cur]; tEl.textContent = pick(s.title); aEl.textContent = s.artist || ''; // the song's own name is already large in the middle, so the corner names the view and the place in the list
-      lyrTitle.textContent = 'Now Playing'; lyrBy.textContent = 'Track ' + String(cur + 1).padStart(2, '0') + ' / ' + String(SONGS.length).padStart(2, '0'); }
+      lyrTitle.textContent = 'Soundtrack'; lyrBy.textContent = 'Track ' + String(cur + 1).padStart(2, '0') + ' / ' + String(SONGS.length).padStart(2, '0'); }
     renderList();
   }
   function setState() {
