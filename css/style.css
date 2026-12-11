@@ -1179,3 +1179,36 @@
   /* the disc is just the waveform / note now: no ring, no pulse around it */
   .mp-ring { display: none !important; }
   .mp-disc::after { content: none !important; animation: none !important; }
+
+  /* ---- full view: swipe the big title to change songs ---- */
+  .lyr-full .inst-t, .lyr-full .inst-s { pointer-events: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+  .lyr-full .inst-t { padding: 10px 18px; margin: -10px -18px; }   /* a little more room for the thumb */
+  .lyr-full .inst.dragging .inst-t, .lyr-full .inst.dragging .inst-s { cursor: grabbing; }
+  .lyr-full .inst .inst-t, .lyr-full .inst .inst-s { transform: translateX(var(--dx, 0)); opacity: var(--fade, 1); transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s ease; }
+  .lyr-full .inst.dragging .inst-t, .lyr-full .inst.dragging .inst-s { transition: none; }
+  .lyr-full .inst.sw-in-r { animation: lyr-sw-r .55s cubic-bezier(.2,.8,.2,1) both; }
+  .lyr-full .inst.sw-in-l { animation: lyr-sw-l .55s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes lyr-sw-r { from { transform: translateX(60px); } to { transform: none; } }
+  @keyframes lyr-sw-l { from { transform: translateX(-60px); } to { transform: none; } }
+
+  /* ---- full view timeline: a bigger target, a knob, drag to scrub ---- */
+  .lyr-bar { height: 32px; touch-action: none; }
+  .lyr-bar::after { content: ""; position: absolute; top: 50%; left: calc(var(--pos, 0) * 100%); width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--ink); transform: scale(0); transition: transform .2s ease; pointer-events: none; }
+  .lyr-bar:hover::after, .lyr-bar:focus-visible::after, .lyr-bar.scrubbing::after { transform: scale(1); }
+  .lyr-bar.scrubbing::before, .lyr-bar.scrubbing i, .lyr-bar:hover::before, .lyr-bar:hover i { height: 3px; margin-top: -0.75px; }
+  .lyr-bar::before, .lyr-bar i { transition: height .2s ease, margin .2s ease; }
+  @media (hover: none) { .lyr-bar::after { transform: scale(.75); } }
+  @media (prefers-reduced-motion: reduce) { .lyr-full .inst.sw-in-r, .lyr-full .inst.sw-in-l { animation: none; } }
+
+  /* ---- song lists: fit the screen and scroll inside when there are more songs than room ---- */
+  .mp-list, .lyr-tracks {
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 25%, transparent) transparent;
+  }
+  /* the pill list opens upward from the player: room is the screen minus the pill and a top margin */
+  .mp-list { max-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 140px) !important; max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 140px) !important; }
+  /* the full-view list hangs below the header and stops above the timeline */
+  .lyr-tracks { max-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 170px); max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 170px); }
+  .mp-list::-webkit-scrollbar, .lyr-tracks::-webkit-scrollbar { width: 4px; }
+  .mp-list::-webkit-scrollbar-thumb, .lyr-tracks::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 4px; }
+  .mp-list::-webkit-scrollbar-track, .lyr-tracks::-webkit-scrollbar-track { background: transparent; margin: 12px 0; }

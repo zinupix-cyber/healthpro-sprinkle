@@ -18,8 +18,13 @@
   mr.preload = 'none';
   let vocal = 1, ac = null, gV = null, gM = null, mrOn = false, an = null, bins = null;
   try { const v = parseFloat(localStorage.getItem('mp-vocal')); if (v >= 0 && v <= 1) vocal = v; } catch (e) {}
+  // phones and tablets suspend Web Audio when the page goes to the background or the screen locks, and
+  // anything routed through it falls silent; there the music stays on the plain media element (the disc's
+  // waveform then breathes on its own) unless a song needs the vocal mix
+  const TOUCH_DEV = matchMedia('(hover: none) and (pointer: coarse)').matches || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
   function graph() {
     if (ac || !(window.AudioContext || window.webkitAudioContext)) return;
+    if (TOUCH_DEV && !(cur >= 0 && SONGS[cur] && SONGS[cur].mr)) return;
     try {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       gV = ac.createGain(); gM = ac.createGain();
@@ -37,7 +42,7 @@
     mrOn = hasMr && v < 0.999;
     if (mrOn && !audio.paused && mr.paused) { mr.currentTime = audio.currentTime; realPlay.call(mr).catch(() => {}); }
   }
-  let cur = -1, lines = [], lit = -1, raf = 0;
+  let cur = -1, lines = [], lit = -1, raf = 0, scrub = null;
   // the site's language, as the router keeps it (the page's lang attribute starts as ko even in English)
   let curLang = 'en';
   try { curLang = localStorage.getItem('site-lang') === 'ko' ? 'ko' : 'en'; } catch (e) {}
@@ -72,6 +77,16 @@
       b.querySelector('.mp-id').textContent = s.dur || '';
       b.addEventListener('click', () => { select(i, true); list.hidden = true; listBtn.setAttribute('aria-expanded', 'false'); }); // just change the song; the pill stays as it is
       list.appendChild(b);
+    });
+    showCurrent(list);
+  }
+  // a long list scrolls inside its box; on opening, the song that is playing is brought into view
+  function showCurrent(box) {
+    requestAnimationFrame(() => {
+      const c = box.querySelector('[aria-current="true"]');
+      if (!c) return;
+      const top = c.offsetTop - box.clientHeight / 2 + c.offsetHeight / 2;
+      box.scrollTop = Math.max(0, Math.min(top, box.scrollHeight - box.clientHeight));
     });
   }
   function labels() {
@@ -150,8 +165,8 @@
     const f = d ? t / d : 0;
     prog.style.transform = 'scaleX(' + f + ')';
     if (ring) ring.style.strokeDashoffset = (109.96 * (1 - f)).toFixed(2);
-    lyrFill.style.transform = 'scaleX(' + f + ')';
-    lyrNow.textContent = fmt(t); if (d) lyrDur.textContent = fmt(d);
+    if (!scrub) { lyrFill.style.transform = 'scaleX(' + f + ')'; lyr.style.setProperty('--pos', f); lyrNow.textContent = fmt(t); }
+    if (d) lyrDur.textContent = fmt(d);
     if (lines.length) {
       let i = -1;
       for (let k = 0; k < lines.length; k++) if (t >= lines[k].t0 - 0.15) i = k;
@@ -188,6 +203,7 @@
       mixUI(); applyMix(); // a song without an instrumental always plays with its voice
       buildLines();
       labels();
+      mediaMeta();
     }
     if (autoplay) audio.play().catch(() => {});
     kick();
@@ -323,6 +339,7 @@
       b.addEventListener('click', () => { const same = i === cur; select(i, true); if (!same) { lit = -2; kick(); } setTracks(false); });
       tracks.appendChild(b);
     });
+    showCurrent(tracks);
   }
   function setTracks(on) { tracks.hidden = !on; lyrList.setAttribute('aria-expanded', String(on)); if (on) renderTracks(); }
   lyrList.setAttribute('aria-expanded', 'false');
@@ -334,12 +351,31 @@
     if (e.key === 'Escape') closeLyrics();
     else if (e.key === ' ' && e.target === document.body) { e.preventDefault(); toggle(); }
   });
-  const seek = e => {
-    const r = lyrBar.getBoundingClientRect(), d = audio.duration || 0;
-    if (!d) return;
-    audio.currentTime = Math.min(d, Math.max(0, (e.clientX - r.left) / r.width * d)); lit = -2; kick(); tick();
+  // the timeline: tap a spot to jump there, or press and drag to scrub — the bar, the knob and the time
+  // follow the finger, and the music moves when it is let go
+  const frac = x => { const r = lyrBar.getBoundingClientRect(); return Math.min(1, Math.max(0, (x - r.left) / r.width)); };
+  const showAt = f => {
+    const d = audio.duration || 0;
+    lyrFill.style.transform = 'scaleX(' + f + ')'; lyr.style.setProperty('--pos', f);
+    if (d) lyrNow.textContent = fmt(f * d);
   };
-  lyrBar.addEventListener('click', seek);
+  lyrBar.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    scrub = { id: e.pointerId, f: frac(e.clientX) };
+    try { lyrBar.setPointerCapture(e.pointerId); } catch (err) {}
+    lyrBar.classList.add('scrubbing'); showAt(scrub.f);
+  });
+  lyrBar.addEventListener('pointermove', e => { if (scrub && e.pointerId === scrub.id) { scrub.f = frac(e.clientX); showAt(scrub.f); } });
+  const scrubEnd = e => {
+    if (!scrub || e.pointerId !== scrub.id) return;
+    const d = audio.duration || 0, f = scrub.f; scrub = null;
+    lyrBar.classList.remove('scrubbing');
+    if (d) audio.currentTime = Math.min(d - 0.05, f * d);
+    lit = -2; kick(); tick();
+  };
+  lyrBar.addEventListener('pointerup', scrubEnd);
+  lyrBar.addEventListener('pointercancel', scrubEnd);
   lyrBar.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight') audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 5);
     else if (e.key === 'ArrowLeft') audio.currentTime = Math.max(0, audio.currentTime - 5);
@@ -399,6 +435,30 @@
   });
   audio.addEventListener('loadedmetadata', () => { lyrDur.textContent = fmt(audio.duration); kick(); });
   // next track: the button skips ahead, and a song that ends rolls into the next one
+  // the lock screen, notification shade and media keys: title and artist, play / pause, previous / next, seek
+  const MS = 'mediaSession' in navigator ? navigator.mediaSession : null;
+  function mediaMeta() {
+    if (!MS || cur < 0 || typeof MediaMetadata === 'undefined') return;
+    const s = SONGS[cur];
+    try { MS.metadata = new MediaMetadata({ title: s.title.en || pick(s.title), artist: s.artist || 'Steve Choo', album: 'Steve Choo' }); } catch (e) {}
+  }
+  function mediaPos() {
+    if (!MS || !MS.setPositionState || !audio.duration || !isFinite(audio.duration)) return;
+    try { MS.setPositionState({ duration: audio.duration, playbackRate: audio.playbackRate || 1, position: Math.min(audio.currentTime, audio.duration) }); } catch (e) {}
+  }
+  if (MS) {
+    const on = (k, f) => { try { MS.setActionHandler(k, f); } catch (e) {} };
+    on('play', () => { userPaused = false; audio.play().catch(() => {}); });
+    on('pause', () => { userPaused = true; audio.pause(); });
+    on('nexttrack', () => nextTrack(true));
+    on('previoustrack', () => prevTrack(true));
+    on('seekto', d => { if (d && isFinite(d.seekTime)) { audio.currentTime = d.seekTime; mediaPos(); } });
+    on('seekbackward', d => { audio.currentTime = Math.max(0, audio.currentTime - ((d && d.seekOffset) || 10)); mediaPos(); });
+    on('seekforward', d => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + ((d && d.seekOffset) || 10)); mediaPos(); });
+    audio.addEventListener('play', () => { MS.playbackState = 'playing'; mediaPos(); });
+    audio.addEventListener('pause', () => { MS.playbackState = 'paused'; mediaPos(); });
+    ['loadedmetadata', 'seeked', 'ratechange'].forEach(ev => audio.addEventListener(ev, mediaPos));
+  }
   function prevTrack(autoplay) {
     if (SONGS.length < 2) { audio.currentTime = 0; lit = -2; tick(); return; }
     select((cur - 1 + SONGS.length) % SONGS.length, autoplay);
@@ -460,6 +520,36 @@
 
   // full lyrics: the whole song to read or scroll, the music carries on; the sung line stays marked
   const fullBtn = $('lyrFullBtn'), full = $('lyrFull');
+  // full view: a sideways swipe on the big title (and only there) goes to the previous / next song;
+  // the rest of the screen stays with the motion underneath
+  let fsw = null, fswDir = 0;
+  full.addEventListener('pointerdown', e => {
+    const t = e.target.closest && e.target.closest('.inst-t, .inst-s');
+    if (!t || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    fsw = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, dx: 0, el: t.parentNode };
+  });
+  full.addEventListener('pointermove', e => {
+    if (!fsw || e.pointerId !== fsw.id) return;
+    const dx = e.clientX - fsw.x, dy = e.clientY - fsw.y;
+    if (!fsw.on) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+      fsw.on = true; try { full.setPointerCapture(e.pointerId); } catch (err) {}
+      fsw.el.classList.add('dragging');
+    }
+    fsw.dx = dx;
+    fsw.el.style.setProperty('--dx', (dx * 0.7).toFixed(1) + 'px');
+    fsw.el.style.setProperty('--fade', Math.max(0.2, 1 - Math.abs(dx) / 260).toFixed(2));
+  });
+  const fswEnd = e => {
+    if (!fsw || e.pointerId !== fsw.id) return;
+    const { dx, on, el } = fsw; fsw = null;
+    el.classList.remove('dragging'); el.style.removeProperty('--dx'); el.style.removeProperty('--fade');
+    if (!on || Math.abs(dx) < 50) return;
+    fswDir = dx < 0 ? 1 : -1;               // the new title comes in from the side the finger moved away from
+    if (fswDir > 0) nextTrack(true); else prevTrack(true);
+  };
+  full.addEventListener('pointerup', fswEnd);
+  full.addEventListener('pointercancel', fswEnd);
   let fullOpen = false, fullRows = [], fullAt = -1, userScroll = 0;
   // the title arrives letter by letter: each one rises out of a soft blur, a few hundredths apart;
   // words stay whole so a long title still wraps between words
@@ -481,6 +571,7 @@
       w.innerHTML = '<p class="inst-t"></p><p class="inst-s"></p>';
       letters(w.querySelector('.inst-t'), pick(s.title));
       w.querySelector('.inst-s').textContent = s.artist || '';
+      if (fswDir) { w.classList.add(fswDir > 0 ? 'sw-in-r' : 'sw-in-l'); fswDir = 0; }
       full.appendChild(w); return;
     }
     const h = document.createElement('h3'); letters(h, pick(s.title)); full.appendChild(h);
@@ -547,9 +638,9 @@
   // the first song is the one that suits the motion the visitor landed on
   // (tempo, weight and colour of each track, matched to the feel of each effect)
   const FX_SONG = {
-    sprinkle: 'paperwork-sunlight', gumball: 'paperwork-sunlight', vine: 'the-quiet-pull', needle: 'neon-slipstream',
+    sprinkle: 'gravity-well', gumball: 'paperwork-sunlight', vine: 'the-quiet-pull', needle: 'neon-slipstream',
     flux: 'velvet-gravity', liquid: 'blackwater-meridian', wave: 'the-weight-of-the-current', face: 'the-quiet-pull',
-    globe: 'looming-horizon', city: 'glass-city-overdrive', ribbon: 'racing-the-spectrum', diamond: 'the-quiet-pull', time: 'iron-horizon'
+    globe: 'looming-horizon', city: 'glass-city-overdrive', ribbon: 'racing-the-spectrum', diamond: 'pressure-at-depth', time: 'iron-horizon'
   };
   const fitFor = fx => SONGS.findIndex(s => s.id === FX_SONG[fx]);
   function start(fx) {

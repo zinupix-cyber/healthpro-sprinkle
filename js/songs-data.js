@@ -201,5 +201,21 @@ window.SITE_SONGS = [
     src: 'audio/songs/the-weight-of-the-current.mp3',
     dur: '2:56',
     lyrics: [] // instrumental
+  },
+  {
+    id: 'gravity-well',
+    title: { ko: 'Gravity Well', en: 'Gravity Well' },
+    artist: 'Steve Choo',
+    src: 'audio/songs/gravity-well.mp3',
+    dur: '2:49',
+    lyrics: [] // instrumental
+  },
+  {
+    id: 'pressure-at-depth',
+    title: { ko: 'Pressure at Depth', en: 'Pressure at Depth' },
+    artist: 'Steve Choo',
+    src: 'audio/songs/pressure-at-depth.mp3',
+    dur: '2:49',
+    lyrics: [] // instrumental
   }
 ];

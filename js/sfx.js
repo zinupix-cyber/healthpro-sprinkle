@@ -59,3 +59,26 @@
     try { ctx(); SOUNDS[kind](); } catch (err) {}
   }, true);
 })();
+
+/* haptics: a light tick under the finger on the main menu and on the ways back home only.
+   Android: the Vibration API. iPhone (iOS 18+): Safari has no Vibration API, but toggling a native
+   "switch" checkbox gives the system's own tick, so a hidden one is flipped. Desktop: nothing happens. */
+(() => {
+  let tick = null;
+  if (navigator.vibrate) {
+    tick = pattern => { try { navigator.vibrate(pattern); } catch (e) {} };
+  } else if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))) {
+    const label = document.createElement('label'), input = document.createElement('input');
+    input.type = 'checkbox'; input.setAttribute('switch', ''); input.tabIndex = -1;
+    label.setAttribute('aria-hidden', 'true'); label.style.display = 'none';
+    label.appendChild(input); document.head.appendChild(label);
+    tick = () => label.click();
+  }
+  if (!tick) return;
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('.pages a, a.back, a.next[href="#home"]');
+    if (!a) return;
+    // the menu gets one firm tick; going home a softer double tick (a single tick on iPhone)
+    tick(a.matches('.pages a') ? 14 : [8, 45, 8]);
+  }, true);
+})();

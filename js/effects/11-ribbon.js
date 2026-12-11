@@ -7,7 +7,7 @@ const ribbon = (() => {
   let ready = false, active = false;
   let T, renderer, scene, camera, glc, mat, dustMat, uni, pts, dust;
   let lastT = 0, seen = 0, themeMode = '', builtFor = 0, flowT = 0, nextShift = 0;
-  let camA = 0, camE = 0, burst = 0, mOn = 0;
+  let camA = 0, camE = 0, burst = 0, mOn = 0, dA = 0, vA = 0, dE = 0;
   const R = 7;
   // each ribbon: phases, tilt, offset, width, twist — eased toward a new set on every shift
   const cur = [], tgt = [];
@@ -216,7 +216,15 @@ const ribbon = (() => {
       uni.uLight.value = dark ? 0 : 1;
     }
     if (autoRotate && now > nextShift) shift();
-    if ((ptr.presses || 0) !== seen) { seen = ptr.presses || 0; burst = 1.25; }
+    // touch screens: a finger only turns the view (drag sideways to orbit, up and down to raise or
+    // lower it); no burst and no pull on the silk. the mouse keeps its hover and click play.
+    const touch = ptr.type !== 'mouse';
+    if ((ptr.presses || 0) !== seen) { seen = ptr.presses || 0; if (!touch) burst = 1.25; }
+    if (touch && ptr.down) {
+      vA = -ptr.vx * 0.01;
+      dE = Math.max(-0.6, Math.min(0.6, dE + ptr.vy * 0.005));
+    } else vA *= Math.exp(-dt * 2.5);   // let go: the turn carries on a moment and eases out
+    dA += vA;
     burst *= Math.exp(-dt * 1.6);
 
     // ease every ribbon toward its pose
@@ -234,17 +242,18 @@ const ribbon = (() => {
     uni.uFlow.value = flowT; uni.uTime.value = t; uni.uBurst.value = burst * burst;
 
     // camera: a slow orbit that the cursor leans, breathing in and out for perspective
-    const nx = ptr.inside ? (ptr.x / W) * 2 - 1 : 0, ny = ptr.inside ? (ptr.y / H) * 2 - 1 : 0;
+    const hov = ptr.inside && !touch;
+    const nx = hov ? (ptr.x / W) * 2 - 1 : 0, ny = hov ? (ptr.y / H) * 2 - 1 : 0;
     camA += dt * (autoRotate ? 0.045 : 0.01);
-    const ang = camA + nx * 0.5;
-    camE += ((-ny * 0.3 + Math.sin(t * 0.07) * 0.12) - camE) * (1 - Math.exp(-dt * 2));
+    const ang = camA + dA + nx * 0.5;
+    camE += ((dE - ny * 0.3 + Math.sin(t * 0.07) * 0.12) - camE) * (1 - Math.exp(-dt * 2));
     const dist = (W < 700 ? 13 : 10.5) + Math.sin(t * 0.11) * 1.4;
     camera.position.set(Math.sin(ang) * dist * Math.cos(camE), Math.sin(camE) * dist, Math.cos(ang) * dist * Math.cos(camE));
     camera.lookAt(0, 0, 0);
     uni.uFocus.value = dist - 0.5;
     // the cursor, set into the scene on the plane through the centre
-    mOn += ((ptr.inside ? 1 : 0) - mOn) * (1 - Math.exp(-dt * 3));
-    if (ptr.inside) {
+    mOn += ((hov ? 1 : 0) - mOn) * (1 - Math.exp(-dt * 3));
+    if (hov) {
       const v = new T.Vector3((ptr.x / W) * 2 - 1, -(ptr.y / H) * 2 + 1, 0.5).unproject(camera).sub(camera.position).normalize();
       const n = camera.position.clone().normalize(), den = v.dot(n);
       if (Math.abs(den) > 1e-4) { const s = -camera.position.dot(n) / den; uni.uMouse.value.copy(camera.position).addScaledVector(v, s); }
