@@ -1151,3 +1151,31 @@
   /* progress lives in the ring around the disc; no second line under the pill */
   .mp-prog { display: none !important; }
 
+
+  /* ---- title swipe in the middle-sized pill ---- */
+  .mp-title { touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .mp-title .mp-t, .mp-title .mp-a { transform: translateX(var(--dx, 0)); opacity: var(--fade, 1); transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .3s ease; }
+  .mp-title.dragging .mp-t, .mp-title.dragging .mp-a { transition: none; }
+  .mp-title.sw-in-r .mp-t, .mp-title.sw-in-r .mp-a { animation: mp-sw-r .42s cubic-bezier(.2,.8,.2,1); }
+  .mp-title.sw-in-l .mp-t, .mp-title.sw-in-l .mp-a { animation: mp-sw-l .42s cubic-bezier(.2,.8,.2,1); }
+  .mp-title.sw-in-r .mp-a, .mp-title.sw-in-l .mp-a { animation-delay: .04s; animation-fill-mode: backwards; }
+  @keyframes mp-sw-r { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes mp-sw-l { from { transform: translateX(-28px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* ---- full view: the title arrives letter by letter ---- */
+  .tm .tm-w { display: inline-block; white-space: nowrap; }
+  .tm .tm-c { display: inline-block; animation: tm-in .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(.18s + var(--i) * .035s); }
+  @keyframes tm-in {
+    from { opacity: 0; transform: translateY(.45em) scale(.96); filter: blur(10px); }
+    60% { filter: blur(0); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+  .lyr-full .inst-s { animation: tm-sub .8s ease .7s both; }
+  @keyframes tm-sub { from { opacity: 0; letter-spacing: .3em; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .tm .tm-c, .lyr-full .inst-s, .mp-title .mp-t, .mp-title .mp-a { animation: none !important; transition: none !important; }
+  }
+
+  /* the disc is just the waveform / note now: no ring, no pulse around it */
+  .mp-ring { display: none !important; }
+  .mp-disc::after { content: none !important; animation: none !important; }

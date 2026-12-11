@@ -263,10 +263,52 @@
   const controls = document.getElementById('controls');
   function closeMenu() { if (controls && controls.dataset.open === 'true' && typeof setMenu === 'function') setMenu(false); }
   function collapse() { root.dataset.open = 'false'; list.hidden = true; listBtn.setAttribute('aria-expanded', 'false'); labels(); }
+  // with the pill open, a tap anywhere else folds it back to the disc
+  document.addEventListener('pointerdown', e => {
+    if (root.dataset.open !== 'true' || !lyr.hidden) return;
+    if (e.target.closest && e.target.closest('#mp')) return;
+    collapse();
+  }, true);
   if (controls) new MutationObserver(() => { if (controls.dataset.open === 'true') collapse(); }).observe(controls, { attributes: true, attributeFilter: ['data-open'] });
   play.addEventListener('click', toggle);
   lyrPlay.addEventListener('click', toggle);
-  titleBtn.addEventListener('click', openLyrics);
+  // the title in the middle-sized pill: a tap opens the full view; a sideways swipe (or drag)
+  // goes to the previous / next song, the words following the finger and sliding in from that side
+  const tWrap = titleBtn;
+  let sw = null, swiped = false;
+  titleBtn.addEventListener('pointerdown', e => {
+    if (root.dataset.open !== 'true' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    sw = { x: e.clientX, y: e.clientY, id: e.pointerId, dx: 0, on: false }; swiped = false;
+  });
+  titleBtn.addEventListener('pointermove', e => {
+    if (!sw || e.pointerId !== sw.id) return;
+    const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    if (!sw.on) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+      sw.on = true; try { titleBtn.setPointerCapture(e.pointerId); } catch (err) {}
+      tWrap.classList.add('dragging');
+    }
+    sw.dx = dx;
+    tWrap.style.setProperty('--dx', (dx * 0.6).toFixed(1) + 'px');
+    tWrap.style.setProperty('--fade', Math.max(0.25, 1 - Math.abs(dx) / 160).toFixed(2));
+  });
+  const swEnd = () => {
+    if (!sw) return;
+    const { dx, on } = sw; sw = null;
+    tWrap.classList.remove('dragging');
+    tWrap.style.removeProperty('--dx'); tWrap.style.removeProperty('--fade');
+    if (!on) return;
+    swiped = true; setTimeout(() => { swiped = false; }, 350); // the click that follows a swipe is not a tap
+    if (Math.abs(dx) < 40) return;
+    const dir = dx < 0 ? 1 : -1;
+    if (dir > 0) nextTrack(true); else prevTrack(true);
+    tWrap.classList.remove('sw-in-l', 'sw-in-r'); void tWrap.offsetWidth;
+    tWrap.classList.add(dir > 0 ? 'sw-in-r' : 'sw-in-l');
+    setTimeout(() => tWrap.classList.remove('sw-in-l', 'sw-in-r'), 420);
+  };
+  titleBtn.addEventListener('pointerup', swEnd);
+  titleBtn.addEventListener('pointercancel', swEnd);
+  titleBtn.addEventListener('click', e => { if (swiped) { e.preventDefault(); e.stopImmediatePropagation(); return; } openLyrics(); });
   const flipList = () => { list.hidden = !list.hidden; listBtn.setAttribute('aria-expanded', String(!list.hidden)); if (!list.hidden) { closeMenu(); root.dataset.open = 'true'; renderList(); } };
   listBtn.addEventListener('click', flipList);
   // track list at the top of the lyric view: pick a song without leaving the lyrics
@@ -357,6 +399,11 @@
   });
   audio.addEventListener('loadedmetadata', () => { lyrDur.textContent = fmt(audio.duration); kick(); });
   // next track: the button skips ahead, and a song that ends rolls into the next one
+  function prevTrack(autoplay) {
+    if (SONGS.length < 2) { audio.currentTime = 0; lit = -2; tick(); return; }
+    select((cur - 1 + SONGS.length) % SONGS.length, autoplay);
+    lit = -2; kick(); tick();
+  }
   function nextTrack(autoplay) {
     if (SONGS.length < 2) { audio.currentTime = 0; lit = -2; tick(); return; }
     select((cur + 1) % SONGS.length, autoplay);
@@ -414,16 +461,29 @@
   // full lyrics: the whole song to read or scroll, the music carries on; the sung line stays marked
   const fullBtn = $('lyrFullBtn'), full = $('lyrFull');
   let fullOpen = false, fullRows = [], fullAt = -1, userScroll = 0;
+  // the title arrives letter by letter: each one rises out of a soft blur, a few hundredths apart;
+  // words stay whole so a long title still wraps between words
+  function letters(el, text) {
+    el.textContent = ''; el.classList.add('tm'); el.setAttribute('aria-label', text);
+    let k = 0;
+    text.split(' ').forEach((word, wi) => {
+      if (wi) el.appendChild(document.createTextNode(' '));
+      const w = document.createElement('span'); w.className = 'tm-w'; w.setAttribute('aria-hidden', 'true');
+      [...word].forEach(ch => { const c = document.createElement('span'); c.className = 'tm-c'; c.style.setProperty('--i', k++); c.textContent = ch; w.appendChild(c); });
+      el.appendChild(w);
+    });
+    el.style.setProperty('--n', k);
+  }
   function renderFull() {
     const s = SONGS[cur]; full.innerHTML = ''; fullRows = []; fullAt = -1;
     if (isInst(cur)) { // no words: the title rests in the middle while the motion keeps time with the music
       const w = document.createElement('div'); w.className = 'inst';
       w.innerHTML = '<p class="inst-t"></p><p class="inst-s"></p>';
-      w.querySelector('.inst-t').textContent = pick(s.title);
+      letters(w.querySelector('.inst-t'), pick(s.title));
       w.querySelector('.inst-s').textContent = s.artist || '';
       full.appendChild(w); return;
     }
-    const h = document.createElement('h3'); h.textContent = pick(s.title); full.appendChild(h);
+    const h = document.createElement('h3'); letters(h, pick(s.title)); full.appendChild(h);
     let stanza = false;
     (s.lyrics || []).forEach(r => {
       if (!r[2]) { stanza = true; return; }
@@ -523,7 +583,7 @@
     const fold = () => { if (done) return; done = true; if (list.hidden && root.dataset.open === 'true') collapse(); };
     root.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
     root.addEventListener('pointerleave', () => { hover = false; if (due) fold(); });
-    root.addEventListener('click', () => { done = true; }, { once: true }); // they took it over: leave it to them
+    root.addEventListener('pointerdown', () => { done = true; }, { once: true }); // they took it over: leave it to them
     setTimeout(() => { due = true; if (!hover && !root.contains(document.activeElement)) fold(); }, 2000);
   }
   // the motion is chosen once the fonts are in; the song follows it (or a deep link wins)
