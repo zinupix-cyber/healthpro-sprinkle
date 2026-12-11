@@ -67,7 +67,7 @@
     SONGS.forEach((s, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'mp-item'; b.setAttribute('aria-current', String(i === cur));
-      b.innerHTML = '<span class="mp-n">' + String(i + 1).padStart(2, '0') + '</span><span class="mp-it"></span><span class="mp-id"></span>';
+      b.innerHTML = '<span class="mp-it"></span><span class="mp-id"></span>';
       b.querySelector('.mp-it').textContent = pick(s.title);
       b.querySelector('.mp-id').textContent = s.dur || '';
       b.addEventListener('click', () => { select(i, true); list.hidden = true; listBtn.setAttribute('aria-expanded', 'false'); }); // just change the song; the pill stays as it is
@@ -318,7 +318,7 @@
     SONGS.forEach((s, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'mp-item'; b.setAttribute('aria-current', String(i === cur));
-      b.innerHTML = '<span class="mp-n">' + String(i + 1).padStart(2, '0') + '</span><span class="mp-it"></span><span class="mp-id"></span>';
+      b.innerHTML = '<span class="mp-it"></span><span class="mp-id"></span>';
       b.querySelector('.mp-it').textContent = pick(s.title); b.querySelector('.mp-id').textContent = s.dur || '';
       b.addEventListener('click', () => { const same = i === cur; select(i, true); if (!same) { lit = -2; kick(); } setTracks(false); });
       tracks.appendChild(b);
@@ -547,9 +547,9 @@
   // the first song is the one that suits the motion the visitor landed on
   // (tempo, weight and colour of each track, matched to the feel of each effect)
   const FX_SONG = {
-    sprinkle: 'paperwork-sunlight', gumball: 'paperwork-sunlight', vine: 'the-quiet-pull', needle: 'iron-horizon',
+    sprinkle: 'paperwork-sunlight', gumball: 'paperwork-sunlight', vine: 'the-quiet-pull', needle: 'neon-slipstream',
     flux: 'velvet-gravity', liquid: 'blackwater-meridian', wave: 'the-quiet-pull', face: 'the-quiet-pull',
-    globe: 'iron-horizon', city: 'glass-city-overdrive', ribbon: 'neon-slipstream', time: 'iron-horizon'
+    globe: 'iron-horizon', city: 'glass-city-overdrive', ribbon: 'racing-the-spectrum', diamond: 'the-quiet-pull', time: 'iron-horizon'
   };
   const fitFor = fx => SONGS.findIndex(s => s.id === FX_SONG[fx]);
   function start(fx) {

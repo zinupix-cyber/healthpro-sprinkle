@@ -177,5 +177,13 @@ window.SITE_SONGS = [
     src: 'audio/songs/blackwater-meridian.mp3',
     dur: '2:37',
     lyrics: [] // instrumental
+  },
+  {
+    id: 'racing-the-spectrum',
+    title: { ko: 'Racing The Spectrum', en: 'Racing The Spectrum' },
+    artist: 'Steve Choo',
+    src: 'audio/songs/racing-the-spectrum.mp3',
+    dur: '2:54',
+    lyrics: [] // instrumental
   }
 ];

@@ -349,7 +349,7 @@ function frame(now) {
   updateGravity(now);
 
   let guard = 0;
-  const sim = effect === 'gumball' ? gum : effect === 'vine' ? vine : effect === 'needle' ? needle : effect === 'flux' ? flux : effect === 'liquid' ? liquid : effect === 'wave' ? wave : effect === 'face' ? face : effect === 'globe' ? globe : effect === 'time' ? timefx : effect === 'city' ? city : effect === 'ribbon' ? ribbon : null;
+  const sim = effect === 'gumball' ? gum : effect === 'vine' ? vine : effect === 'needle' ? needle : effect === 'flux' ? flux : effect === 'liquid' ? liquid : effect === 'wave' ? wave : effect === 'face' ? face : effect === 'globe' ? globe : effect === 'time' ? timefx : effect === 'city' ? city : effect === 'ribbon' ? ribbon : effect === 'diamond' ? diamond : null;
   while (acc >= STEP_MS && guard < 3) { if (sim) sim.step(); else step(now); acc -= STEP_MS; guard++; }
   if (guard >= 3) acc = 0;
 
@@ -373,5 +373,5 @@ try {
 } catch (e) {}
 
 autoBtn.addEventListener('click', () => setAuto(!autoRotate, performance.now()));
-function resetCurrent() { if (effect === 'gumball') gum.refill(); else if (effect === 'vine') vine.refill(); else if (effect === 'needle') needle.gather(); else if (effect === 'flux') flux.nextShape(); else if (effect === 'liquid') liquid.calm(); else if (effect === 'wave') wave.calm(); else if (effect === 'face') face.scatter(); else if (effect === 'globe') globe.reset(); else if (effect === 'time') timefx.shift(); else if (effect === 'city') city.scan(); else if (effect === 'ribbon') ribbon.shift(); else pour(); }
+function resetCurrent() { if (effect === 'gumball') gum.refill(); else if (effect === 'vine') vine.refill(); else if (effect === 'needle') needle.gather(); else if (effect === 'flux') flux.nextShape(); else if (effect === 'liquid') liquid.calm(); else if (effect === 'wave') wave.calm(); else if (effect === 'face') face.scatter(); else if (effect === 'globe') globe.reset(); else if (effect === 'time') timefx.shift(); else if (effect === 'city') city.scan(); else if (effect === 'ribbon') ribbon.shift(); else if (effect === 'diamond') diamond.shift(); else pour(); }
 pourBtn.addEventListener('click', resetCurrent);

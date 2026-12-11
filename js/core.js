@@ -145,7 +145,7 @@ function setAuto(on, now) {
   labelAuto();
   nextTurn = on && (effect === 'gumball' ? gum.isDone() : effect === 'vine' ? vine.isDone() : pourDone) ? now + TURN_EVERY : Infinity;
 }
-const AUTO_LABEL = { sprinkle: '중력 회전', gumball: '구 회전', needle: '자동 전환', vine: '자동 회전', flux: '자동 전환', liquid: '빗방울', wave: '자동 너울', face: '자동 회전', globe: '자전', time: '색 자동 전환', city: '자동 비행', ribbon: '자동 흐름' };
+const AUTO_LABEL = { sprinkle: '중력 회전', gumball: '구 회전', needle: '자동 전환', vine: '자동 회전', flux: '자동 전환', liquid: '빗방울', wave: '자동 너울', face: '자동 회전', globe: '자전', time: '색 자동 전환', city: '자동 비행', ribbon: '자동 흐름', diamond: '자동 회전' };
 function labelAuto() {
   autoBtn.textContent = (AUTO_LABEL[effect] || '자동 회전') + (autoRotate ? ' 켜짐' : ' 꺼짐');
 }

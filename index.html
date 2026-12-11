@@ -44,6 +44,7 @@
         <button type="button" class="fx" data-fx="globe" aria-current="false" data-ko='<span class="fx-num">09</span>지구'><span class="fx-num">09</span>Globe</button>
         <button type="button" class="fx" data-fx="city" aria-current="false" data-ko='<span class="fx-num">10</span>사이버 시티'><span class="fx-num">10</span>City</button>
         <button type="button" class="fx" data-fx="ribbon" aria-current="false" data-ko='<span class="fx-num">11</span>빛의 리본'><span class="fx-num">11</span>Ribbons</button>
+        <button type="button" class="fx" data-fx="diamond" aria-current="false" data-ko='<span class="fx-num">12</span>다이아몬드'><span class="fx-num">12</span>Diamond</button>
       </nav>
     </div>
   </section>
@@ -242,10 +243,12 @@
     <button type="button" class="compass" id="compassBtn" title="누르면 중력이 시계 방향으로 90° 돌아갑니다" aria-label="중력 방향 시계 방향으로 돌리기" data-for="sprinkle">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path id="arrow" d="M10 3v13M5 11l5 5 5-5" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <button id="autoBtn" aria-pressed="true" data-for="gumball needle flux liquid wave face globe time city ribbon">자동 회전 켜짐</button>
+    <button id="autoBtn" aria-pressed="true" data-for="gumball needle flux liquid wave face globe time city ribbon diamond">자동 회전 켜짐</button>
     <label class="size" data-for="gumball"><span>회전 속도</span><input type="range" id="spinRange" min="0" max="2.5" step="0.05" value="1" aria-label="구 회전 속도"><output id="spinOut">×1.0</output></label>
     <label class="size" data-for="gumball"><span>퍼짐</span><input type="range" id="spreadRange" min="0.6" max="1.6" step="0.05" value="1" aria-label="공이 퍼진 정도"><output id="spreadOut">×1.0</output></label>
     <label class="size" data-for="city"><span>비행 속도</span><input type="range" id="citySpeedRange" min="0.2" max="4" step="0.1" value="1" aria-label="비행 속도"><output id="citySpeedOut">×1.0</output></label>
+    <label class="size" data-for="diamond"><span>크기</span><input type="range" id="diamondZoomRange" min="0.5" max="2.2" step="0.05" value="1" aria-label="다이아몬드 크기"><output id="diamondZoomOut">×1.0</output></label>
+    <label class="size" data-for="diamond"><span>파편</span><input type="range" id="diamondShardRange" min="0" max="2" step="0.05" value="1" aria-label="흩날리는 파편 양"><output id="diamondShardOut">×1.0</output></label>
     <label class="size" data-for="time"><span>굴절</span><input type="range" id="timeRefractRange" min="0" max="3" step="0.05" value="1.4" aria-label="유리 굴절 세기"><output id="timeRefractOut">×1.4</output></label>
     <label class="size" data-for="time"><span>링 크기</span><input type="range" id="timeRingRange" min="0.6" max="1.7" step="0.05" value="1" aria-label="유리 링 크기"><output id="timeRingOut">×1.0</output></label>
     <label class="size" data-for="globe"><span>위성 수</span><input type="range" id="globeSatRange" min="0" max="40" step="1" value="14" aria-label="위성 수"><output id="globeSatOut">14</output></label>
@@ -265,7 +268,7 @@
   </div>
 </div>
 
-<script src="js/core.js?v=20261210h"></script>
+<script src="js/core.js?v=20261211c"></script>
 <script src="js/effects/02-gumball.js?v=20261210h"></script>
 <script src="js/effects/03-vine.js?v=20261210h"></script>
 <script src="js/effects/04-needle.js?v=20261210h"></script>
@@ -276,14 +279,15 @@
 <script src="js/effects/09-globe.js?v=20261210h"></script>
 <script src="js/effects/time.js?v=20261210h"></script>
 <script src="js/effects/11-ribbon.js?v=20261210h"></script>
-<script src="js/effects/10-city.js?v=20261210h"></script>
-<script src="js/app.js?v=20261210ae"></script>
+<script src="js/effects/12-diamond.js?v=20261211c"></script>
+<script src="js/effects/10-city.js?v=20261211c"></script>
+<script src="js/app.js?v=20261211c"></script>
 <script src="js/router.js?v=20261210h"></script>
 <script src="js/notes-data.js?v=20261210h"></script>
 <script src="js/note.js?v=20261210h"></script>
 <script src="js/visitor.js?v=20261210h"></script>
-<script src="js/songs-data.js?v=20261211b"></script>
-<script src="js/player.js?v=20261211b"></script>
+<script src="js/songs-data.js?v=20261211d"></script>
+<script src="js/player.js?v=20261211d"></script>
 <script src="js/sfx.js?v=20261210am"></script>
 </body>
 </html>
