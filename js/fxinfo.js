@@ -1,7 +1,7 @@
 /* motion info: with the motion options open, an (i) button sits above the close button. it fades the
    whole site away so only the motion is left, and brings up a short card in the middle: the motion's
    name set in a typeface chosen for it, what it means (the design idea behind it) and how it is built.
-   ‹ › (or a swipe, or the arrow keys) step through the motions without leaving; × or Esc goes back. */
+   the switcher pill at the bottom (or the arrow keys) step through the motions without leaving; × or Esc goes back. */
 (() => {
   const INFO = {
     sprinkle: { font: '"Fredoka", sans-serif', weight: 600,
@@ -103,18 +103,18 @@
   const controls = document.getElementById('controls');
   const ib = document.createElement('button');
   ib.type = 'button'; ib.id = 'fxInfoBtn'; ib.className = 'icon-btn fx-info-btn';
-  // a quotation mark drawn in line, like the site's other icons: each motion speaks its idea in one sentence
-  ib.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7.5c-2.7 1.4-4 3.5-4 6.3M6 13.8a2.2 2.2 0 1 0 2.2-2.2A2.2 2.2 0 0 0 6 13.8zM18 7.5c-2.7 1.4-4 3.5-4 6.3M14 13.8a2.2 2.2 0 1 0 2.2-2.2 2.2 2.2 0 0 0-2.2 2.2z"/></svg>';
+  // a plus, the same mark the home list shows beside the motion that is on: there is more to this motion
+  ib.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>';
   if (controls) controls.insertBefore(ib, controls.firstChild);
   const label = () => { ib.setAttribute('aria-label', lang === 'ko' ? '효과 정보 보기' : 'About this motion'); ib.title = ib.getAttribute('aria-label'); };
   label(); window.addEventListener('langchange', label);
   // on a content page it sits just right of the effect switcher pill (‹ 02 Gumball ›);
-  // on home, where there is no pill, it always sits above the options' button
+  // on home there is no icon: the effects list does it (first tap switches, a second tap on the same one opens this)
   const mb = document.getElementById('menuBtn'), swPill = document.getElementById('fxsw');
   const place = () => {
     const menuOpen = controls && controls.dataset.open === 'true';
     const atSw = !!(swPill && swPill.classList.contains('shown') && swPill.parentNode === controls && !menuOpen);
-    const atMenu = !atSw && !(swPill && swPill.classList.contains('shown'));   // home: always above the options button
+    const atMenu = false;   // home has no icon: tapping the motion that is already on opens its info
     ib.classList.toggle('at-sw', atSw); ib.classList.toggle('at-menu', atMenu);
     if (atSw) {
       const c = controls.getBoundingClientRect();
@@ -238,20 +238,25 @@
   }).observe(fxName, { childList: true, subtree: true, characterData: true });
 
   ib.addEventListener('click', show);
+  // the motion that is on tells, on hover, that a second tap opens its story
+  const hint = () => btns().forEach(b => {
+    if (b.getAttribute('aria-current') === 'true') b.title = lang === 'ko' ? '한 번 더 누르면 효과 소개' : 'Tap again for its story';
+    else b.removeAttribute('title');
+  });
+  hint();
+  const hmo = new MutationObserver(hint);
+  btns().forEach(b => hmo.observe(b, { attributes: true, attributeFilter: ['aria-current'] }));
+  window.addEventListener('langchange', () => setTimeout(hint));
+  // home's effects list: a tap on the motion that is already playing opens its info
+  btns().forEach(b => b.addEventListener('click', e => {
+    if (b.dataset.fx !== effect || open) return;            // a different motion: the list just switches to it
+    e.preventDefault(); show();
+  }, true));
   $('.fxi-close').addEventListener('click', hide);
   window.addEventListener('keydown', e => {
     if (!open) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); hide(); }
     else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopImmediatePropagation(); step(e.key === 'ArrowRight' ? 1 : -1); }
   }, true);
-  // a sideways swipe on the card steps through the motions
-  let sx = null;
-  const card = $('.fxi-card');
-  card.addEventListener('pointerdown', e => { sx = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
-  card.addEventListener('pointerup', e => {
-    if (!sx || e.pointerId !== sx.id) return;
-    const dx = e.clientX - sx.x, dy = e.clientY - sx.y; sx = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) step(dx < 0 ? 1 : -1);
-  });
-  card.addEventListener('pointercancel', () => { sx = null; });
+  // stepping through the motions happens only on the switcher pill at the bottom (its arrows, its swipe) or the arrow keys
 })();

@@ -591,6 +591,12 @@
   }
   .effects .fx[aria-current="true"] { color: var(--ink); text-shadow: 0 0 .01px currentColor, .35px 0 0 currentColor; } /* bolder look without changing width */
   .effects .fx[aria-current="true"]::after { transform: scaleX(1); }
+  /* the motion that is on carries a small plus, close to its name, instead of the dash: tap it again for its story */
+  .effects .fx[aria-current="true"]::after { width: 13px; height: 13px; margin: 0 10px 0 -5px; background: currentColor; opacity: 1; transform-origin: center;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2014%2014%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M7%202.5v9M2.5%207h9%22/%3E%3C/svg%3E") left center / 13px 13px no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2014%2014%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M7%202.5v9M2.5%207h9%22/%3E%3C/svg%3E") left center / 13px 13px no-repeat;
+    transform: none; animation: fx-quote-in .7s cubic-bezier(.2,.8,.2,1) both; transition: opacity .2s ease; }
+  @keyframes fx-quote-in { from { opacity: 0; transform: rotate(-360deg) scale(.4); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .effects .fx[aria-current="true"]::after { animation: none; } }
   .controls {
     position: fixed;
     left: calc(env(safe-area-inset-left, 0px) + 20px);
@@ -1294,6 +1300,19 @@
     .fxi .fxsw { bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
   }
   @media (prefers-reduced-motion: reduce) { .fxi-card.in > *, .fxi-title .c, .fxi-title::after { animation: none !important; } }
+  /* a phone turned sideways: little height, so everything tightens to fit between the top and the switcher pill */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .fxi { place-items: safe center; overflow-y: auto;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) calc(env(safe-area-inset-right, 0px) + 72px) calc(env(safe-area-inset-bottom, 0px) + 64px) calc(env(safe-area-inset-left, 0px) + 72px); }
+    .fxi-card { max-width: 680px; }
+    .fxi-title { font-size: clamp(30px, 14vh, 68px); }
+    .fxi-sub { margin-top: 6px; font-size: 12px; }
+    .fxi-desc, html[lang="ko"] .fxi-desc { margin-top: 10px; max-width: 64ch; font-size: 13px; line-height: 1.55; }
+    .fxi-tech { margin-top: 8px; font-size: 10px; line-height: 1.6; max-width: 80ch; }
+    .fxi-song { margin-top: 6px; padding: 6px 4px; }
+    .fxi .fxsw { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
+    .fxi-close { top: calc(env(safe-area-inset-top, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 16px); }
+  }
 
   /* ---- each motion's title has a motion of its own ---- */
   .fxi-title.go .c { --d: calc(var(--i) * .05s); }
