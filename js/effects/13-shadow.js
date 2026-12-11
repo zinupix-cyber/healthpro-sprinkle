@@ -4,7 +4,7 @@
 // light: the pegs around it throw long soft shadows away from it and catch a glint on the side facing
 // it. a struck peg flashes and gives a little, springing back with a short wobble. the cursor (or a
 // finger) is a glowing bumper the bulbs bounce off; a press drops a fresh bulb right there.
-let shadowLights = 8, shadowSpeed = 1;
+let shadowLights = 14, shadowSpeed = 1;
 const shadow = (() => {
   let ready = false, active = false;
   let T, renderer, scene, cam, glc, mat, uni;
@@ -128,8 +128,10 @@ const shadow = (() => {
       vec3 col;
       if (dk) {
         col = uTint * light * 0.4;
-        // pegs stay dark: deep polished metal that only half catches the light, glint and strike flash
-        vec3 peg = vec3(0.012) * (0.5 + n3.z) + vec3(rim * 0.6) + uTint * (diff * 0.28 + hit * 0.45) + mix(uTint, vec3(1.0), 0.6) * spec * 0.55;
+        // pegs have no glow of their own: dark polished metal that is only lit by a bulb's flash nearby
+        float sheen = pow(max(dot(n3, normalize(vec3(-0.35, -0.45, 1.8))), 0.0), 40.0);
+        vec3 peg = vec3(0.012) * (0.5 + n3.z) + vec3(rim * 0.6) + vec3(0.07) * sheen
+                 + uTint * diff * 0.28 + mix(uTint, vec3(1.0), 0.6) * spec * 0.55;
         col = mix(col, peg, inPeg);
         col += mix(uTint, vec3(1.0), 0.55) * glow;
         col = mix(col, bulbCol, bulb);
@@ -148,9 +150,9 @@ const shadow = (() => {
         col = mix(col, vec3(0.72, 0.82, 0.98), clamp(glow * 0.22, 0.0, 0.45));     // a cool aura around a lit bulb
         float pdrop = smoothstep(uR * 1.7, uR * 0.6, length(dp - vec2(uR * 0.28, uR * 0.4)));
         col *= 1.0 - 0.16 * max(pdrop * (1.0 - inPeg), bdrop * (1.0 - bulb));
-        // the peg: near-white porcelain, just enough shading and drop shadow to sit on the paper
+        // the peg: near-white porcelain, brightened only by a bulb's flash nearby
         float amb = 0.86 + 0.14 * max(dot(n3, normalize(vec3(-0.4, -0.5, 0.8))), 0.0);
-        vec3 peg = vec3(1.0, 1.0, 0.995) * amb * (1.0 - 0.14 * pow(1.0 - n3.z, 2.0)) + vec3(diff * 0.12 + hit * 0.1) + vec3(spec * 0.5);
+        vec3 peg = vec3(1.0, 1.0, 0.995) * amb * (1.0 - 0.14 * pow(1.0 - n3.z, 2.0)) + vec3(diff * 0.06 + spec * 0.35);
         col = mix(col, clamp(peg, 0.0, 1.0), inPeg);
         col = mix(col, bulbCol, bulb);
         for (int k = 0; k < ${NM}; k++) {
