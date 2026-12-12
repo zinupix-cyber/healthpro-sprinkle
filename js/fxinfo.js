@@ -80,6 +80,9 @@
   box.id = 'fxInfo'; box.className = 'fxi'; box.hidden = true;
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'false'); box.setAttribute('aria-labelledby', 'fxiTitle');
   box.innerHTML = `
+    <button type="button" class="fxi-view" role="switch" aria-checked="false">
+      <span class="fxi-view-l">Effect only</span><span class="fxi-view-t" aria-hidden="true"><i></i></span>
+    </button>
     <button type="button" class="icon-btn fxi-close" aria-label="Close">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
@@ -196,10 +199,19 @@
     $('.fxi-desc').textContent = (lang === 'ko' ? d.ko : d.en) || '';
     $('.fxi-tech').textContent = (d.tech || []).join('  ·  ');
     $('.fxi-close').setAttribute('aria-label', lang === 'ko' ? '닫기' : 'Close');
+    viewLabel();
     curFx = fx; song();
     if (animate) { const c = $('.fxi-card'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); }
   }
 
+  // "effect only": the words step aside so the motion fills the screen; the same button brings them back
+  let only = false;
+  function viewLabel() {
+    const v = $('.fxi-view');
+    v.setAttribute('aria-checked', String(only));
+    $('.fxi-view-l').textContent = lang === 'ko' ? '효과만 보기' : 'Effect only';
+  }
+  function setOnly(on) { only = on; box.classList.toggle('only', on); viewLabel(); }
   function show() {
     if (open) return;
     open = true; loadFonts(); render(true);
@@ -210,6 +222,7 @@
   function hide() {
     if (!open) return;
     open = false;
+    setTimeout(() => { if (!open) setOnly(false); }, 480);
     document.body.classList.add('fxi-leaving');            // the site fades back in rather than popping
     document.body.classList.remove('fxi-on');
     setTimeout(() => { document.body.classList.remove('fxi-leaving'); if (!open) { box.hidden = true; borrowNav(false); } }, 480);
@@ -253,6 +266,7 @@
     e.preventDefault(); show();
   }, true));
   $('.fxi-close').addEventListener('click', hide);
+  $('.fxi-view').addEventListener('click', () => setOnly(!only));
   window.addEventListener('keydown', e => {
     if (!open) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); hide(); }

@@ -1281,9 +1281,25 @@
   .fxi-song-l { display: none; }
   .fxi-song-t { border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent); padding-bottom: 3px; }
   .fxi-close { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 20px); right: calc(env(safe-area-inset-right, 0px) + 20px); }
+  /* effect only: the card and the switcher step aside, the two corner buttons stay (quietly) */
+  .fxi-view { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 20px); right: calc(env(safe-area-inset-right, 0px) + 76px);
+    height: 40px; padding: 0 4px; border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+    display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
+    font: 500 12px/1 "IBM Plex Mono", "Gothic A1", ui-monospace, monospace; letter-spacing: .02em; color: var(--ink); }
+  html[lang="ko"] .fxi-view { font-family: "Gothic A1", "IBM Plex Mono", sans-serif; }
+  .fxi-view-t { position: relative; width: 36px; height: 22px; border-radius: 999px; flex: none;
+    border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); transition: background .25s ease, border-color .25s ease; }
+  .fxi-view-t i { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink);
+    transition: transform .3s cubic-bezier(.3,1.4,.5,1), background .25s ease; }
+  .fxi.only .fxi-view-t { background: var(--ink); border-color: var(--ink); }
+  .fxi.only .fxi-view-t i { transform: translateX(14px); background: var(--bg); }
+  .fxi-card { transition: opacity .45s ease, visibility 0s; }
+  .fxi.only .fxi-card, .fxi.only .fxsw { opacity: 0 !important; visibility: hidden !important; transition: opacity .45s ease, visibility 0s .45s; }
+  .fxi.only .fxi-close { opacity: .5; transition: opacity .3s ease; }
+  .fxi.only .fxi-close:hover, .fxi.only .fxi-close:focus-visible { opacity: 1; }
   /* the site's switcher pill, borrowed into the info view and centred at the bottom */
   .fxi .fxsw { position: fixed; left: 50%; right: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
-    opacity: 1; visibility: visible; transform: translateX(-50%); transition: none; z-index: 2; }
+    opacity: 1; visibility: visible; transform: translateX(-50%); transition: opacity .45s ease, visibility 0s; z-index: 2; }
   .fxi .fxsw .fxsw-list { left: 50%; translate: -50% 0; }
   /* the card arrives in steps: number, title out of a soft blur, then the words */
   .fxi-card.in > * { animation: fxi-in .7s cubic-bezier(.2,.8,.2,1) both; }
@@ -1297,6 +1313,7 @@
   @media (max-width: 640px) {
     .fxi-desc { font-size: 14px; line-height: 1.7; }
     .fxi-close { top: calc(env(safe-area-inset-top, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 16px); }
+    .fxi-view { top: calc(env(safe-area-inset-top, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 64px); }
     .fxi .fxsw { bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
   }
   @media (prefers-reduced-motion: reduce) { .fxi-card.in > *, .fxi-title .c, .fxi-title::after { animation: none !important; } }
@@ -1312,6 +1329,7 @@
     .fxi-song { margin-top: 6px; padding: 6px 4px; }
     .fxi .fxsw { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
     .fxi-close { top: calc(env(safe-area-inset-top, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 16px); }
+    .fxi-view { top: calc(env(safe-area-inset-top, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 64px); }
   }
 
   /* ---- each motion's title has a motion of its own ---- */
