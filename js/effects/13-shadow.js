@@ -9,9 +9,9 @@ const shadow = (() => {
   let ready = false, active = false;
   let T, renderer, scene, cam, glc, mat, uni;
   let lastT = 0, seen = 0, themeMode = '', curOn = 0, hitIdx = 0;
-  const NB = 16, NL = NB + 1, NH = 14, NM = 12;   // balls, lights (balls + cursor), peg flashes, motes
+  const NB = 16, NL = NB + 1, NH = 14;   // balls, lights (balls + cursor), peg flashes (no drifting motes: they read as glitches)
   let S = 120, SY = 104, PR = 14, BR = 7, gx = 0, gy = 0;
-  const balls = [], motes = [];
+  const balls = [];
   const rnd = (a, b) => a + Math.random() * (b - a);
 
   const VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
@@ -23,7 +23,6 @@ const shadow = (() => {
     uniform vec4 uV[${NL}];      // velocity (px/s) for the motion streak, ball radius
     uniform vec3 uH[${NH}];      // a peg just struck: x, y (at rest), flash
     uniform vec2 uHO[${NH}];     // how far that peg is pushed out of place as it springs back
-    uniform vec4 uM[${NM}];      // drifting motes: x, y, size, alpha
     uniform vec3 uTint;
     // the peg lattice: rows SY apart, every other row shifted by half a step
     vec2 pegAt(float row, float col){
@@ -135,10 +134,6 @@ const shadow = (() => {
         col = mix(col, peg, inPeg);
         col += mix(uTint, vec3(1.0), 0.55) * glow;
         col = mix(col, bulbCol, bulb);
-        for (int k = 0; k < ${NM}; k++) {
-          vec4 M = uM[k];
-          col += mix(uTint, vec3(1.0), 0.4) * smoothstep(M.z, M.z * 0.5, length(p - M.xy)) * M.w;
-        }
         col = 1.0 - exp(-col * 1.25);
       } else {
         // light mode, like a white board under a lamp: the paper brightens around a lit bulb, the pegs'
@@ -155,10 +150,6 @@ const shadow = (() => {
         vec3 peg = vec3(1.0, 1.0, 0.995) * amb * (1.0 - 0.14 * pow(1.0 - n3.z, 2.0)) + vec3(diff * 0.06 + spec * 0.35);
         col = mix(col, clamp(peg, 0.0, 1.0), inPeg);
         col = mix(col, bulbCol, bulb);
-        for (int k = 0; k < ${NM}; k++) {
-          vec4 M = uM[k];
-          col -= vec3(0.05) * smoothstep(M.z, M.z * 0.5, length(p - M.xy)) * M.w;
-        }
       }
       gl_FragColor = vec4(col, 1.0);
     }`;
@@ -177,15 +168,13 @@ const shadow = (() => {
       uL: { value: Array.from({ length: NL }, () => new T.Vector4()) },
       uV: { value: Array.from({ length: NL }, () => new T.Vector4()) },
       uH: { value: Array.from({ length: NH }, () => new T.Vector3()) },
-      uHO: { value: Array.from({ length: NH }, () => new T.Vector2()) },
-      uM: { value: Array.from({ length: NM }, () => new T.Vector4()) }
+      uHO: { value: Array.from({ length: NH }, () => new T.Vector2()) }
     };
     mat = new T.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: FRAG, depthTest: false });
     scene = new T.Scene();
     scene.add(new T.Mesh(new T.PlaneGeometry(2, 2), mat));
     cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     for (let i = 0; i < NB; i++) balls.push({ x: 0, y: 0, vx: 0, vy: 0, b: rnd(0.85, 1.1), lit: 0 });
-    for (let i = 0; i < NM; i++) motes.push({ x: Math.random(), y: Math.random(), vy: rnd(0.004, 0.02), s: rnd(5, 16), a: rnd(0.04, 0.22), ph: rnd(0, 6.28) });
     ready = true;
     resize();
   }
@@ -325,12 +314,6 @@ const shadow = (() => {
       HO[k].set(sp.ox, sp.oy);
       if (H3[k].z < 0.02 && m < 0.05) H3[k].z = 0.0;
     }
-    const M = uni.uM.value;
-    motes.forEach((m, k) => {
-      m.y += m.vy * dt * (0.5 + shadowSpeed * 0.5);
-      if (m.y > 1.05) { m.y -= 1.1; m.x = Math.random(); }
-      M[k].set(m.x * W, m.y * H, m.s, m.a * (0.6 + 0.4 * Math.sin(now * 0.0008 + m.ph)));
-    });
     renderer.render(scene, cam);
   }
 
