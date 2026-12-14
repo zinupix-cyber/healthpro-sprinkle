@@ -196,6 +196,9 @@
       <article class="essay" aria-live="polite"></article>`;
     const shelf = box.querySelector('.shelf');
     box.style.setProperty('--n', BOOKS.length);
+    shelf.addEventListener('scroll', edges, { passive: true });
+    shelf.addEventListener('transitionend', e => { if (e.propertyName === 'width') edges(); });
+    if (!edges.bound) { window.addEventListener('resize', edges); edges.bound = true; }
     BOOKS.forEach((b, i) => {
       const c = b.cover;
       const el = document.createElement('button');
@@ -245,6 +248,33 @@
     const i = cur < 0 ? (d > 0 ? 0 : BOOKS.length - 1) : (cur + d + BOOKS.length) % BOOKS.length;
     location.hash = 'note/books/' + BOOKS[i].id;
   }
+  // when the shelf scrolls, glide the open book to the middle. its final place is worked out from the
+  // sizes the books are heading to (each takes S × its scale; the open one is C wide), not where they are mid-animation
+  function centre() {
+    const shelf = box.querySelector('.shelf'), els = box.querySelectorAll('.bk');
+    if (!shelf || cur < 0 || !els.length) return;
+    const H = els[0].offsetHeight, S = H * .14, C = H * .66;
+    let x = parseFloat(getComputedStyle(shelf).paddingLeft) || 0;
+    els.forEach((el, k) => { if (k < cur) x += S * parseFloat(el.style.getPropertyValue('--sc') || 1) + 2; });
+    const total = x + C + [...els].slice(cur + 1).reduce((n, el) => n + S * parseFloat(el.style.getPropertyValue('--sc') || 1) + 2, 0);
+    if (total <= shelf.clientWidth + 1) return;
+    shelf.scrollTo({ left: Math.max(0, x + C / 2 - shelf.clientWidth / 2), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  // fade an edge only while there are books hidden past it
+  function bleed() {
+    const v = view.getBoundingClientRect(), r = box.getBoundingClientRect();
+    if (!r.width) return;
+    const b = Math.max(0, Math.round(v.left + view.clientWidth - r.right)) + 'px';
+    if (box.style.getPropertyValue('--bleed') !== b) box.style.setProperty('--bleed', b);
+  }
+  function edges() {
+    bleed();
+    const shelf = box.querySelector('.shelf'), wrap = box.querySelector('.shelf-wrap');
+    if (!shelf || !wrap) return;
+    const max = shelf.scrollWidth - shelf.clientWidth;
+    wrap.classList.toggle('fade-l', max > 2 && shelf.scrollLeft > 2);
+    wrap.classList.toggle('fade-r', max > 2 && shelf.scrollLeft < max - 2);
+  }
   function select(i, animate) {
     cur = i < 0 || !BOOKS.length ? -1 : Math.min(BOOKS.length - 1, i);
     // the open book at full size; its neighbours step down in scale the further away they stand
@@ -252,6 +282,7 @@
       el.classList.toggle('open', k === cur); el.setAttribute('aria-selected', String(k === cur));
       el.style.setProperty('--sc', cur < 0 ? 1 : (.78 + .22 * Math.pow(.62, Math.abs(k - cur))).toFixed(3));
     });
+    centre();
     const art = box.querySelector('.essay');
     if (cur < 0) {   // every book back on the shelf: no essay
       art.classList.remove('in'); setTimeout(() => { if (cur < 0) art.innerHTML = ''; }, 500);
@@ -291,6 +322,7 @@
     box.hidden = tab !== 'books';
     if (tab === 'books') {
       if (!built) build();
+      bleed();
       if (changed) {
         box.classList.remove('in', 'settled'); void box.offsetWidth;
         requestAnimationFrame(() => { box.classList.add('in'); setTimeout(() => box.classList.add('settled'), 1100); });

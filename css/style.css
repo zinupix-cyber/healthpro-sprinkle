@@ -327,10 +327,18 @@
   /* --HB: the shelf's book height. books away from the open one shrink by --sc, drawn with a
      transform (no re-layout or re-raster of the covers) and pulled together with negative margins */
   .books { --HB: clamp(230px, 36vh, 320px); max-width: 58rem; }
-  .shelf-wrap { position: relative; padding: 18px 0 0; margin-bottom: 8px; contain: layout; }
+  /* the shelf runs out to the right edge of the screen (--bleed: the gap from the column to that edge, set by js/books.js) */
+  .shelf-wrap { position: relative; padding: 18px 0 0; margin-bottom: 8px; margin-right: calc(var(--bleed, 0px) * -1); contain: layout; }
   .shelf { display: flex; align-items: flex-end; gap: 2px; min-height: calc(var(--HB) + 28px); padding: 12px 4px 0; overflow-x: auto; overflow-y: visible;
     scrollbar-width: none; perspective: 1500px; perspective-origin: 50% 40%; border-bottom: 1px solid var(--line); }
   .shelf::-webkit-scrollbar { display: none; }
+  /* more books than fit: the shelf scrolls sideways (swipe / trackpad), settles on a book, and fades
+     out at an edge that has more books beyond it */
+  .shelf { scroll-snap-type: x proximity; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  .bk { scroll-snap-align: center; }
+  .shelf-wrap.fade-l, .shelf-wrap.fade-r { --fl: 0px; --fr: 0px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); }
+  .shelf-wrap.fade-l { --fl: 28px; }
+  .shelf-wrap.fade-r { --fr: 28px; }
   .bk { --H: var(--HB); --S: calc(var(--H) * .14); --C: calc(var(--H) * .66); --sc: 1; --ty: 24px;
     flex: none; position: relative; width: var(--S); height: var(--H); padding: 0;
     margin: 0 calc(var(--S) * (var(--sc) - 1) / 2);
@@ -365,13 +373,13 @@
   /* ---------- Books: the reading essay ---------- */
   .essay { max-width: 40rem; padding: 44px 0 40px; opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
   .essay.in { opacity: 1; transform: none; }
-  .es-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 22px; }
+  .es-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
   .essay .es-top .es-kick { margin: 0; }
   .es-share { flex: none; margin-right: -4px; }
   .essay .es-kick { margin: 0 0 22px; font: 500 11px/1 "IBM Plex Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  .essay .es-title { margin: 0; word-break: keep-all; text-wrap: balance; font: 400 clamp(30px, 4.2vw, 50px)/1.28 "Archivo Black", "Gothic A1", sans-serif; letter-spacing: -.02em; color: var(--ink); }
+  .essay .es-title { margin: 0; word-break: keep-all; text-wrap: balance; font: 400 clamp(30px, 4.2vw, 50px)/1.16 "Archivo Black", "Gothic A1", sans-serif; letter-spacing: -.02em; color: var(--ink); }
   html[lang="ko"] .es-title { font-weight: 800; letter-spacing: -.04em; }
-  .essay .es-meta { margin: 22px 0 0; font: 400 12px/1.8 "IBM Plex Mono", "Gothic A1", monospace; color: var(--muted); letter-spacing: .02em; }
+  .essay .es-meta { margin: 12px 0 0; font: 400 12px/1.6 "IBM Plex Mono", "Gothic A1", monospace; color: var(--muted); letter-spacing: .02em; }
   .essay .es-lead { margin: 44px 0 0; font: 500 clamp(18px, 2vw, 22px)/2 "Gothic A1", sans-serif; color: var(--ink); word-break: keep-all; }
   .es-sec { margin-top: 40px; }
   .es-sec h4 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; font: 700 15px/1.4 "Gothic A1", sans-serif; color: var(--ink); }
@@ -381,7 +389,7 @@
   @media (max-width: 640px), (hover: none) {
     /* the whole shelf (every spine plus the open cover) fits the screen width; --n = number of books */
     .books { container-type: inline-size; }
-    .books .shelf-wrap { --HB: max(100px, min(clamp(200px, 30vh, 260px), calc((100cqw - 10px - (var(--n, 5) - 1) * 2px) / (var(--n, 5) * .14 + .52)))); }
+    .books .shelf-wrap { --HB: max(170px, min(clamp(200px, 30vh, 260px), calc((100cqw + var(--bleed, 0px) - 10px - (var(--n, 5) - 1) * 2px) / (var(--n, 5) * .14 + .52)))); }
     .nb-tabs { margin-bottom: 8px; }
     .note-list .note-item:first-child { padding-top: 16px; }
     .shelf-wrap { padding-top: 0; }
