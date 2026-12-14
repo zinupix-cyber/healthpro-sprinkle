@@ -606,12 +606,12 @@
     const s = SONGS[cur]; full.innerHTML = ''; fullRows = []; fullAt = -1;
     if (isInst(cur)) { // no words: the title rests in the middle while the motion keeps time with the music
       const w = document.createElement('div'); w.className = 'inst';
-      // the cover: a still of the song's own motion, held like a card that rocks gently in 3D,
-      // tilts toward the cursor with a moving glare, and flips in when the song changes
+      // the cover: a still of the song's own motion, held like a card that tilts in 3D toward the
+      // cursor or finger and flips in when the song changes
       w.innerHTML = '<div class="inst-cv" aria-hidden="true"><div class="inst-rock">'
         + '<img class="inst-shade" alt="" decoding="async" src="images/covers/' + s.id + '.webp"><div class="inst-card">'
-        + '<img alt="" decoding="async" src="images/covers/' + s.id + '.webp"><i class="inst-glare"></i></div></div></div>'
-        + '<p class="inst-t"></p><p class="inst-s"></p>';
+        + '<img alt="" decoding="async" src="images/covers/' + s.id + '.webp"></div></div></div>'
+        + '<p class="inst-t"></p><p class="inst-s"></p><p class="inst-d"></p>';
       const cv = w.querySelector('.inst-cv'), card = w.querySelector('.inst-card');
       w.querySelector('.inst-card img').addEventListener('error', () => cv.remove());
       // mouse: the card follows the cursor; touch: it follows the finger while pressed, then springs back
@@ -629,13 +629,14 @@
         const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
         card.style.setProperty('--ry', ((x - 0.5) * 40).toFixed(1) + 'deg');
         card.style.setProperty('--rx', ((0.5 - y) * 32).toFixed(1) + 'deg');
-        card.style.setProperty('--gx', (x * 100).toFixed(0) + '%'); card.style.setProperty('--gy', (y * 100).toFixed(0) + '%');
         card.classList.add('hot');
       }
-      function untilt() { ['--rx', '--ry', '--gx', '--gy'].forEach(k => card.style.removeProperty(k)); card.classList.remove('hot'); }
+      function untilt() { ['--rx', '--ry'].forEach(k => card.style.removeProperty(k)); card.classList.remove('hot'); }
       cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') untilt(); });
       letters(w.querySelector('.inst-t'), pick(s.title));
       w.querySelector('.inst-s').textContent = s.artist || '';
+      const dsc = w.querySelector('.inst-d');            // one line on the idea behind the song
+      if (s.desc) dsc.textContent = pick(s.desc); else dsc.remove();
       if (fswDir) { w.classList.add(fswDir > 0 ? 'sw-in-r' : 'sw-in-l'); fswDir = 0; }
       full.appendChild(w); return;
     }

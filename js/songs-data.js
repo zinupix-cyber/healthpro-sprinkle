@@ -124,6 +124,7 @@ window.SITE_SONGS = [
   {
     id: 'the-quiet-pull',
     title: { ko: 'The Quiet Pull', en: 'The Quiet Pull' },
+    desc: { ko: '가장 큰 힘은 소리 없이 당깁니다.', en: 'The strongest forces pull without a sound.' },
     artist: 'Steve Choo',
     src: 'audio/songs/the-quiet-pull.mp3',
     dur: '2:40',
@@ -133,6 +134,7 @@ window.SITE_SONGS = [
   {
     id: 'glass-city-overdrive',
     title: { ko: 'Glass City Overdrive', en: 'Glass City Overdrive' },
+    desc: { ko: '투명한 도시일수록 더 빠르게 달립니다. 숨길 것이 없으니까요.', en: 'The clearer the city, the faster it runs: it has nothing to hide.' },
     artist: 'Steve Choo',
     src: 'audio/songs/glass-city-overdrive.mp3',
     dur: '2:59',
@@ -141,6 +143,7 @@ window.SITE_SONGS = [
   {
     id: 'paperwork-sunlight',
     title: { ko: 'Paperwork Sunlight', en: 'Paperwork Sunlight' },
+    desc: { ko: '서류 더미 위에도 오후의 햇살은 공평하게 내려앉습니다.', en: 'Afternoon light lands on paperwork as kindly as on anything else.' },
     artist: 'Steve Choo',
     src: 'audio/songs/paperwork-sunlight.mp3',
     dur: '2:30',
@@ -149,6 +152,7 @@ window.SITE_SONGS = [
   {
     id: 'velvet-gravity',
     title: { ko: 'Velvet Gravity', en: 'Velvet Gravity' },
+    desc: { ko: '부드러운 것일수록 더 오래 붙잡습니다.', en: 'The softest things hold on the longest.' },
     artist: 'Steve Choo',
     src: 'audio/songs/velvet-gravity.mp3',
     dur: '2:27',
@@ -157,6 +161,7 @@ window.SITE_SONGS = [
   {
     id: 'neon-slipstream',
     title: { ko: 'Neon Slipstream', en: 'Neon Slipstream' },
+    desc: { ko: '빛의 흐름 속에서 얼굴은 잠시 지나가는 무늬일 뿐입니다.', en: 'In a stream of light, a face is only a pattern passing through.' },
     artist: 'Steve Choo',
     src: 'audio/songs/neon-slipstream.mp3',
     dur: '2:54',
@@ -165,6 +170,7 @@ window.SITE_SONGS = [
   {
     id: 'iron-horizon',
     title: { ko: 'Iron Horizon', en: 'Iron Horizon' },
+    desc: { ko: '흩어진 의지도 결국 하나의 중심으로 모입니다.', en: 'Scattered will, in the end, gathers to a single centre.' },
     artist: 'Steve Choo',
     src: 'audio/songs/iron-horizon.mp3',
     dur: '2:43',
@@ -173,6 +179,7 @@ window.SITE_SONGS = [
   {
     id: 'blackwater-meridian',
     title: { ko: 'Blackwater Meridian', en: 'Blackwater Meridian' },
+    desc: { ko: '어둠 속에서는 부딪히는 순간만이 빛이 됩니다.', en: 'In the dark, only the moment of impact turns into light.' },
     artist: 'Steve Choo',
     src: 'audio/songs/blackwater-meridian.mp3',
     dur: '2:37',
@@ -181,6 +188,7 @@ window.SITE_SONGS = [
   {
     id: 'racing-the-spectrum',
     title: { ko: 'Racing The Spectrum', en: 'Racing The Spectrum' },
+    desc: { ko: '속도는 색을 지우지 않습니다. 오히려 펼쳐 놓습니다.', en: 'Speed does not erase colour; it spreads it out.' },
     artist: 'Steve Choo',
     src: 'audio/songs/racing-the-spectrum.mp3',
     dur: '2:54',
@@ -189,6 +197,7 @@ window.SITE_SONGS = [
   {
     id: 'looming-horizon',
     title: { ko: 'Looming Horizon', en: 'Looming Horizon' },
+    desc: { ko: '세상은 둥글어서, 멀리 있는 것도 이미 다가오고 있습니다.', en: 'The world is round: what seems far is already on its way.' },
     artist: 'Steve Choo',
     src: 'audio/songs/looming-horizon.mp3',
     dur: '3:02',
@@ -197,6 +206,7 @@ window.SITE_SONGS = [
   {
     id: 'the-weight-of-the-current',
     title: { ko: 'The Weight Of The Current', en: 'The Weight Of The Current' },
+    desc: { ko: '흐름에도 무게가 있습니다. 그래서 파도가 됩니다.', en: 'Even a current has weight; that is how it becomes a wave.' },
     artist: 'Steve Choo',
     src: 'audio/songs/the-weight-of-the-current.mp3',
     dur: '2:56',
@@ -205,6 +215,7 @@ window.SITE_SONGS = [
   {
     id: 'gravity-well',
     title: { ko: 'Gravity Well', en: 'Gravity Well' },
+    desc: { ko: '무너지는 것도 질서의 또 다른 이름입니다.', en: 'Falling apart is just another name for order.' },
     artist: 'Steve Choo',
     src: 'audio/songs/gravity-well.mp3',
     dur: '2:49',
@@ -213,6 +224,7 @@ window.SITE_SONGS = [
   {
     id: 'pressure-at-depth',
     title: { ko: 'Pressure at Depth', en: 'Pressure at Depth' },
+    desc: { ko: '깊이 눌릴수록 더 맑게 빛납니다.', en: 'The deeper the pressure, the clearer the shine.' },
     artist: 'Steve Choo',
     src: 'audio/songs/pressure-at-depth.mp3',
     dur: '2:49',
@@ -221,6 +233,7 @@ window.SITE_SONGS = [
   {
     id: 'under-the-iron-press',
     title: { ko: 'Under the Iron Press', en: 'Under the Iron Press' },
+    desc: { ko: '짓눌린 시간 속에서도 방향은 사라지지 않습니다.', en: 'Even under the press, direction never disappears.' },
     artist: 'Steve Choo',
     src: 'audio/songs/under-the-iron-press.mp3',
     dur: '2:55',
@@ -229,6 +242,7 @@ window.SITE_SONGS = [
   {
     id: 'beneath-the-surface-tide',
     title: { ko: 'Beneath the Surface Tide', en: 'Beneath the Surface Tide' },
+    desc: { ko: '고요한 수면 아래에서 가장 많은 일이 일어납니다.', en: 'The most happens beneath a quiet surface.' },
     artist: 'Steve Choo',
     src: 'audio/songs/beneath-the-surface-tide.mp3',
     dur: '2:52',
@@ -237,6 +251,7 @@ window.SITE_SONGS = [
   {
     id: 'glass-and-velvet',
     title: { ko: 'Glass and Velvet', en: 'Glass and Velvet' },
+    desc: { ko: '깨지기 쉬운 것과 부드러운 것은 시간을 다르게 견딥니다.', en: 'The fragile and the soft endure time in different ways.' },
     artist: 'Steve Choo',
     src: 'audio/songs/glass-and-velvet.mp3',
     dur: '2:38',
