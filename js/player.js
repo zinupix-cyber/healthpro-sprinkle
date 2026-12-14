@@ -62,6 +62,8 @@
   const realPlay = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function () {
     if (this === mr) return realPlay.apply(this, arguments);
+    // silent videos (the moving covers) are no rival voice: they must never pause the song
+    if (this !== audio && this.muted) return realPlay.apply(this, arguments);
     if (this === audio) { graph(); if (ac && ac.state === 'suspended') ac.resume(); others.forEach(a => { try { a.pause(); } catch (e) {} }); }
     else { others.add(this); if (!audio.paused) audio.pause(); }
     return realPlay.apply(this, arguments);
@@ -482,6 +484,10 @@
   }
   ['mpNext', 'lyrNext'].forEach(id => $(id).addEventListener('click', () => nextTrack(true)));
   audio.addEventListener('ended', () => { if (marks) return; nextTrack(true); });
+  // back from the background (or a locked screen): wake the audio graph if the system suspended it mid-song
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && ac && ac.state !== 'running' && !audio.paused) ac.resume().catch(() => {});
+  });
   window.addEventListener('langchange', () => { if (cur >= 0) { buildLines(); lit = -2; tick(); } labels(); });
   window.addEventListener('resize', () => { lit = -2; kick(); });
   // instrumentals have no words: the lyric view shows the title, and the effect behaves as always
@@ -533,9 +539,10 @@
   const fullBtn = $('lyrFullBtn'), full = $('lyrFull');
   // full view: a sideways swipe on the big title (and only there) goes to the previous / next song;
   // the rest of the screen stays with the motion underneath
-  let fsw = null, fswDir = 0;
+  let fsw = null, fswDir = 0, fswJust = false;
+  full.addEventListener('click', e => { if (fswJust) { e.stopPropagation(); e.preventDefault(); } }, true);
   full.addEventListener('pointerdown', e => {
-    const t = e.target.closest && e.target.closest('.inst-t, .inst-s');
+    const t = e.target.closest && e.target.closest('.inst-t, .inst-s, .inst-d');
     if (!t || (e.pointerType === 'mouse' && e.button !== 0)) return;
     fsw = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, dx: 0, el: t.parentNode };
   });
@@ -555,6 +562,7 @@
     if (!fsw || e.pointerId !== fsw.id) return;
     const { dx, on, el } = fsw; fsw = null;
     el.classList.remove('dragging'); el.style.removeProperty('--dx'); el.style.removeProperty('--fade');
+    if (on) { fswJust = true; setTimeout(() => { fswJust = false; }, 350); }   // the click after a swipe isn't a tap on a line
     if (!on || Math.abs(dx) < 50) return;
     fswDir = dx < 0 ? 1 : -1;               // the new title comes in from the side the finger moved away from
     if (fswDir > 0) nextTrack(true); else prevTrack(true);

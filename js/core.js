@@ -63,9 +63,12 @@ let spawned = 0, spawnSide = 'top', pourDone = false;
 let phase = 'text', T = 0, hx, hy;
 // resting sprinkles are put to sleep so a settled pile stays perfectly still
 let asleep, restN, vel2, bx, by, touch, support, nvx, nvy, lastG = null;
+// idle bookkeeping: how many pieces are awake / still clearly moving, how long the pile has been calm,
+// and whether the canvas needs one more draw even though nothing moves (resize, theme, effect switch)
+let awakeN = 1, fastN = 0, calmSteps = 0, sceneDirty = true, ptrStill = 0, anX, anY;
 const SLEEP_V2 = 0.3 * 0.3, WAKE_V2 = 0.8 * 0.8, SLEEP_STEPS = 40;
-function wake(s) { if (asleep[s]) { asleep[s] = 0; restN[s] = 0; } }
-function wakeAll() { if (asleep) { asleep.fill(0); restN.fill(0); } }
+function wake(s) { if (asleep[s]) { asleep[s] = 0; restN[s] = 0; awakeN++; } }
+function wakeAll() { if (asleep) { asleep.fill(0); restN.fill(0); awakeN = 1; calmSteps = 0; } }
 let fading = false, fadeT0 = 0, fadeA = 1;
 let releaseT = -1e9, soft = 1; // collisions ease in after the word breaks, so it falls instead of bursting
 let effect = 'sprinkle';
@@ -76,7 +79,7 @@ function computeSizes() {
   L = R * 4.6;                                  // end-to-end length
   HALF = L / 2;
   const sprinkleArea = (2 * R) * (L + 2 * R);
-  const cap = W < 700 ? 1500 : 3200;
+  const cap = W < 700 ? 1500 : 2600;   // big screens stop adding pieces here: past this the physics costs more than it adds
   N = Math.min(cap, Math.floor((W * H * 0.32) / sprinkleArea));
   P = N * 3;
 }
@@ -89,6 +92,7 @@ function allocate() {
   asleep = new Uint8Array(N); restN = new Uint8Array(N); vel2 = new Float32Array(N);
   bx = new Float32Array(P); by = new Float32Array(P); touch = new Uint16Array(N);
   support = new Uint8Array(N); nvx = new Float32Array(N); nvy = new Float32Array(N);
+  anX = new Float32Array(N); anY = new Float32Array(N);
   byColor = COLORS.map(() => []);
   for (let s = 0; s < N; s++) byColor[s % COLORS.length].push(s);
 }
@@ -108,8 +112,10 @@ function resize(first) {
   DPR = Math.min(2, window.devicePixelRatio || 1);
   W = window.innerWidth; H = window.innerHeight;
   cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
+  sceneDirty = true;
   if (first) { computeSizes(); allocate(); }
   buildGridArrays();
+  if (!first) wakeAll();   // the walls moved: let the pile resettle
 }
 
 // ---------- gravity ----------
@@ -354,18 +360,37 @@ function step(now) {
     }
   }
   settle(n);
+  // a pile that has really stopped and isn't being touched is put to sleep as a whole, so a resting screen
+  // costs nothing until something disturbs it. "stopped" is judged by how far each piece got over the last
+  // half second, not by its speed, so pieces jittering in place count as still while a slow avalanche doesn't
+  if (!(pourDone && !ptr.down && ptrStill > 60) || awakeN === 0) { calmSteps = 0; return; }
+  if (calmSteps++ % 60 === 0) {
+    let far = 0;
+    if (calmSteps > 1) for (let s = 0; s < spawned; s++) {
+      if (asleep[s]) continue;
+      const dx = px[s * 3 + 1] - anX[s], dy = py[s * 3 + 1] - anY[s];
+      if (dx * dx + dy * dy > 1.5 * 1.5) { far = 1; break; }
+    }
+    if (calmSteps > 1 && !far) {
+      for (let s = 0; s < spawned; s++) if (!asleep[s]) { asleep[s] = 1; restN[s] = 0; for (let k = 0; k < 3; k++) { const i = s * 3 + k; ox[i] = px[i]; oy[i] = py[i]; } }
+      awakeN = 0; calmSteps = 0;
+    } else for (let s = 0; s < spawned; s++) { anX[s] = px[s * 3 + 1]; anY[s] = py[s * 3 + 1]; }
+  }
 }
 
 // measure how much each sprinkle still moves; nearly still for a while -> sleep
 function settle(n) {
+  let aw = 0, fast = 0;
   for (let s = 0, m = n / 3; s < m; s++) {
     if (asleep[s]) { vel2[s] = 0; continue; }
+    aw++;
     let v = 0;
     for (let k = 0; k < 3; k++) {
       const i = s * 3 + k, dx = px[i] - ox[i], dy = py[i] - oy[i], q = dx * dx + dy * dy;
       if (q > v) v = q;
     }
     vel2[s] = v;
+    if (v > 1) fast++;   // over 1px a step: still clearly moving
     // still pieces lose their last bit of drift so they don't creep
     if (v < SLEEP_V2 * 4) for (let k = 0; k < 3; k++) { const i = s * 3 + k; ox[i] += (px[i] - ox[i]) * 0.5; oy[i] += (py[i] - oy[i]) * 0.5; }
     // only a piece resting on the floor, a wall or an already sleeping piece may fall asleep
@@ -373,6 +398,7 @@ function settle(n) {
       if (++restN[s] >= SLEEP_STEPS) { asleep[s] = 1; for (let k = 0; k < 3; k++) { const i = s * 3 + k; ox[i] = px[i]; oy[i] = py[i]; } }
     } else restN[s] = 0;
   }
+  awakeN = aw; fastN = fast;
 }
 
 function applyPointer(n) {
@@ -381,11 +407,11 @@ function applyPointer(n) {
     const base = curRad;
     const rad = attract ? base * 2.4 : base;
     const rad2 = rad * rad;
-    const mvx = ptr.vx, mvy = ptr.vy, wake2 = rad2 * 2.6;
+    const mvx = ptr.vx, mvy = ptr.vy, wake2 = rad2 * 2.6, moving = ptr.down || mvx !== 0 || mvy !== 0;
     for (let i = 0; i < n; i++) {
       const dx = px[i] - ptr.x, dy = py[i] - ptr.y;
       const d2 = dx * dx + dy * dy;
-      if (d2 < wake2) wake((i / 3) | 0);   // wake a margin around the cursor so nothing is left hanging
+      if (d2 < (moving ? wake2 : rad2)) wake((i / 3) | 0);   // wake a margin around a moving cursor so nothing is left hanging
       if (d2 >= rad2) continue;
       const d = Math.sqrt(d2) || 0.001;
       const nx = dx / d, ny = dy / d;
@@ -444,10 +470,14 @@ function buildGrid(n) {
 function collide(n) {
   const minD = 2 * R, minD2 = minD * minD, wakeD2 = minD2 * 1.5;
   const FR = 0.14; // contact friction
+  // pairs are visited from their moving side only: a sleeping piece never starts a check, a moving one
+  // checks every neighbour (sleepers whatever their index, other movers only above it, so each pair once).
+  // a settled pile then costs next to nothing instead of re-testing every resting contact each pass.
   for (let i = 0; i < n; i++) {
+    const gi = (i / 3) | 0;
+    if (asleep[gi]) continue;
     const c = cellOf[i];
     const cy = (c / cols) | 0, cx = c - cy * cols;
-    const gi = (i / 3) | 0;
     for (let yy = cy - 1; yy <= cy + 1; yy++) {
       if (yy < 0 || yy >= rows) continue;
       for (let xx = cx - 1; xx <= cx + 1; xx++) {
@@ -455,13 +485,12 @@ function collide(n) {
         const cc = yy * cols + xx;
         for (let k = cellStart[cc], e = cellStart[cc + 1]; k < e; k++) {
           const j = cellItems[k];
-          if (j <= i) continue;
-          if (j - i < 3 && ((j / 3) | 0) === gi) continue;
+          const gj = (j / 3) | 0;
+          if (gj === gi) continue;
+          let si = 0, sj = asleep[gj];
+          if (!sj && j <= i) continue;
           const dx = px[j] - px[i], dy = py[j] - py[i];
           const d2 = dx * dx + dy * dy;
-          const gj = (j / 3) | 0;
-          let si = asleep[gi], sj = asleep[gj];
-          if (si && sj) continue;
           // a sleeper wakes when something moving comes close, or it gets pushed hard
           if (d2 < wakeD2 && (si || sj)) {
             if (si && vel2[gj] > WAKE_V2) { wake(gi); si = 0; }
@@ -497,6 +526,7 @@ function walls(n) {
   const gdx = Math.cos(gAngle), gdy = Math.sin(gAngle);
   const WF = 0.06;
   for (let i = 0; i < n; i++) {
+    if (asleep[(i / 3) | 0]) continue;   // a sleeping piece was already inside the walls when it fell asleep
     let x = px[i], y = py[i];
     if (!entered[i]) {
       // a sprinkle counts as inside only once all three of its points are, so one half-in never snags on the edge
@@ -531,9 +561,11 @@ let ringColor = 'rgba(0,0,0,.2)';
 function readTheme() {
   syncThemeIcon();
   ringColor = getComputedStyle(document.documentElement).getPropertyValue('--ring').trim() || ringColor;
+  sceneDirty = true;
 }
 
 function draw() {
+  sceneDirty = false;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, W, H);
   ctx.lineCap = 'round';

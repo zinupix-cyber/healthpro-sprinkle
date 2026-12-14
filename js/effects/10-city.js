@@ -314,6 +314,8 @@ function frame(now) {
     curRad = curRad === 0 ? targetR : curRad + (targetR - curRad) * 0.3;
   }
   if (ptr.lx > -9000) { ptr.vx = (ptr.x - ptr.lx) / steps; ptr.vy = (ptr.y - ptr.ly) / steps; }
+  ptrStill = (ptr.x === ptr.lx && ptr.y === ptr.ly && !ptr.down) ? ptrStill + 1 : 0;   // frames the cursor has rested
+  if (ptr.inside !== frame.inside) { frame.inside = ptr.inside; sceneDirty = true; }   // the cursor ring appears / goes
   ptr.lx = ptr.x; ptr.ly = ptr.y;
   const cap = R * 2;
   ptr.vx = Math.max(-cap, Math.min(cap, ptr.vx));
@@ -347,6 +349,15 @@ function frame(now) {
     nextTurn = now + TURN_EVERY;
   }
   updateGravity(now);
+
+  // sprinkles at rest: once the whole pile sleeps and nothing touches it, skip the physics and keep the last
+  // drawn frame on the canvas (it only redraws after a resize, a theme change or an effect switch)
+  if (effect === 'sprinkle' && phase === 'live' && pourDone && awakeN === 0 && !fading && ptrStill > 2 && Math.abs(gTo - gAngle) < 1e-6 && lastG !== null && Math.abs(gAngle - lastG) < 1e-4) {
+    acc = 0;
+    if (sceneDirty) draw();
+    requestAnimationFrame(frame);
+    return;
+  }
 
   let guard = 0;
   const sim = effect === 'gumball' ? gum : effect === 'vine' ? vine : effect === 'needle' ? needle : effect === 'flux' ? flux : effect === 'liquid' ? liquid : effect === 'wave' ? wave : effect === 'face' ? face : effect === 'globe' ? globe : effect === 'time' ? timefx : effect === 'city' ? city : effect === 'ribbon' ? ribbon : effect === 'diamond' ? diamond : effect === 'shadow' ? shadow : null;
