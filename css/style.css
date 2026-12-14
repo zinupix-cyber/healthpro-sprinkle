@@ -868,6 +868,16 @@
     .view[data-view="recognition"] .list .src { grid-column: 2; text-align: left; }
   }
 
+  /* phones held upright with little height (small phones, or a browser with its bars showing):
+     the home tightens with the height so the effect list ends above the music bar */
+  @media (max-width: 640px) and (orientation: portrait) and (max-height: 780px) {
+    .view-home .display { font-size: min(10.5vw, 6.6vh); margin-bottom: 1.4vh; }
+    .view-home .role { margin-bottom: 2.6vh; }
+    .view-home .pages a { font-size: clamp(19px, 3.7vh, 26px); padding: 0; }
+    .view-home .effects { margin-top: 2.6vh; gap: 0 18px; }
+    .view-home .effects .fx { padding: clamp(3px, 1.05vh, 10px) 0; }
+  }
+
   /* phones held sideways: short screens get a compact home and lighter page titles */
   @media (max-height: 500px) and (orientation: landscape) {
     .view {
