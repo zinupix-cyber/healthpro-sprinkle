@@ -1238,6 +1238,8 @@
     animation: cv-in .95s cubic-bezier(.2,.8,.2,1) both; }
   .lyr-full .inst-card.hot { transition: transform .12s linear; }
   .lyr-full .inst-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .lyr-full .inst-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(255,255,255,.22); pointer-events: none; }
+  .lyr-full .inst-cv { touch-action: none; -webkit-tap-highlight-color: transparent; }
   .lyr-full .inst-glare { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: .55; transition: opacity .4s ease;
     background: radial-gradient(circle at var(--gx, 28%) var(--gy, 18%), rgba(255,255,255,.26), transparent 52%),
                 linear-gradient(115deg, transparent 38%, rgba(255,255,255,.07) 50%, transparent 62%); }

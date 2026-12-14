@@ -614,15 +614,26 @@
         + '<p class="inst-t"></p><p class="inst-s"></p>';
       const cv = w.querySelector('.inst-cv'), card = w.querySelector('.inst-card');
       w.querySelector('.inst-card img').addEventListener('error', () => cv.remove());
-      cv.addEventListener('pointermove', e => {
-        if (e.pointerType !== 'mouse') return;
-        const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      // mouse: the card follows the cursor; touch: it follows the finger while pressed, then springs back
+      let touching = false;
+      cv.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse') return;
+        touching = true; try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+        tilt(e);
+      });
+      const release = e => { if (e.pointerType === 'mouse' || !touching) return; touching = false; untilt(); };
+      cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
+      cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || touching) tilt(e); });
+      function tilt(e) {
+        const r = cv.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
         card.style.setProperty('--ry', ((x - 0.5) * 40).toFixed(1) + 'deg');
         card.style.setProperty('--rx', ((0.5 - y) * 32).toFixed(1) + 'deg');
         card.style.setProperty('--gx', (x * 100).toFixed(0) + '%'); card.style.setProperty('--gy', (y * 100).toFixed(0) + '%');
         card.classList.add('hot');
-      });
-      cv.addEventListener('pointerleave', () => { ['--rx', '--ry', '--gx', '--gy'].forEach(k => card.style.removeProperty(k)); card.classList.remove('hot'); });
+      }
+      function untilt() { ['--rx', '--ry', '--gx', '--gy'].forEach(k => card.style.removeProperty(k)); card.classList.remove('hot'); }
+      cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') untilt(); });
       letters(w.querySelector('.inst-t'), pick(s.title));
       w.querySelector('.inst-s').textContent = s.artist || '';
       if (fswDir) { w.classList.add(fswDir > 0 ? 'sw-in-r' : 'sw-in-l'); fswDir = 0; }
