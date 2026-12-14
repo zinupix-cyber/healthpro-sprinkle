@@ -123,6 +123,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'the-quiet-pull',
+    fx: 'vine', // the background motion its cover was drawn from; a tap on the cover switches to it
     loop: true, // the cover moves: images/covers/<id>.mp4
     title: { ko: 'The Quiet Pull', en: 'The Quiet Pull' },
     desc: { ko: '가장 큰 힘은 소리 없이 당깁니다.', en: 'The strongest forces pull without a sound.' },
@@ -134,6 +135,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'glass-city-overdrive',
+    fx: 'city',
     loop: true, // the cover moves: images/covers/<id>.mp4
     title: { ko: 'Glass City Overdrive', en: 'Glass City Overdrive' },
     desc: { ko: '투명한 도시일수록 더 빠르게 달립니다. 숨길 것이 없으니까요.', en: 'The clearer the city, the faster it runs: it has nothing to hide.' },
@@ -144,6 +146,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'paperwork-sunlight',
+    fx: 'gumball',
     loop: true, // the cover moves: images/covers/<id>.mp4
     title: { ko: 'Paperwork Sunlight', en: 'Paperwork Sunlight' },
     desc: { ko: '서류 더미 위에도 오후의 햇살은 공평하게 내려앉습니다.', en: 'Afternoon light lands on paperwork as kindly as on anything else.' },
@@ -154,6 +157,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'velvet-gravity',
+    fx: 'flux',
     loop: true, // the cover moves: images/covers/<id>.mp4
     title: { ko: 'Velvet Gravity', en: 'Velvet Gravity' },
     desc: { ko: '부드러운 것일수록 더 오래 붙잡습니다.', en: 'The softest things hold on the longest.' },
@@ -164,6 +168,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'neon-slipstream',
+    fx: 'face',
     loop: true, // the cover moves: images/covers/<id>.mp4
     title: { ko: 'Neon Slipstream', en: 'Neon Slipstream' },
     desc: { ko: '빛의 흐름 속에서 얼굴은 잠시 지나가는 무늬일 뿐입니다.', en: 'In a stream of light, a face is only a pattern passing through.' },
@@ -174,6 +179,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'iron-horizon',
+    fx: 'needle',
     loop: true, // the cover moves: images/covers/<id>.mp4
     title: { ko: 'Iron Horizon', en: 'Iron Horizon' },
     desc: { ko: '흩어진 의지도 결국 하나의 중심으로 모입니다.', en: 'Scattered will, in the end, gathers to a single centre.' },
@@ -184,6 +190,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'blackwater-meridian',
+    fx: 'shadow',
     loop: true, // the cover moves: images/covers/<id>.mp4
     title: { ko: 'Blackwater Meridian', en: 'Blackwater Meridian' },
     desc: { ko: '어둠 속에서는 부딪히는 순간만이 빛이 됩니다.', en: 'In the dark, only the moment of impact turns into light.' },
@@ -194,6 +201,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'racing-the-spectrum',
+    fx: 'ribbon',
     loop: true, // the cover moves: images/covers/<id>.mp4
     title: { ko: 'Racing The Spectrum', en: 'Racing The Spectrum' },
     desc: { ko: '속도는 색을 지우지 않습니다. 오히려 펼쳐 놓습니다.', en: 'Speed does not erase colour; it spreads it out.' },
@@ -204,6 +212,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'looming-horizon',
+    fx: 'globe',
     loop: true, // the cover moves: images/covers/<id>.mp4
     title: { ko: 'Looming Horizon', en: 'Looming Horizon' },
     desc: { ko: '세상은 둥글어서, 멀리 있는 것도 이미 다가오고 있습니다.', en: 'The world is round: what seems far is already on its way.' },
@@ -214,6 +223,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'the-weight-of-the-current',
+    fx: 'wave',
     loop: true, // the cover moves: images/covers/<id>.mp4
     title: { ko: 'The Weight Of The Current', en: 'The Weight Of The Current' },
     desc: { ko: '흐름에도 무게가 있습니다. 그래서 파도가 됩니다.', en: 'Even a current has weight; that is how it becomes a wave.' },
@@ -224,6 +234,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'gravity-well',
+    fx: 'sprinkle',
     loop: true, // the cover moves: images/covers/<id>.mp4
     title: { ko: 'Gravity Well', en: 'Gravity Well' },
     desc: { ko: '무너지는 것도 질서의 또 다른 이름입니다.', en: 'Falling apart is just another name for order.' },
@@ -234,6 +245,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'pressure-at-depth',
+    fx: 'diamond',
     loop: true, // the cover moves: images/covers/<id>.mp4
     title: { ko: 'Pressure at Depth', en: 'Pressure at Depth' },
     desc: { ko: '깊이 눌릴수록 더 맑게 빛납니다.', en: 'The deeper the pressure, the clearer the shine.' },
@@ -244,6 +256,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'under-the-iron-press',
+    fx: 'needle',
     loop: true, // the cover moves: images/covers/<id>.mp4
     title: { ko: 'Under the Iron Press', en: 'Under the Iron Press' },
     desc: { ko: '짓눌린 시간 속에서도 방향은 사라지지 않습니다.', en: 'Even under the press, direction never disappears.' },
@@ -254,6 +267,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'beneath-the-surface-tide',
+    fx: 'liquid',
     loop: true, // the cover moves: images/covers/<id>.mp4
     title: { ko: 'Beneath the Surface Tide', en: 'Beneath the Surface Tide' },
     desc: { ko: '고요한 수면 아래에서 가장 많은 일이 일어납니다.', en: 'The most happens beneath a quiet surface.' },
@@ -264,6 +278,7 @@ window.SITE_SONGS = [
   },
   {
     id: 'glass-and-velvet',
+    fx: 'diamond',
     loop: true, // the cover moves: images/covers/<id>.mp4
     title: { ko: 'Glass and Velvet', en: 'Glass and Velvet' },
     desc: { ko: '깨지기 쉬운 것과 부드러운 것은 시간을 다르게 견딥니다.', en: 'The fragile and the soft endure time in different ways.' },

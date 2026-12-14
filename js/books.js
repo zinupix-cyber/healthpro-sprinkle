@@ -120,7 +120,47 @@
       }
       return `<defs><linearGradient id="odbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.bg}"/><stop offset="1" stop-color="${c.bg2}"/></linearGradient></defs>
         <rect width="200" height="300" fill="url(#odbg)"/>${g}`;
-    }
+    },
+    // days counted in tally marks across an empty sea; far below, one small raft with two people
+    adrift: c => {
+      let t = '';
+      for (let k = 0; k < 24; k++) {   // 24 groups of five: about the 118 days
+        const x = 18 + (k % 8) * 21, y = 100 + Math.floor(k / 8) * 22, n = k === 23 ? 3 : 5;
+        for (let j = 0; j < Math.min(n, 4); j++) t += `<path d="M${x + j * 3.6} ${y} v12" />`;
+        if (n === 5) t += `<path d="M${x - 2} ${y + 9} L${x + 13} ${y + 3}" />`;
+      }
+      let waves = '';
+      for (let r = 0; r < 6; r++) { const y = 196 + r * 16; waves += `<path d="M0 ${y} Q25 ${y - 3} 50 ${y} T100 ${y} T150 ${y} T200 ${y}" stroke-opacity="${(.32 - r * .04).toFixed(2)}"/>`; }
+      return `<defs><linearGradient id="adbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.bg}"/><stop offset="1" stop-color="${c.bg2}"/></linearGradient></defs>
+        <rect width="200" height="300" fill="url(#adbg)"/>
+        <g stroke="${c.ink}" stroke-opacity=".7" stroke-width="1.1" stroke-linecap="round" fill="none">${t}</g>
+        <g stroke="${c.ink}" stroke-width=".8" fill="none">${waves}</g>
+        <ellipse cx="128" cy="236" rx="12" ry="3.6" fill="${c.accent}"/>
+        <circle cx="124" cy="229.5" r="2.4" fill="${c.ink}"/><circle cx="132" cy="229.8" r="2.4" fill="${c.ink}"/>`;
+    },
+    // specks drifting in along spiral paths toward one warm point of light
+    attract: c => {
+      const cx = 100, cy = 196; let d = '';
+      for (let arm = 0; arm < 7; arm++) for (let k = 0; k < 11; k++) {
+        const t = k / 10, a = arm / 7 * Math.PI * 2 + t * 2.4, r = 16 + (1 - t) * 74;
+        const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .9;
+        d += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.9 - t * 1.1).toFixed(2)}" fill="${c.ink}" fill-opacity="${(.25 + t * .6).toFixed(2)}"/>`;
+      }
+      return `<defs><linearGradient id="atbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.bg}"/><stop offset="1" stop-color="${c.bg2}"/></linearGradient>
+        <radialGradient id="atgl" cx="0.5" cy="0.653" r="0.22"><stop offset="0" stop-color="${c.accent}" stop-opacity=".55"/><stop offset="1" stop-color="${c.accent}" stop-opacity="0"/></radialGradient></defs>
+        <rect width="200" height="300" fill="url(#atbg)"/><rect width="200" height="300" fill="url(#atgl)"/>${d}
+        <circle cx="${cx}" cy="${cy}" r="7" fill="${c.accent}"/>`;
+    },
+    // one small figure standing alone in a cone of light, its shadow cast on an empty stage
+    spot: c => `<defs><linearGradient id="spbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.bg}"/><stop offset="1" stop-color="${c.bg2}"/></linearGradient>
+        <linearGradient id="spcn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.accent}" stop-opacity=".05"/><stop offset="1" stop-color="${c.accent}" stop-opacity=".38"/></linearGradient></defs>
+        <rect width="200" height="300" fill="url(#spbg)"/>
+        <path d="M92 86 H108 L150 252 H50 Z" fill="url(#spcn)"/>
+        <ellipse cx="100" cy="252" rx="50" ry="7" fill="${c.accent}" fill-opacity=".3"/>
+        <path d="M100 252 L136 262" stroke="${c.bg2}" stroke-opacity=".9" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="100" cy="214" r="6.5" fill="${c.ink}"/>
+        <path d="M91 250 V232 a9 9 0 0 1 18 0 V250 Z" fill="${c.ink}"/>
+        <path d="M0 252.5 H200" stroke="${c.ink}" stroke-opacity=".25" stroke-width=".8"/>`
   };
   // the real cover when one is given (cover.img: a path or { ko, en }), else the drawn one
   const coverImg = b => { const m = b.cover.img; return m ? (typeof m === 'string' ? m : (m[lang] || m.ko || m.en)) : ''; };
@@ -166,7 +206,7 @@
       const tt = L(b.title), em = lang === 'ko' ? [...tt].reduce((n, ch) => n + (ch === ' ' ? .35 : 1), 0) : tt.length * .68;
       el.style.setProperty('--sl', Math.max(1, em).toFixed(2));
       el.setAttribute('aria-label', L(b.title) + ' — ' + L(b.author));
-      el.innerHTML = `<span class="bk-3d"><span class="bk-spine"><span class="bk-st">${esc(L(b.title))}</span><span class="bk-sa">${esc(L(b.author))}</span><span class="bk-sm">SC</span></span>
+      el.innerHTML = `<span class="bk-3d"><span class="bk-spine"><span class="bk-st">${esc(L(b.title))}</span><span class="bk-sa">${esc(L(b.author).split(" · ")[0])}</span><span class="bk-sm">SC</span></span>
         <span class="bk-cover">${coverFace(b)}<i class="bk-sheen"></i></span><span class="bk-pages"></span></span>`;
       // a click opens a book; a click on the open book closes it again
       // a missing image falls back to the drawn cover

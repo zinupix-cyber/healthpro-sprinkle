@@ -421,5 +421,185 @@ window.SITE_BOOKS = [
         ]
       }
     }
+  },
+  {
+    id: 'maurice-and-maralyn',
+    title: { ko: '우리는 서로의 전부이자 지옥이었다', en: 'Maurice and Maralyn' },
+    author: { ko: '소피 엘름허스트', en: 'Sophie Elmhirst' },
+    year: 2024,
+    tag: { ko: '논픽션 · 실화 · 필로틱', en: 'Non-fiction · True story · Chatto & Windus' },
+    cover: { motif: 'adrift', bg: '#1a4a52', bg2: '#0c252b', ink: '#e8efe9', accent: '#f08a3c' },
+    essay: {
+      ko: {
+        lead: '1973년, 고래와 부딪쳐 요트를 잃은 한 부부가 작은 구명정 위에서 118일을 버텼습니다. 바다 한가운데 남은 것은 몇 개의 통조림과 서로뿐이었습니다.',
+        pull: '끝까지 버티게 한 것은 같은 마음이 아니라, 서로 다른 두 사람이 끝내 서로를 놓지 않았다는 사실이었다.',
+        sections: [
+          { h: '책에 대하여', p: [
+            '영국 저널리스트 소피 엘름허스트가 모리스와 마릴린 베일리 부부의 실화를 다시 쓴 논픽션입니다. 두 사람은 집을 팔고 직접 손본 요트로 바다에 나섰다가, 태평양에서 향유고래와 부딪쳐 배를 잃습니다.',
+            '구명정에서의 넉 달 가까운 표류는 지나가던 한국 원양어선에 구조되며 끝납니다. 책은 생존기이면서, 그보다 더 깊이 한 결혼에 관한 이야기입니다.'
+          ] },
+          { h: '서로 다른 두 사람', p: [
+            '모리스는 꼼꼼하고 비관적이었고, 마릴린은 대담하고 낙천적이었습니다. 표류가 길어질수록 그 차이는 더 선명해집니다. 한 사람이 절망에 잠길 때 다른 한 사람은 돌아가서 하고 싶은 일들을 계획합니다.',
+            '저자는 누가 옳았는지를 가리지 않습니다. 대신 서로를 견디기 어려워하면서도 끝내 서로에게 기대는 두 사람의 모습을 담담하게 따라갑니다.'
+          ] },
+          { h: '견디는 법', p: [
+            '맨손으로 거북과 물고기를 잡고, 빗물을 모으고, 종이로 카드를 만들어 게임을 합니다. 살아남는 일은 거대한 용기보다 매일 반복되는 작은 일과에 가까웠습니다.',
+            '그리고 구조 이후의 삶도 이어집니다. 극한의 시간을 함께 지나온 관계가 평범한 일상으로 돌아왔을 때 어떻게 달라지는지, 책은 그 뒤까지 놓치지 않습니다.'
+          ] },
+          { h: '디자이너로서 다시 읽기', p: [
+            '오래 함께 일하는 팀도 결국 서로 다른 성향이 같은 배에 탄 관계입니다. 신중한 사람과 대담한 사람이 부딪치는 순간이 오히려 팀을 앞으로 나아가게 할 때가 있다는 것을 이 책은 극단적인 방식으로 보여 줍니다.',
+            '위기에서 버티게 하는 것은 거창한 비전보다 반복할 수 있는 작은 루틴이라는 점도 남습니다. 큰 프로젝트가 표류할 때 다시 붙잡게 되는 것도 결국 매일의 작은 리듬이니까요.'
+          ] },
+          { h: '덮고 나서', p: [
+            '사랑을 낭만이 아니라 함께 견디는 일로 다시 보게 하는 책입니다. 가장 가까운 사람이 가장 버거울 때도, 그 사람이 나를 버티게 한다는 역설을 오래 생각하게 합니다.'
+          ] }
+        ]
+      },
+      en: {
+        lead: 'In 1973 a couple lost their yacht to a whale and survived 118 days on a tiny raft. In the middle of the ocean they had a few tins of food, and each other.',
+        pull: 'What kept them going was not sharing one mind, but two very different people refusing to let go of each other.',
+        sections: [
+          { h: 'About the book', p: [
+            'British journalist Sophie Elmhirst retells the true story of Maurice and Maralyn Bailey. They sold their house and set sail on a yacht they had fitted out themselves, until a sperm whale struck it in the Pacific and it sank.',
+            'Nearly four months adrift ended when a passing Korean fishing boat picked them up. It is a survival story, and more deeply a story about a marriage.'
+          ] },
+          { h: 'Two different people', p: [
+            'Maurice was meticulous and pessimistic; Maralyn was bold and optimistic. The longer they drifted, the sharper the difference became: while one sank into despair, the other planned what they would do once they got home.',
+            'Elmhirst does not decide who was right. She quietly follows two people who find each other hard to bear, yet lean on each other to the end.'
+          ] },
+          { h: 'How to endure', p: [
+            'They caught turtles and fish by hand, collected rainwater and made playing cards out of paper. Survival looked less like grand courage than like small routines repeated every day.',
+            'And life goes on after the rescue. The book follows what happens to a relationship forged in extremity once it returns to ordinary days.'
+          ] },
+          { h: 'Reading it as a designer', p: [
+            'A team that works together for years is also different temperaments in the same boat. The book shows, in the most extreme way, how the clash between the careful and the bold can be what moves a team forward.',
+            'It also reminds me that in a crisis, repeatable small routines hold you up more than a grand vision. When a big project drifts, it is the small daily rhythm you reach for again.'
+          ] },
+          { h: 'After the last page', p: [
+            'It makes you see love not as romance but as enduring together. It leaves you with the paradox that the person hardest to bear can be the one who keeps you afloat.'
+          ] }
+        ]
+      }
+    }
+  },
+  {
+    id: 'the-secret',
+    title: { ko: '시크릿', en: 'The Secret' },
+    author: { ko: '론다 번', en: 'Rhonda Byrne' },
+    year: 2006,
+    tag: { ko: '자기계발 · 끌어당김의 법칙 · 살림Biz', en: 'Self-help · Law of attraction · Atria / Beyond Words' },
+    cover: { motif: 'attract', bg: '#3a2040', bg2: '#1d1021', ink: '#f3e9dc', accent: '#f2c46b' },
+    essay: {
+      ko: {
+        lead: '생각이 현실을 끌어당긴다는 한 문장으로 전 세계에 큰 반향을 일으킨 책입니다. 믿든 믿지 않든, 내가 하루 종일 무엇을 생각하며 사는지 돌아보게 만듭니다.',
+        pull: '원하는 것을 분명히 그리고, 이미 가진 것에 감사하는 사람의 하루는 확실히 다르게 흘러간다.',
+        sections: [
+          { h: '책에 대하여', p: [
+            '호주의 방송 제작자 론다 번이 같은 이름의 다큐멘터리와 함께 펴낸 책입니다. 끌어당김의 법칙, 즉 내가 집중하는 생각과 감정이 그와 닮은 일들을 삶으로 불러온다는 생각을 여러 사람의 이야기로 풀어냅니다.',
+            '책은 세 단계를 제시합니다. 구하라, 믿어라, 받아라. 원하는 것을 분명히 정하고, 이미 이루어진 것처럼 느끼고, 그것이 올 때 받아들이라는 것입니다.'
+          ] },
+          { h: '감사와 시각화', p: [
+            '이 책에서 가장 오래 남는 실천은 감사입니다. 이미 가진 것에 매일 감사하라는 권유는, 결핍에 맞춰져 있던 시선을 지금 있는 것으로 돌려놓습니다.',
+            '또 하나는 시각화입니다. 원하는 모습을 구체적으로 그려 보는 일은 목표를 흐릿한 바람에서 손에 잡히는 장면으로 바꿔 줍니다.'
+          ] },
+          { h: '조심해서 읽을 부분', p: [
+            '끌어당김의 법칙은 과학적으로 입증된 이론이 아니고, 이 책은 그 점에서 많은 비판을 받아 왔습니다. 생각만으로 모든 것이 이루어진다는 식으로 읽으면, 행동의 무게를 놓치거나 겪는 어려움을 모두 자기 탓으로 돌리게 될 수 있습니다.',
+            '그래서 저는 이 책을 법칙이 아니라 태도에 관한 책으로 읽습니다. 무엇에 주의를 기울이느냐가 무엇을 보고 무엇을 시도하느냐를 바꾼다는 정도로요.'
+          ] },
+          { h: '디자이너로서 다시 읽기', p: [
+            '디자인에서도 원하는 결과를 먼저 선명하게 그리는 일이 출발점입니다. 사용자가 어떤 순간에 어떤 감정을 느끼면 좋을지 구체적으로 떠올릴수록, 그 장면에 이르는 길이 보이기 시작합니다.',
+            '다만 그림만으로는 아무것도 생기지 않는다는 것도 압니다. 선명한 목표와 끈질긴 실행이 함께일 때, 비로소 무언가가 끌려오듯 만들어집니다.'
+          ] },
+          { h: '덮고 나서', p: [
+            '모두를 설득하는 책은 아니지만, 하루를 무엇으로 채우는지 점검하게 하는 책입니다. 불평 하나를 감사 하나로 바꿔 보는 작은 실험부터 해 보게 합니다.'
+          ] }
+        ]
+      },
+      en: {
+        lead: 'A book that made waves around the world with one sentence: your thoughts attract your reality. Believe it or not, it makes you look at what you spend the day thinking about.',
+        pull: 'The day of someone who pictures what they want clearly and is grateful for what they already have truly flows differently.',
+        sections: [
+          { h: 'About the book', p: [
+            'Australian television producer Rhonda Byrne released the book alongside a documentary of the same name. It unpacks the law of attraction, the idea that the thoughts and feelings you focus on draw similar events into your life, through many people’s stories.',
+            'It offers three steps: ask, believe, receive. Decide clearly what you want, feel as though it has already happened, and accept it when it comes.'
+          ] },
+          { h: 'Gratitude and visualisation', p: [
+            'The practice that stays longest is gratitude. The invitation to be thankful every day for what you already have turns a gaze fixed on lack back toward what is here.',
+            'The other is visualisation. Picturing what you want in detail turns a goal from a vague wish into a scene you can almost touch.'
+          ] },
+          { h: 'Read with care', p: [
+            'The law of attraction is not a scientifically proven theory, and the book has been widely criticised for that. Read as “thinking alone makes anything happen”, it can make you underrate action, or blame yourself for every hardship you face.',
+            'So I read it as a book about attitude rather than law: what you pay attention to changes what you see and what you try.'
+          ] },
+          { h: 'Reading it as a designer', p: [
+            'In design too, picturing the outcome you want clearly is where you start. The more concretely you imagine what a user should feel at a given moment, the more the path to that moment comes into view.',
+            'But I also know that a picture alone makes nothing. A clear goal together with persistent execution is when something gets made, as if drawn toward you.'
+          ] },
+          { h: 'After the last page', p: [
+            'It will not persuade everyone, but it makes you check what you fill your days with. It starts you on a small experiment: trade one complaint for one thing to be grateful for.'
+          ] }
+        ]
+      }
+    }
+  },
+  {
+    id: 'courage-to-be-disliked',
+    title: { ko: '미움받을 용기', en: 'The Courage to Be Disliked' },
+    author: { ko: '기시미 이치로 · 고가 후미타케', en: 'Ichiro Kishimi · Fumitake Koga' },
+    year: 2013,
+    tag: { ko: '심리 · 아들러 심리학 · 인플루엔셜', en: 'Psychology · Adlerian psychology · Atria' },
+    cover: { motif: 'spot', bg: '#1f2b3b', bg2: '#0e141d', ink: '#efe9df', accent: '#f4d58d' },
+    essay: {
+      ko: {
+        lead: '모든 사람에게 사랑받으려 애쓰다 지친 적이 있다면, 이 책의 제목만으로도 숨이 조금 트입니다. 자유롭게 산다는 것은 누군가에게 미움받을 수도 있음을 받아들이는 일이라고 말하니까요.',
+        pull: '남의 기대를 채우려 사는 삶이 아니라, 내 과제를 내가 고르는 삶. 그 대가가 미움일지라도.',
+        sections: [
+          { h: '책에 대하여', p: [
+            '철학자 기시미 이치로와 작가 고가 후미타케가 알프레드 아들러의 심리학을 풀어 쓴 책입니다. 세상이 복잡하다고 믿는 청년과, 세상은 단순하고 사람은 오늘부터 행복해질 수 있다고 말하는 철학자가 닷새 밤에 걸쳐 나누는 대화로 이루어져 있습니다.',
+            '청년은 끝까지 반박하고, 철학자는 차분히 답합니다. 독자는 자연스럽게 청년의 자리에 앉아 자신의 반론을 하나씩 꺼내 보게 됩니다.'
+          ] },
+          { h: '원인이 아니라 목적', p: [
+            '아들러는 과거의 경험이 지금의 나를 결정한다는 생각에 반대합니다. 우리는 과거에 떠밀려 사는 것이 아니라, 지금의 목적에 맞게 과거의 의미를 스스로 고른다는 것입니다.',
+            '처음에는 차갑게 들리지만, 뒤집어 보면 희망적인 이야기입니다. 과거가 나를 정하지 않는다면, 지금부터 다르게 선택할 수 있으니까요.'
+          ] },
+          { h: '과제의 분리', p: [
+            '책은 모든 고민이 결국 인간관계의 고민이라고 말합니다. 그리고 그 해법으로 과제의 분리를 제시합니다. 그 선택의 결과를 최종적으로 떠안는 사람이 누구인지 묻고, 남의 과제에는 함부로 들어가지 않으며 내 과제에는 누구도 들이지 않는 것.',
+            '나를 어떻게 평가할지는 상대의 과제입니다. 인정받으려는 욕구를 내려놓을 때, 비로소 관계가 위아래가 아닌 옆으로 나란히 서게 됩니다.'
+          ] },
+          { h: '디자이너로서 다시 읽기', p: [
+            '리뷰에서 모든 사람의 마음에 드는 시안을 만들려 하면 결국 아무에게도 선명하지 않은 결과가 나옵니다. 근거를 갖춘 제안을 내놓는 것은 나의 과제, 그것을 어떻게 받아들일지는 상대의 과제라고 구분하면 훨씬 단단하게 설득할 수 있습니다.',
+            '칭찬도 꾸중도 아닌 고마움을 전하라는 이야기도 남습니다. 팀원을 평가하는 대신 기여에 고마움을 말할 때, 사람들은 위에서 내려다보는 시선이 아니라 옆에서 함께하는 동료를 느낍니다.'
+          ] },
+          { h: '덮고 나서', p: [
+            '인생을 긴 선이 아니라 지금 이 순간이라는 점들의 연속으로 보라는 말로 책은 끝납니다. 언젠가를 위해 오늘을 미루지 말고, 지금 여기를 진지하게 춤추듯 살라는 것. 용기라는 단어가 조금 다르게 들리게 되는 책입니다.'
+          ] }
+        ]
+      },
+      en: {
+        lead: 'If you have ever worn yourself out trying to be liked by everyone, the title alone lets you breathe a little. It says that living freely means accepting that someone may dislike you.',
+        pull: 'Not a life lived to meet others’ expectations, but one where I choose my own tasks, even if the price is being disliked.',
+        sections: [
+          { h: 'About the book', p: [
+            'Philosopher Ichiro Kishimi and writer Fumitake Koga unpack the psychology of Alfred Adler. The book is a dialogue over five nights between a young man who believes the world is complicated and a philosopher who says it is simple and that people can be happy starting today.',
+            'The youth argues to the very end; the philosopher answers calmly. Readers naturally take the young man’s seat and bring out their own objections one by one.'
+          ] },
+          { h: 'Purpose, not cause', p: [
+            'Adler rejects the idea that past experiences determine who we are. We are not pushed along by the past; we choose what our past means to suit our present goals.',
+            'It sounds cold at first, but turned over it is hopeful: if the past does not decide who I am, I can choose differently from now on.'
+          ] },
+          { h: 'Separating tasks', p: [
+            'The book says all problems are, in the end, problems of interpersonal relationships, and offers the separation of tasks as the answer: ask who ultimately bears the outcome of a choice, do not intrude on others’ tasks, and let no one intrude on yours.',
+            'How others judge me is their task. When you let go of the need for recognition, relationships finally stand side by side rather than above and below.'
+          ] },
+          { h: 'Reading it as a designer', p: [
+            'Try to make a design everyone in a review likes, and you end up with something clear to no one. Separating it, bringing a well-reasoned proposal is my task, how it is received is theirs, makes you far steadier in persuading.',
+            'The idea of offering gratitude instead of praise or blame stays too. When you thank teammates for their contribution rather than grading them, they feel a colleague beside them, not a gaze from above.'
+          ] },
+          { h: 'After the last page', p: [
+            'The book ends by asking us to see life not as a long line but as a series of dots, each one this moment. Do not postpone today for someday; live here and now in earnest, as if dancing. It makes the word courage sound a little different.'
+          ] }
+        ]
+      }
+    }
   }
 ];

@@ -646,6 +646,12 @@
       }
       function untilt() { ['--rx', '--ry'].forEach(k => card.style.removeProperty(k)); card.classList.remove('hot'); cv.classList.remove('hot'); }
       cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') untilt(); });
+      // a tap on the cover turns the background into the motion the song's cover came from
+      if (s.fx && typeof setEffect === 'function') { cv.classList.add('has-fx'); cv.addEventListener('click', () => {
+        setEffect(s.fx);
+        // the sprinkle word would sit under the song's title, so let it fall straight away (as the effect switcher does)
+        try { if (s.fx === 'sprinkle' && phase === 'text' && T > 0 && !fading) release(W / 2, H * 0.78); } catch (err) {}
+      }); }
       letters(w.querySelector('.inst-t'), pick(s.title));
       w.querySelector('.inst-s').textContent = s.artist || '';
       const dsc = w.querySelector('.inst-d');            // one line on the idea behind the song
