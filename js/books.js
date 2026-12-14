@@ -172,10 +172,33 @@
       // a missing image falls back to the drawn cover
       const im = el.querySelector('.bk-img');
       if (im) im.addEventListener('error', () => { im.outerHTML = coverSVG(b); }, { once: true });
-      el.addEventListener('click', () => { location.hash = i === cur ? 'note/books' : 'note/books/' + b.id; });
+      el.addEventListener('click', () => { location.hash = i === cur ? 'note/books/shelf' : 'note/books/' + b.id; });
       shelf.appendChild(el);
     });
     built = true;
+  }
+  // share a book: the phone's share sheet where there is one, otherwise copy its link
+  let toast = null, toastT = 0;
+  function say(msg) {
+    if (!toast) { toast = document.createElement('div'); toast.className = 'note-toast'; toast.setAttribute('role', 'status'); toast.setAttribute('aria-live', 'polite'); document.body.appendChild(toast); }
+    toast.textContent = msg; toast.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 2200);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise((ok, fail) => {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      let done = false; try { done = document.execCommand('copy'); } catch (e) {}
+      ta.remove(); done ? ok() : fail();
+    });
+  }
+  function share(b) {
+    const url = location.origin + location.pathname + '#note/books/' + b.id;
+    const title = L(b.title) + ' — Steve Choo';
+    if (navigator.share && matchMedia('(hover: none)').matches) { navigator.share({ title, text: title, url }).catch(() => {}); return; }
+    copyText(url).then(() => say(lang === 'ko' ? '링크를 복사했어요' : 'Link copied'), () => say(lang === 'ko' ? '링크를 복사하지 못했어요' : 'Couldn\u2019t copy the link'));
   }
   function step(d) {
     if (!BOOKS.length) return;
@@ -198,11 +221,13 @@
     const e = b.essay[lang] || b.essay.en;
     art.classList.remove('in');
     const fill = () => {
-      art.innerHTML = `<p class="es-kick">Books · ${String(cur + 1).padStart(2, '0')}</p>
+      art.innerHTML = `<div class="es-top"><p class="es-kick">Books · ${String(cur + 1).padStart(2, '0')}</p>
+        <button type="button" class="note-btn es-share" aria-label="${lang === 'ko' ? '공유' : 'Share'}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.2M5 5.1 8 2.2l3 2.9"/><path d="M4.6 7.2H3.8a1.3 1.3 0 0 0-1.3 1.3v4.4a1.3 1.3 0 0 0 1.3 1.3h8.4a1.3 1.3 0 0 0 1.3-1.3V8.5a1.3 1.3 0 0 0-1.3-1.3h-.8"/></svg><span>${lang === 'ko' ? '공유' : 'Share'}</span></button></div>
         <h3 class="es-title">${esc(L(b.title))}</h3>
         <p class="es-meta">${esc(L(b.author))} · ${b.year} · ${esc(L(b.tag))}</p>
         <p class="es-lead">${esc(e.lead)}</p>
         ${e.sections.map((s, k) => `<section class="es-sec"><h4><span>${String(k + 1).padStart(2, '0')}</span>${esc(s.h)}</h4>${s.p.map(p => `<p>${esc(p)}</p>`).join('')}</section>${k === 1 && e.pull ? `<blockquote class="es-pull">${esc(e.pull)}</blockquote>` : ''}`).join('')}`;
+      art.querySelector('.es-share').addEventListener('click', () => share(b));
       void art.offsetWidth; art.classList.add('in');
     };
     if (animate) setTimeout(fill, 260); else fill();
@@ -213,7 +238,8 @@
     const [page, t, id] = location.hash.slice(1).split('/');
     if (page !== 'note') return null;
     if (t !== 'books') return { tab: 'note' };
-    return { tab: 'books', i: BOOKS.findIndex(b => b.id === id) };   // no id (or an unknown one): all books closed
+    // no id: the first book open; 'shelf' (or an unknown id): every book closed
+    return { tab: 'books', i: id ? BOOKS.findIndex(b => b.id === id) : 0 };
   }
   function apply(w, animate) {
     if (!w) return;
@@ -226,8 +252,8 @@
     if (tab === 'books') {
       if (!built) build();
       if (changed) {
-        box.classList.remove('in'); void box.offsetWidth;
-        requestAnimationFrame(() => box.classList.add('in'));
+        box.classList.remove('in', 'settled'); void box.offsetWidth;
+        requestAnimationFrame(() => { box.classList.add('in'); setTimeout(() => box.classList.add('settled'), 1100); });
         box.querySelectorAll('.bk').forEach(el => el.classList.remove('open'));
         setTimeout(() => select(w.i, false), animate ? 520 : 0);
       } else select(w.i, true);

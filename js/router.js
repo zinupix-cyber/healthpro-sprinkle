@@ -95,7 +95,7 @@
   const route = () => show(page(), true);
   window.addEventListener('hashchange', route);
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && current && current !== views.home) location.hash = /^#note\/books\/./.test(location.hash) ? 'note/books' : /^#note\//.test(location.hash) ? 'note' : 'home';
+    if (e.key === 'Escape' && current && current !== views.home) location.hash = /^#note\/books(\/(?!shelf$).+)?$/.test(location.hash) ? 'note/books/shelf' : /^#note\//.test(location.hash) ? 'note' : 'home';
   });
   let saved = null;
   try { saved = localStorage.getItem('site-lang'); } catch (e) {}
