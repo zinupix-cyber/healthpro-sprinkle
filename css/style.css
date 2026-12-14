@@ -353,7 +353,7 @@
   .bk-pages { left: calc((var(--S) - var(--C)) / 2); width: var(--C); transform: rotateY(-90deg) translateZ(calc(var(--S) / 2));
     background: repeating-linear-gradient(90deg, #f3efe6 0 2px, #e2dccf 2px 3px); }
   .shelf-cap { display: flex; align-items: center; justify-content: flex-start; gap: 14px; padding: 14px 0 6px; }
-  .shelf-now { text-align: left !important; }
+  .shelf-now { text-align: left !important; word-break: keep-all; }
   .shelf-now { margin: 0; font: 500 14px/1.4 "IBM Plex Mono", "Gothic A1", monospace; color: var(--ink); text-align: center; }
   .shelf-now .n, .shelf-now .a { color: var(--muted); font-size: 12px; }
   .shelf-now .a { margin-left: 6px; }
@@ -375,7 +375,12 @@
   .es-sec p { margin: 0 0 14px; font: 400 16px/1.9 "Gothic A1", sans-serif; color: color-mix(in srgb, var(--ink) 82%, transparent); word-break: keep-all; }
   .essay .es-pull { margin: 44px 0 4px; padding: 0 0 0 20px; border-left: 2px solid var(--ink); font: 700 clamp(20px, 2.4vw, 26px)/1.55 "Gothic A1", sans-serif; letter-spacing: -.02em; color: var(--ink); word-break: keep-all; }
   @media (max-width: 640px), (hover: none) {
-    .books { --H: clamp(200px, 30vh, 260px); }
+    /* the whole shelf (every spine plus the open cover) fits the screen width; --n = number of books */
+    .books { container-type: inline-size; }
+    .books .shelf-wrap { --H: max(150px, min(clamp(200px, 30vh, 260px), calc((100cqw - 10px - (var(--n, 5) - 1) * 6px) / (var(--n, 5) * .14 + .52)))); }
+    .nb-tabs { margin-bottom: 8px; }
+    .shelf-wrap { padding-top: 0; }
+    .shelf { min-height: calc(var(--H) + 14px); padding-top: 8px; }
     .essay { padding-top: 32px; }
     .es-sec p { font-size: 15px; }
   }

@@ -137,6 +137,7 @@
       </div>
       <article class="essay" aria-live="polite"></article>`;
     const shelf = box.querySelector('.shelf');
+    box.style.setProperty('--n', BOOKS.length);
     BOOKS.forEach((b, i) => {
       const c = b.cover;
       const el = document.createElement('button');
