@@ -8,7 +8,7 @@
     experience: 'Experience — Steve Choo',
     recognition: 'Honors — Steve Choo',
     contact: 'Contact — Steve Choo',
-    note: 'Note — Steve Choo'
+    note: 'Note & Books — Steve Choo'
   };
 
   // split big titles into letters for the rise-in
@@ -64,7 +64,7 @@
     experience: '경력 — Steve Choo',
     recognition: '수상 · 특허 — Steve Choo',
     contact: '연락처 — Steve Choo',
-    note: '노트 — Steve Choo'
+    note: '노트 & 책 — Steve Choo'
   };
   const i18n = Array.from(document.querySelectorAll('[data-ko]'));
   i18n.forEach(el => { el.dataset.en = el.classList.contains('split') ? el.getAttribute('aria-label') : el.innerHTML; });
@@ -95,7 +95,7 @@
   const route = () => show(page(), true);
   window.addEventListener('hashchange', route);
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && current && current !== views.home) location.hash = /^#note\//.test(location.hash) ? 'note' : 'home';
+    if (e.key === 'Escape' && current && current !== views.home) location.hash = /^#note\/books\/./.test(location.hash) ? 'note/books' : /^#note\//.test(location.hash) ? 'note' : 'home';
   });
   let saved = null;
   try { saved = localStorage.getItem('site-lang'); } catch (e) {}

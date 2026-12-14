@@ -309,6 +309,78 @@
   .note-item:hover .t { transform: translateX(8px); }
   .note-item:hover .arr, .note-item:focus-visible .arr { opacity: 1; transform: none; }
   .note-item:focus-visible { outline: 2px solid #2F6FE0; outline-offset: 4px; }
+  /* ---------- Note & Books: tabs ---------- */
+  .nb-tabs { display: flex; gap: 26px; margin: -6px 0 26px; border-bottom: 1px solid var(--line); }
+  .nb-tab { position: relative; padding: 10px 0 12px; font: 500 13px/1 "IBM Plex Mono", "Gothic A1", monospace; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none; transition: color .2s ease; }
+  html[lang="ko"] .nb-tab { font-family: "Gothic A1", sans-serif; font-weight: 700; letter-spacing: 0; text-transform: none; font-size: 14px; }
+  .nb-tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+  .nb-tab:hover, .nb-tab.on { color: var(--ink); }
+  .nb-tab.on::after { transform: none; }
+  .nb-tab:focus-visible { outline: 2px solid #2F6FE0; outline-offset: 4px; }
+  .view-note[data-tab="books"] .note-list { display: none; }
+
+  /* ---------- Books: the shelf ---------- */
+  .books { --H: clamp(230px, 36vh, 320px); max-width: 58rem; }
+  .shelf-wrap { position: relative; padding: 18px 0 0; }
+  .shelf { display: flex; align-items: flex-end; gap: 6px; min-height: calc(var(--H) + 28px); padding: 12px 4px 0; overflow-x: auto; overflow-y: visible;
+    scrollbar-width: none; perspective: 1500px; perspective-origin: 50% 40%; border-bottom: 1px solid var(--line); }
+  .shelf::-webkit-scrollbar { display: none; }
+  .bk { --S: calc(var(--H) * .14); --C: calc(var(--H) * .66); flex: none; position: relative; width: var(--S); height: var(--H); padding: 0; margin: 0;
+    border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; cursor: pointer;
+    transition: width .8s cubic-bezier(.2,.8,.2,1), transform .45s cubic-bezier(.2,.8,.2,1);
+    opacity: 0; transform: translateY(24px); }
+  .books.in .bk { opacity: 1; transform: none; transition: width .8s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1) calc(var(--k) * .05s), opacity .5s ease calc(var(--k) * .05s); }
+  .bk.open { width: var(--C); }
+  .books.in .bk:not(.open):hover { transform: translateY(-10px); }
+  .bk:focus-visible { outline: 2px solid #2F6FE0; outline-offset: 4px; }
+  .bk-3d { position: absolute; left: 50%; bottom: 0; width: var(--S); height: 100%; margin-left: calc(var(--S) / -2); transform-style: preserve-3d;
+    transform: translateZ(calc(var(--C) / -2)) rotateY(0deg); transition: transform .9s cubic-bezier(.25,.8,.25,1); }
+  .bk.open .bk-3d { transform: translateZ(calc(var(--S) / -2)) rotateY(-90deg) translateY(-6px); }
+  .bk-spine, .bk-cover, .bk-pages { position: absolute; top: 0; height: 100%; backface-visibility: hidden; }
+  .bk-spine { left: 0; width: var(--S); transform: translateZ(calc(var(--C) / 2)); background: var(--bg); color: var(--ink);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 0 12px; box-sizing: border-box;
+    box-shadow: inset 3px 0 6px rgba(255,255,255,.08), inset -4px 0 8px rgba(0,0,0,.35); border-radius: 2px; }
+  .bk-st { writing-mode: vertical-rl; font: 600 min(calc(var(--H) * .052), calc(var(--H) * .66 / var(--sl, 10)))/1 "Fraunces", "Cormorant Garamond", Georgia, serif; letter-spacing: .01em; white-space: nowrap; overflow: hidden; max-height: 72%; }
+  html[lang="ko"] .bk-st { font-family: "Gothic A1", sans-serif; font-weight: 800; letter-spacing: -.02em; }
+  .bk-sa { writing-mode: vertical-rl; font: 500 calc(var(--H) * .03)/1 "IBM Plex Mono", monospace; letter-spacing: .08em; opacity: .7; text-transform: uppercase; }
+  .bk-sm { font: 700 calc(var(--H) * .03)/1 "IBM Plex Mono", monospace; color: var(--ac); }
+  .bk-cover { left: calc((var(--S) - var(--C)) / 2); width: var(--C); transform: rotateY(90deg) translateZ(calc(var(--S) / 2)); overflow: hidden; border-radius: 2px 4px 4px 2px;
+    box-shadow: 0 30px 50px -24px rgba(0,0,0,.6); }
+  .bk-cover svg, .bk-img { display: block; width: 100%; height: 100%; }
+  .bk-img { object-fit: cover; }
+  .bk-sheen { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.28) 0, rgba(255,255,255,.12) 3%, transparent 9%, transparent 80%, rgba(255,255,255,.06) 100%); pointer-events: none; }
+  .bk-pages { left: calc((var(--S) - var(--C)) / 2); width: var(--C); transform: rotateY(-90deg) translateZ(calc(var(--S) / 2));
+    background: repeating-linear-gradient(90deg, #f3efe6 0 2px, #e2dccf 2px 3px); }
+  .shelf-cap { display: flex; align-items: center; justify-content: flex-start; gap: 14px; padding: 14px 0 6px; }
+  .shelf-now { text-align: left !important; }
+  .shelf-now { margin: 0; font: 500 14px/1.4 "IBM Plex Mono", "Gothic A1", monospace; color: var(--ink); text-align: center; }
+  .shelf-now .n, .shelf-now .a { color: var(--muted); font-size: 12px; }
+  .shelf-now .a { margin-left: 6px; }
+  .shelf-nav { width: 30px; height: 30px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+  .shelf-nav svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .shelf-nav[hidden] { display: none; }
+
+  /* ---------- Books: the reading essay ---------- */
+  .essay { max-width: 40rem; padding: 44px 0 40px; opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
+  .essay.in { opacity: 1; transform: none; }
+  .essay .es-kick { margin: 0 0 22px; font: 500 11px/1 "IBM Plex Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .essay .es-title { margin: 0; word-break: keep-all; text-wrap: balance; font: 400 clamp(30px, 4.2vw, 50px)/1.28 "Archivo Black", "Gothic A1", sans-serif; letter-spacing: -.02em; color: var(--ink); }
+  html[lang="ko"] .es-title { font-weight: 800; letter-spacing: -.04em; }
+  .essay .es-meta { margin: 22px 0 0; font: 400 12px/1.8 "IBM Plex Mono", "Gothic A1", monospace; color: var(--muted); letter-spacing: .02em; }
+  .essay .es-lead { margin: 44px 0 0; font: 500 clamp(18px, 2vw, 22px)/2 "Gothic A1", sans-serif; color: var(--ink); word-break: keep-all; }
+  .es-sec { margin-top: 40px; }
+  .es-sec h4 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; font: 700 15px/1.4 "Gothic A1", sans-serif; color: var(--ink); }
+  .es-sec h4 span { font: 500 11px/1 "IBM Plex Mono", monospace; color: var(--muted); letter-spacing: .1em; }
+  .es-sec p { margin: 0 0 14px; font: 400 16px/1.9 "Gothic A1", sans-serif; color: color-mix(in srgb, var(--ink) 82%, transparent); word-break: keep-all; }
+  .essay .es-pull { margin: 44px 0 4px; padding: 0 0 0 20px; border-left: 2px solid var(--ink); font: 700 clamp(20px, 2.4vw, 26px)/1.55 "Gothic A1", sans-serif; letter-spacing: -.02em; color: var(--ink); word-break: keep-all; }
+  @media (max-width: 640px), (hover: none) {
+    .books { --H: clamp(200px, 30vh, 260px); }
+    .essay { padding-top: 32px; }
+    .es-sec p { font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bk, .bk-3d, .essay { transition: none !important; } }
+
   /* the title card that opens each note */
   .ln.ttl { font-size: 1.12em; }
   .ln.ttl .ttl-by {
@@ -1263,12 +1335,18 @@
   :root[data-theme="light"] .lyr-full .inst-shade { opacity: .5; }
   @keyframes cv-shade { from { opacity: 0; } }
   .lyr-full .inst-card { position: relative; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 24px; overflow: hidden; background: #0b0b0b;
-    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(calc(1 + var(--pulse, 0) * .035));
-    transition: transform .6s cubic-bezier(.2,.8,.2,1);
+    transform: translateZ(var(--lift, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(calc(1 + var(--pulse, 0) * .035 + var(--grow, 0)));
+    transition: transform .7s cubic-bezier(.2,1.4,.4,1), box-shadow .4s ease;
     box-shadow: 0 2px 6px rgba(0,0,0,.35), 0 18px 36px -10px rgba(0,0,0,.6), 0 48px 90px -24px rgba(0,0,0,.8), 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
     animation: cv-in .95s cubic-bezier(.2,.8,.2,1) both; }
-  .lyr-full .inst-card.hot { transition: transform .12s linear; }
+  /* held or hovered: the card lifts toward the viewer, grows, tilts harder and its shadow and glow deepen */
+  .lyr-full .inst-card.hot { --lift: 40px; --grow: .1; transition: transform .14s ease-out, box-shadow .3s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,.4), 0 28px 50px -12px rgba(0,0,0,.7), 0 70px 120px -30px rgba(0,0,0,.9), 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); }
+  .lyr-full .inst-cv.hot .inst-shade { opacity: 1; transform: translateZ(-60px) translateY(10%) scale(1.15); filter: blur(36px) saturate(1.9) brightness(1.35); }
+  .lyr-full .inst-shade { transition: opacity .4s ease, transform .5s ease, filter .4s ease; }
   .lyr-full .inst-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .lyr-full .inst-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+  .lyr-full .inst-loop.on { opacity: 1; }
   .lyr-full .inst-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(255,255,255,.25); pointer-events: none; }
   .lyr-full .inst-cv { touch-action: none; -webkit-tap-highlight-color: transparent; }
   @keyframes cv-in { from { opacity: 0; rotate: y -180deg; scale: .7; } 60% { opacity: 1; } to { opacity: 1; rotate: y 0deg; scale: 1; } }

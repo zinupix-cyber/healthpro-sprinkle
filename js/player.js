@@ -614,6 +614,19 @@
         + '<p class="inst-t"></p><p class="inst-s"></p><p class="inst-d"></p>';
       const cv = w.querySelector('.inst-cv'), card = w.querySelector('.inst-card');
       w.querySelector('.inst-card img').addEventListener('error', () => cv.remove());
+      // a song with a moving cover plays a short silent loop of its motion over the still
+      if (s.loop && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const v = document.createElement('video');
+        v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
+        v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+        v.className = 'inst-loop'; v.src = 'images/covers/' + s.id + '.mp4';
+        v.addEventListener('playing', () => v.classList.add('on'));
+        v.addEventListener('error', () => v.remove());
+        card.appendChild(v);
+        // start it once it is in the page (and again when it can play), since a detached video won't autoplay
+        const go = () => { if (v.isConnected && v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
+        v.addEventListener('canplay', go); requestAnimationFrame(go); setTimeout(go, 400);
+      }
       // mouse: the card follows the cursor; touch: it follows the finger while pressed, then springs back
       let touching = false;
       cv.addEventListener('pointerdown', e => {
@@ -627,11 +640,11 @@
       function tilt(e) {
         const r = cv.getBoundingClientRect();
         const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
-        card.style.setProperty('--ry', ((x - 0.5) * 40).toFixed(1) + 'deg');
-        card.style.setProperty('--rx', ((0.5 - y) * 32).toFixed(1) + 'deg');
-        card.classList.add('hot');
+        card.style.setProperty('--ry', ((x - 0.5) * 56).toFixed(1) + 'deg');
+        card.style.setProperty('--rx', ((0.5 - y) * 44).toFixed(1) + 'deg');
+        card.classList.add('hot'); cv.classList.add('hot');
       }
-      function untilt() { ['--rx', '--ry'].forEach(k => card.style.removeProperty(k)); card.classList.remove('hot'); }
+      function untilt() { ['--rx', '--ry'].forEach(k => card.style.removeProperty(k)); card.classList.remove('hot'); cv.classList.remove('hot'); }
       cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') untilt(); });
       letters(w.querySelector('.inst-t'), pick(s.title));
       w.querySelector('.inst-s').textContent = s.artist || '';

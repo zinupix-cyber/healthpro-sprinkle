@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=Gothic+A1:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261214n">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=Gothic+A1:wght@400;500;700;800&family=Fraunces:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261214za">
 </head>
 <body>
 <canvas id="c" aria-label="중력에 따라 쏟아지는 스프링클 파티클"></canvas>
@@ -31,7 +31,7 @@
         <a href="#experience" data-ko='<span class="n">02</span>경력<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg>'><span class="n">02</span>Experience<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg></a>
         <a href="#recognition" data-ko='<span class="n">03</span>수상 · 특허<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg>'><span class="n">03</span>Honors<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg></a>
         <a href="#contact" data-ko='<span class="n">04</span>연락처<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg>'><span class="n">04</span>Contact<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg></a>
-        <a href="#note" data-ko='<span class="n">05</span>노트<span class="nbadge" data-note-count></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg>'><span class="n">05</span>Note<span class="nbadge" data-note-count></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg></a>
+        <a href="#note" data-ko='<span class="n">05</span>노트 &amp; 책<span class="nbadge" data-note-count></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg>'><span class="n">05</span>Note &amp; Books<span class="nbadge" data-note-count></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg></a>
       </nav>
       <nav class="effects rv" aria-label="모션 효과">
         <button type="button" class="fx" data-fx="sprinkle" aria-current="true" data-ko='<span class="fx-num">01</span>스프링클'><span class="fx-num">01</span>Sprinkles</button>
@@ -162,8 +162,13 @@
   <section class="view view-note" data-view="note" data-mode="index" aria-label="Note" hidden>
     <div class="col body note-index">
       <a class="back rv" href="#home">&larr; Steve Choo</a>
-      <h2 class="display page-title split" tabindex="-1" data-ko="노트">Note</h2>
+      <h2 class="display page-title split" tabindex="-1" data-ko="노트 &amp; 책">Note &amp; Books</h2>
+      <div class="nb-tabs rv" role="tablist" aria-label="Note &amp; Books">
+        <a class="nb-tab on" href="#note" role="tab" data-tab="note" aria-selected="true" data-ko="노트">Note</a>
+        <a class="nb-tab" href="#note/books" role="tab" data-tab="books" aria-selected="false" data-ko="책">Books</a>
+      </div>
       <nav class="note-list" id="noteList" aria-label="Notes"></nav>
+      <div class="books" id="books" hidden></div>
     </div>
     <div class="note-reader">
       <div class="note-bar">
@@ -287,15 +292,17 @@
 <script src="js/effects/13-shadow.js?v=20261213a"></script>
 <script src="js/effects/10-city.js?v=20261211zc"></script>
 <script src="js/app.js?v=20261211zo"></script>
-<script src="js/router.js?v=20261210h"></script>
+<script src="js/router.js?v=20261214v"></script>
 <script src="js/notes-data.js?v=20261210h"></script>
-<script src="js/note.js?v=20261210h"></script>
+<script src="js/note.js?v=20261214v"></script>
+<script src="js/books-data.js?v=20261214e"></script>
+<script src="js/books.js?v=20261214j"></script>
 <script src="js/visitor.js?v=20261210h"></script>
-<script src="js/songs-data.js?v=20261214k"></script>
+<script src="js/songs-data.js?v=20261214t"></script>
 <script src="js/beats-data.js?v=20261214b"></script>
-<script src="js/player.js?v=20261214k"></script>
+<script src="js/player.js?v=20261214u"></script>
 <script src="js/sfx.js?v=20261211zo"></script>
 <script src="js/fxinfo.js?v=20261213c"></script>
-<script src="js/analytics.js?v=20261211v"></script>
+<script src="js/analytics.js?v=20261214v"></script>
 </body>
 </html>

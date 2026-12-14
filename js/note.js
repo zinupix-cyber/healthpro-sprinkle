@@ -426,11 +426,13 @@
   function wanted() {
     const [page, id] = location.hash.slice(1).split('/');
     if (page !== 'note') return null;
+    if (id === 'books') return { mode: 'index', note: null };   // the Books tab (js/books.js)
     const n = NOTES.find(x => x.id === id);
     return n ? { mode: 'reader', note: n } : { mode: 'index', note: null };
   }
   function setTitle() {
     if (!onPage) return;
+    if (mode !== 'reader' && /^#note\/books/.test(location.hash)) return;   // books.js names the Books tab
     const t = mode === 'reader' && note ? (note.title[lang] || note.title.en) : (lang === 'ko' ? '노트' : 'Note');
     document.title = t + ' — Steve Choo';
   }

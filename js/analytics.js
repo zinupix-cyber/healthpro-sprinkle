@@ -16,6 +16,11 @@
   const PAGES = { '': 'Home', about: 'About', experience: 'Experience', recognition: 'Honors', contact: 'Contact', note: 'Note' };
   const title = () => {
     const [page, id] = location.hash.replace(/^#\/?/, '').split('/');
+    if (page === 'note' && id === 'books') {
+      const bid = location.hash.replace(/^#\/?/, '').split('/')[2];
+      const b = (window.SITE_BOOKS || []).find(x => x.id === bid);
+      return b ? 'Book: ' + (b.title.en || b.title.ko) : 'Books';
+    }
     if (page === 'note' && id) {
       const n = (window.SITE_NOTES || []).find(x => x.id === id);
       if (n) return 'Note: ' + (n.title.en || n.title.ko || id);
