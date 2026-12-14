@@ -900,6 +900,23 @@
     .fxsw { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
     .mp { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
     .visits { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 60px) !important; }
+    /* home sideways: name on top, then the page links on the left and the effect list beside them,
+       so nothing runs down under the option button or the music bar */
+    .view-home .col { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 5vw; align-items: start; max-width: none; }
+    .view-home .display, .view-home .role { grid-column: 1 / -1; }
+    .view-home .pages { grid-column: 1; }
+    .view-home .effects { grid-column: 2; margin-top: 2px; max-width: none; align-self: start; }
+    /* the music full view sideways: a smaller cover and the words kept between the top bar and the controls */
+    .lyr-full .inst { padding: calc(env(safe-area-inset-top, 0px) + 58px) 0 calc(env(safe-area-inset-bottom, 0px) + 64px); }
+    .lyr-full .inst-cv { width: min(17vh, 92px); margin-bottom: 10px; }
+    .lyr-full .inst-card, .lyr-full .inst-shade { border-radius: 16px; }
+    .lyr-full .inst-t { font-size: min(5vw, 11vh); }
+    .lyr-full .inst-d { margin-top: 8px; font-size: 12px; }
+  }
+  /* the smallest phones sideways: the cover and title only */
+  @media (max-height: 340px) and (orientation: landscape) {
+    .lyr-full .inst-d { display: none; }
+    .lyr-full .inst-cv { width: 15vh; }
   }
 
   /* ---------- floating music player ---------- */
