@@ -301,5 +301,125 @@ window.SITE_BOOKS = [
         ]
       }
     }
+  },
+  {
+    id: 'eight-words',
+    title: { ko: '여덟 단어', en: 'Eight Words' },
+    author: { ko: '박웅현', en: 'Park Woong-hyun' },
+    year: 2013,
+    tag: { ko: '인문 에세이 · 삶의 태도 · 북하우스', en: 'Humanities essays · Attitude to life · Bookhouse' },
+    cover: { motif: 'eight', bg: '#e6c35a', bg2: '#d3a93c', ink: '#211c15', accent: '#fbf6ea' },
+    essay: {
+      ko: {
+        lead: '인생을 대하는 자세를 여덟 개의 단어로 정리한 책입니다. 정답을 주는 대신, 각자의 답을 찾을 때 붙잡을 기준을 건넵니다.',
+        pull: '남의 기준이 아니라 내 안의 기준으로 나를 존중할 때, 비로소 나다운 선택을 할 수 있다.',
+        sections: [
+          { h: '책에 대하여', p: [
+            '광고인 박웅현이 젊은 사람들과 나눈 강연을 엮은 책입니다. 『책은 도끼다』에서 읽는 법을 이야기했다면, 이 책에서는 그 읽기가 삶의 태도로 이어지는 방식을 이야기합니다.',
+            '여덟 단어는 자존, 본질, 고전, 견(見), 현재, 권위, 소통, 인생입니다. 단어마다 그가 아끼는 책과 그림, 광고 현장의 경험이 함께 놓입니다.'
+          ] },
+          { h: '자존, 그리고 본질', p: [
+            '첫 단어는 자존입니다. 기준점을 밖에 두지 말고 내 안에 두라는 것, 남과 비교하는 순간 나는 늘 부족해진다는 것입니다.',
+            '본질은 그 자존을 지키는 방법처럼 읽힙니다. 유행처럼 변하는 것들 사이에서 변하지 않는 것을 붙잡는 일, 무엇이 핵심인지 끊임없이 묻는 일입니다.'
+          ] },
+          { h: '보는 법, 지금을 사는 법', p: [
+            '그는 견(見)을 시간을 들여 깊이 보는 일이라고 설명합니다. 많이 보는 것보다 제대로 보는 것이, 익숙한 풍경에서 새로운 것을 발견하게 한다고.',
+            '현재는 지금 이 순간에 충실하라는 단어입니다. 미래를 위해 오늘을 담보로 잡지 말고, 오늘의 점들이 나중에 이어진다고 믿으며 지금을 살라는 것입니다.'
+          ] },
+          { h: '디자이너로서 다시 읽기', p: [
+            '본질과 견은 그대로 디자인의 언어입니다. 화면을 꾸미기 전에 이 서비스가 해결하려는 문제가 무엇인지 묻고, 익숙한 사용 흐름을 처음 보는 사람의 눈으로 다시 보는 것.',
+            '권위에 대한 이야기도 남습니다. 직급이나 유명한 사례보다 근거와 맥락을 먼저 보라는 것. 리뷰 자리에서 가장 지키기 어렵고, 그래서 가장 중요한 태도입니다.'
+          ] },
+          { h: '덮고 나서', p: [
+            '여덟 단어 모두를 기억하지 못해도 괜찮은 책입니다. 흔들릴 때 그중 한 단어만 떠올라도 다시 중심을 잡게 해 줍니다.'
+          ] }
+        ]
+      },
+      en: {
+        lead: 'A book that sums up an attitude to life in eight words. Instead of answers, it hands you standards to hold on to while you find your own.',
+        pull: 'Respect yourself by your own standard, not someone else’s, and only then can you make choices that are truly yours.',
+        sections: [
+          { h: 'About the book', p: [
+            'Park Woong-hyun, a Korean advertising creative, collected talks he gave to young people. If his earlier book was about how to read, this one is about how that reading turns into an attitude to life.',
+            'The eight words are self-respect, essence, classics, seeing, the present, authority, communication and life. Each comes with the books, paintings and advertising work he cares about.'
+          ] },
+          { h: 'Self-respect and essence', p: [
+            'The first word is self-respect: keep your reference point inside, not outside, because the moment you compare yourself with others you always fall short.',
+            'Essence reads like the way to protect it: holding on to what does not change among things that shift like fashion, and asking again and again what really matters.'
+          ] },
+          { h: 'How to see, how to live now', p: [
+            'He describes seeing as looking deeply and taking time. Seeing properly, more than seeing a lot, is what lets you find something new in a familiar view.',
+            'The present asks you to be faithful to this moment: not to mortgage today for the future, but to live now, trusting that today’s dots will connect later.'
+          ] },
+          { h: 'Reading it as a designer', p: [
+            'Essence and seeing are the language of design itself: asking what problem a service is solving before dressing up the screen, and looking at a familiar flow through the eyes of someone seeing it for the first time.',
+            'His words on authority stay with me too: look at evidence and context before titles or famous examples. It is the hardest attitude to keep in a review, and so the most important.'
+          ] },
+          { h: 'After the last page', p: [
+            'You do not need to remember all eight words. When you are shaken, recalling just one of them is enough to find your centre again.'
+          ] }
+        ]
+      }
+    }
+  },
+  {
+    id: 'originals',
+    title: { ko: '오리지널스', en: 'Originals' },
+    author: { ko: '애덤 그랜트', en: 'Adam Grant' },
+    year: 2016,
+    tag: { ko: '비즈니스 · 창의성 · 한국경제신문', en: 'Business · Creativity · Viking' },
+    cover: { motif: 'odd', bg: '#2c40a8', bg2: '#1c2a78', ink: '#f2efe6', accent: '#ffcf3f' },
+    essay: {
+      ko: {
+        lead: '세상을 바꾸는 사람은 처음부터 남다른 천재이거나 모든 것을 거는 모험가일 거라고 생각하기 쉽습니다. 이 책은 그 믿음을 하나씩 뒤집습니다.',
+        pull: '독창성은 타고나는 재능이 아니라, 익숙한 것을 처음 보는 것처럼 다시 바라보는 선택에서 시작된다.',
+        sections: [
+          { h: '책에 대하여', p: [
+            '조직심리학자 애덤 그랜트가 기존의 방식을 거스르며 새로운 것을 만든 사람들을 연구한 책입니다. 아이디어를 떠올리는 법보다, 그것을 알아보고 말하고 실현하는 과정을 다룹니다.',
+            '기업가와 예술가, 사회 운동가의 사례와 연구를 오가며, 독창적인 사람들이 실제로는 생각보다 평범하게, 그리고 신중하게 움직였다는 사실을 보여 줍니다.'
+          ] },
+          { h: '모험가가 아닌 독창가', p: [
+            '그랜트는 많은 독창가들이 한쪽에서 위험을 감수하는 대신 다른 쪽에서는 안정을 지켰다고 말합니다. 본업을 유지한 채 새 사업을 시작한 창업가들처럼, 위험을 균형 있게 나누는 것이 오히려 더 과감한 시도를 가능하게 한다는 것입니다.',
+            '그는 익숙한 것을 낯설게 보는 감각을 뷔자데(vuja de)라고 부릅니다. 데자뷔의 반대, 여러 번 본 것을 처음 보는 것처럼 보는 능력입니다.'
+          ] },
+          { h: '양이 질을 만든다', p: [
+            '위대한 작품을 남긴 사람들은 대부분 엄청나게 많은 작품을 남긴 사람들이기도 했습니다. 무엇이 통할지 미리 알 수 없으니, 많이 만들어야 좋은 것이 나올 확률도 높아진다는 것입니다.',
+            '적당한 미루기가 창의성을 돕는다는 이야기도 흥미롭습니다. 일을 바로 끝내지 않고 잠시 열어 두면, 그 사이 생각이 더 다양한 방향으로 자란다고 합니다.'
+          ] },
+          { h: '디자이너로서 다시 읽기', p: [
+            '시안을 하나만 깊게 파기보다 여러 개를 빠르게 만들어 보는 습관, 그리고 그중 무엇이 좋은지 판단할 때 나 자신보다 동료의 눈을 믿으라는 조언이 와닿았습니다. 만든 사람은 자기 아이디어를 과대평가하기 쉽기 때문입니다.',
+            '새로운 제안을 할 때 약점을 먼저 꺼내 놓으라는 이야기도 남습니다. 방어 대신 신뢰를 얻는 방식이고, 리뷰 자리에서 실제로 대화의 결이 달라집니다.'
+          ] },
+          { h: '덮고 나서', p: [
+            '독창성을 특별한 사람의 것이 아니라 연습할 수 있는 태도로 바꿔 놓는 책입니다. 오늘 익숙하게 지나친 것 하나를 처음 보는 것처럼 다시 보게 합니다.'
+          ] }
+        ]
+      },
+      en: {
+        lead: 'It is easy to think the people who change the world are born geniuses or reckless risk-takers. This book overturns those beliefs one by one.',
+        pull: 'Originality is not an inborn talent; it starts with choosing to look at the familiar as if for the first time.',
+        sections: [
+          { h: 'About the book', p: [
+            'Organisational psychologist Adam Grant studies people who went against the grain to create something new. The book is less about coming up with ideas than about recognising them, voicing them and making them real.',
+            'Moving between entrepreneurs, artists and activists, case studies and research, it shows that original people often moved more ordinarily, and more cautiously, than we imagine.'
+          ] },
+          { h: 'Originals, not gamblers', p: [
+            'Grant argues that many originals took risks in one area while keeping things safe in another. Like founders who kept their day jobs while starting a business, balancing risk is what makes bolder attempts possible.',
+            'He calls the sense of seeing the familiar as strange vuja de: the opposite of déjà vu, seeing something you have seen many times as if for the first time.'
+          ] },
+          { h: 'Quantity makes quality', p: [
+            'Those who left great work behind were mostly those who left a great deal of work. Since you cannot know in advance what will land, making more raises the odds of making something good.',
+            'His point that a little procrastination can help creativity is intriguing too: leave a task open instead of finishing it at once, and your thinking grows in more directions.'
+          ] },
+          { h: 'Reading it as a designer', p: [
+            'The habit of making many options quickly rather than digging into one, and of trusting peers’ eyes over your own when judging them, struck home. Makers tend to overrate their own ideas.',
+            'So did the advice to open a new proposal with its weaknesses. It earns trust instead of defensiveness, and in a review it genuinely changes the tone of the conversation.'
+          ] },
+          { h: 'After the last page', p: [
+            'It turns originality from something for special people into an attitude you can practise. It makes you look again, as if for the first time, at one thing you walked past today.'
+          ] }
+        ]
+      }
+    }
   }
 ];

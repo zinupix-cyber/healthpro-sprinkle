@@ -99,6 +99,27 @@
         <radialGradient id="dmgl" cx="0.25" cy="0.86" r="0.3"><stop offset="0" stop-color="${c.accent}" stop-opacity=".45"/><stop offset="1" stop-color="${c.accent}" stop-opacity="0"/></radialGradient></defs>
         <rect width="200" height="300" fill="url(#dmbg)"/><rect width="200" height="300" fill="url(#dmgl)"/>
         <path d="M12 262.6 H188" stroke="${c.ink}" stroke-opacity=".35" stroke-width=".8"/>${out}`;
+    },
+    // a figure eight drawn as one line, eight points resting on it; one of them lit
+    eight: c => {
+      const cx = 100, r = 34, y1 = 160, y2 = 228;
+      const pts = [[0, y1, -1], [Math.PI / 2, y1, -1], [Math.PI, y1, -1], [Math.PI * 1.5, y1, -1], [0, y2, 1], [Math.PI / 2, y2, 1], [Math.PI, y2, 1], [Math.PI * 1.5, y2, 1]]
+        .map(([a, y], k) => `<circle cx="${(cx + r * Math.cos(a + .4)).toFixed(1)}" cy="${(y + r * Math.sin(a + .4)).toFixed(1)}" r="${k === 5 ? 5.5 : 3.4}" fill="${k === 5 ? c.accent : c.ink}"${k === 5 ? ` stroke="${c.ink}" stroke-width="1.2"` : ''}/>`).join('');
+      return `<defs><linearGradient id="egbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.bg}"/><stop offset="1" stop-color="${c.bg2}"/></linearGradient></defs>
+        <rect width="200" height="300" fill="url(#egbg)"/>
+        <circle cx="${cx}" cy="${y1}" r="${r}" fill="none" stroke="${c.ink}" stroke-width="1.6"/>
+        <circle cx="${cx}" cy="${y2}" r="${r}" fill="none" stroke="${c.ink}" stroke-width="1.6"/>${pts}`;
+    },
+    // a field of identical strokes all leaning the same way; one stands upright in another colour
+    odd: c => {
+      let g = '';
+      for (let r = 0; r < 9; r++) for (let q = 0; q < 7; q++) {
+        const x = 28 + q * 24, y = 112 + r * 19, odd = r === 5 && q === 4;
+        g += odd ? `<path d="M${x} ${y - 8} V${y + 8}" stroke="${c.accent}" stroke-width="3.2" stroke-linecap="round"/>`
+                 : `<path d="M${x - 4} ${y + 6} L${x + 4} ${y - 6}" stroke="${c.ink}" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>`;
+      }
+      return `<defs><linearGradient id="odbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.bg}"/><stop offset="1" stop-color="${c.bg2}"/></linearGradient></defs>
+        <rect width="200" height="300" fill="url(#odbg)"/>${g}`;
     }
   };
   // the real cover when one is given (cover.img: a path or { ko, en }), else the drawn one
@@ -142,7 +163,7 @@
       el.style.setProperty('--bg', c.bg); el.style.setProperty('--ink', c.ink); el.style.setProperty('--ac', c.accent);
       el.style.setProperty('--k', i);
       // the spine title shrinks to fit: a rough length of the title in ems
-      const tt = L(b.title), em = lang === 'ko' ? [...tt].reduce((n, ch) => n + (ch === ' ' ? .35 : 1), 0) : tt.length * .6;
+      const tt = L(b.title), em = lang === 'ko' ? [...tt].reduce((n, ch) => n + (ch === ' ' ? .35 : 1), 0) : tt.length * .68;
       el.style.setProperty('--sl', Math.max(1, em).toFixed(2));
       el.setAttribute('aria-label', L(b.title) + ' — ' + L(b.author));
       el.innerHTML = `<span class="bk-3d"><span class="bk-spine"><span class="bk-st">${esc(L(b.title))}</span><span class="bk-sa">${esc(L(b.author))}</span><span class="bk-sm">SC</span></span>
