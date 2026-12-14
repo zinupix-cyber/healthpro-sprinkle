@@ -193,6 +193,7 @@
       <div class="shelf-wrap rv">
         <div class="shelf" role="listbox" aria-label="${lang === 'ko' ? '책장' : 'Bookshelf'}"></div>
       </div>
+      <div class="es-stick" aria-hidden="true"><div class="es-stick-bar"><span class="es-stick-t"></span></div></div>
       <article class="essay" aria-live="polite"></article>`;
     const shelf = box.querySelector('.shelf');
     box.style.setProperty('--n', BOOKS.length);
@@ -264,7 +265,7 @@
   function bleed() {
     const v = view.getBoundingClientRect(), r = box.getBoundingClientRect();
     if (!r.width) return;
-    const b = Math.max(0, Math.round(v.left + view.clientWidth - r.right)) + 'px';
+    const b = Math.max(0, Math.round(v.left + view.clientWidth - (parseFloat(getComputedStyle(view).paddingRight) || 0) - r.right)) + 'px';
     if (box.style.getPropertyValue('--bleed') !== b) box.style.setProperty('--bleed', b);
   }
   function edges() {
@@ -274,6 +275,23 @@
     const max = shelf.scrollWidth - shelf.clientWidth;
     wrap.classList.toggle('fade-l', max > 2 && shelf.scrollLeft > 2);
     wrap.classList.toggle('fade-r', max > 2 && shelf.scrollLeft < max - 2);
+  }
+  // once the essay's title scrolls up out of view, a slim bar holding just the title stays pinned to the top
+  let io = null;
+  function stickOff() { if (io) io.disconnect(); const bar = box.querySelector('.es-stick'); if (bar) bar.classList.remove('on'); }
+  function watchTitle(art) {
+    const t = art.querySelector('.es-title'), bar = box.querySelector('.es-stick');
+    if (!t || !bar || !('IntersectionObserver' in window)) return;
+    bar.querySelector('.es-stick-t').textContent = t.textContent;
+    if (!bar.dataset.bound) {
+      bar.dataset.bound = '1';
+      bar.addEventListener('click', () => view.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));   // back to the top of the page
+    }
+    if (!io) io = new IntersectionObserver(([e]) => {
+      const top = e.rootBounds ? e.rootBounds.top : 0;
+      box.querySelector('.es-stick').classList.toggle('on', !e.isIntersecting && e.boundingClientRect.bottom <= top + 1);
+    }, { root: view, rootMargin: '-76px 0px 0px 0px', threshold: 0 });
+    io.disconnect(); io.observe(t);
   }
   function select(i, animate) {
     cur = i < 0 || !BOOKS.length ? -1 : Math.min(BOOKS.length - 1, i);
@@ -285,6 +303,7 @@
     centre();
     const art = box.querySelector('.essay');
     if (cur < 0) {   // every book back on the shelf: no essay
+      stickOff();
       art.classList.remove('in'); setTimeout(() => { if (cur < 0) art.innerHTML = ''; }, 500);
       return;
     }
@@ -299,6 +318,7 @@
         <p class="es-lead">${esc(e.lead)}</p>
         ${e.sections.map((s, k) => `<section class="es-sec"><h4><span>${String(k + 1).padStart(2, '0')}</span>${esc(s.h)}</h4>${s.p.map(p => `<p>${esc(p)}</p>`).join('')}</section>${k === 1 && e.pull ? `<blockquote class="es-pull">${esc(e.pull)}</blockquote>` : ''}`).join('')}`;
       art.querySelector('.es-share').addEventListener('click', () => share(b));
+      watchTitle(art);
       void art.offsetWidth; art.classList.add('in');
     };
     if (animate) setTimeout(fill, 260); else fill();
@@ -333,6 +353,14 @@
     document.title = (tab === 'books' ? (lang === 'ko' ? '책' : 'Books') : (lang === 'ko' ? '노트' : 'Note')) + ' — Steve Choo';
   }
   // the Books tab opens on a closed shelf: every book spine-out until one is picked
+  // the count chips on the two tabs (the tab labels are re-written on a language switch, so refill then)
+  const counts = () => document.querySelectorAll('.nb-count').forEach(c => {
+    const n = c.dataset.count === 'books' ? BOOKS.length : (window.SITE_NOTES || []).length;
+    c.textContent = n;
+    c.setAttribute('aria-label', c.dataset.count === 'books' ? (lang === 'ko' ? n + '권' : n + ' books') : (lang === 'ko' ? n + '개' : n + ' notes'));
+  });
+  counts();
+  window.addEventListener('langchange', () => setTimeout(counts, 0));
   window.addEventListener('hashchange', () => apply(want(), true));
   window.addEventListener('pagechange', e => { if (e.detail === 'note') setTimeout(() => apply(want(), true), 0); });
   window.addEventListener('langchange', e => {

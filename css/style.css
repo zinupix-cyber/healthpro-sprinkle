@@ -281,6 +281,9 @@
   .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .view-note[data-mode="reader"] { overflow: hidden; padding: 0; }
   .view-note[data-mode="reader"] .note-index, .view-note[data-mode="index"] .note-reader { display: none; }
+  /* Note & Books: the column runs to the same gutter on the right as on the left */
+  .view.view-note .note-index { max-width: none; padding-right: 0; }
+  .view-note .note-list, .view-note .books { max-width: none; }
   .note-list { display: flex; flex-direction: column; align-items: stretch; max-width: 58rem; border-bottom: 1px solid var(--line); }
   .note-item {
     display: grid;
@@ -319,6 +322,13 @@
   .nb-tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
   .nb-tab:hover, .nb-tab.on { color: var(--ink); }
   .nb-tab.on::after { transform: none; }
+  /* how many notes / books each tab holds, as a small chip */
+  .nb-tab { display: inline-flex; align-items: center; gap: 7px; }
+  .nb-count { min-width: 1.75em; height: 1.75em; padding: 0 .5em; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 999px; background: color-mix(in srgb, var(--ink) 12%, transparent); color: inherit;
+    font: 600 10px/1 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: 0; font-variant-numeric: tabular-nums; transition: background .2s ease, color .2s ease; }
+  .nb-tab.on .nb-count { background: var(--ink); color: var(--bg); }
+  .nb-count:empty { display: none; }
   .nb-tab:focus-visible { outline: 2px solid #2F6FE0; outline-offset: 4px; }
   .view-note[data-tab="books"] .note-list { display: none; }
 
@@ -327,7 +337,7 @@
   /* --HB: the shelf's book height. books away from the open one shrink by --sc, drawn with a
      transform (no re-layout or re-raster of the covers) and pulled together with negative margins */
   .books { --HB: clamp(230px, 36vh, 320px); max-width: 58rem; }
-  /* the shelf runs out to the right edge of the screen (--bleed: the gap from the column to that edge, set by js/books.js) */
+  /* the shelf runs out to the page's right gutter (--bleed: the gap from the column to that gutter, set by js/books.js) */
   .shelf-wrap { position: relative; padding: 18px 0 0; margin-bottom: 8px; margin-right: calc(var(--bleed, 0px) * -1); contain: layout; }
   .shelf { display: flex; align-items: flex-end; gap: 2px; min-height: calc(var(--HB) + 28px); padding: 12px 4px 0; overflow-x: auto; overflow-y: visible;
     scrollbar-width: none; perspective: 1500px; perspective-origin: 50% 40%; border-bottom: 1px solid var(--line); }
@@ -336,6 +346,12 @@
      out at an edge that has more books beyond it */
   .shelf { scroll-snap-type: x proximity; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
   .bk { scroll-snap-align: center; }
+  /* a soft reflection of the books on a glossy shelf (where the browser can reflect: Chrome, Safari, Edge) */
+  @supports (-webkit-box-reflect: below) {
+    .books { --rf: .26; }
+    .shelf { -webkit-box-reflect: below 0 linear-gradient(to bottom, transparent 0, transparent calc(100% - var(--HB) * var(--rf)), rgba(255,255,255,.22) 100%); margin-bottom: calc(var(--HB) * var(--rf)); }
+    .books .essay { padding-top: 6px; }
+  }
   .shelf-wrap.fade-l, .shelf-wrap.fade-r { --fl: 0px; --fr: 0px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); }
   .shelf-wrap.fade-l { --fl: 28px; }
   .shelf-wrap.fade-r { --fr: 28px; }
@@ -371,6 +387,22 @@
     background: repeating-linear-gradient(90deg, #f3efe6 0 2px, #e2dccf 2px 3px); }
 
   /* ---------- Books: the reading essay ---------- */
+  /* the pinned title bar: zero height in the flow, the bar itself hangs from the top edge of the page */
+  /* sticky offsets count from inside the page's top padding, so pull it back up by that padding */
+  .es-stick { --g: 40px; --pt: calc(env(safe-area-inset-top, 0px) + 40px); position: sticky; top: calc(var(--pt) * -1); height: 0; z-index: 4; }
+  .es-stick-bar { position: absolute; top: 0; left: calc(var(--g) * -1); right: calc(var(--g) * -1);
+    /* as tall as the language / theme buttons plus the same 20px above and below them, so the title sits on their centre line */
+    display: flex; align-items: center; height: 40px; box-sizing: content-box;
+    padding: calc(env(safe-area-inset-top, 0px) + 20px) calc(var(--g) + 116px) 20px var(--g);
+    /* frosted glass: see-through with a blur of what scrolls beneath */
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+    cursor: pointer;
+    opacity: 0; transform: translateY(-100%); pointer-events: none; transition: opacity .3s ease, transform .4s cubic-bezier(.2,.8,.2,1); }
+  @media (max-height: 500px) and (orientation: landscape) { .books .es-stick { --g: 22px; --pt: calc(env(safe-area-inset-top, 0px) + 16px); } .books .es-stick-bar { padding: calc(env(safe-area-inset-top, 0px) + 12px) calc(var(--g) + 130px) 12px calc(env(safe-area-inset-left, 0px) + 22px); } }
+  .es-stick.on .es-stick-bar { opacity: 1; transform: none; pointer-events: auto; }
+  .es-stick-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 17px/1.2 "Archivo Black", "Gothic A1", sans-serif; letter-spacing: -.01em; color: var(--ink); }
+  html[lang="ko"] .es-stick-t { font-family: "Gothic A1", sans-serif; font-weight: 800; letter-spacing: -.03em; }
   .essay { max-width: 40rem; padding: 44px 0 40px; opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
   .essay.in { opacity: 1; transform: none; }
   .es-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
@@ -395,6 +427,7 @@
     .shelf-wrap { padding-top: 0; }
     .shelf { min-height: calc(var(--HB) + 14px); padding-top: 8px; }
     .essay { padding-top: 32px; }
+    .es-stick { --g: 22px; --pt: calc(env(safe-area-inset-top, 0px) + 24px); }
     .es-sec p { font-size: 15px; }
   }
   @media (prefers-reduced-motion: reduce) { .bk, .bk-3d, .essay { transition: none !important; } }
