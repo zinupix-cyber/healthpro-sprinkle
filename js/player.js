@@ -606,7 +606,23 @@
     const s = SONGS[cur]; full.innerHTML = ''; fullRows = []; fullAt = -1;
     if (isInst(cur)) { // no words: the title rests in the middle while the motion keeps time with the music
       const w = document.createElement('div'); w.className = 'inst';
-      w.innerHTML = '<p class="inst-t"></p><p class="inst-s"></p>';
+      // the cover: a still of the song's own motion, held like a card that rocks gently in 3D,
+      // tilts toward the cursor with a moving glare, and flips in when the song changes
+      w.innerHTML = '<div class="inst-cv" aria-hidden="true"><div class="inst-rock">'
+        + '<img class="inst-shade" alt="" decoding="async" src="images/covers/' + s.id + '.webp"><div class="inst-card">'
+        + '<img alt="" decoding="async" src="images/covers/' + s.id + '.webp"><i class="inst-glare"></i></div></div></div>'
+        + '<p class="inst-t"></p><p class="inst-s"></p>';
+      const cv = w.querySelector('.inst-cv'), card = w.querySelector('.inst-card');
+      w.querySelector('.inst-card img').addEventListener('error', () => cv.remove());
+      cv.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        card.style.setProperty('--ry', ((x - 0.5) * 40).toFixed(1) + 'deg');
+        card.style.setProperty('--rx', ((0.5 - y) * 32).toFixed(1) + 'deg');
+        card.style.setProperty('--gx', (x * 100).toFixed(0) + '%'); card.style.setProperty('--gy', (y * 100).toFixed(0) + '%');
+        card.classList.add('hot');
+      });
+      cv.addEventListener('pointerleave', () => { ['--rx', '--ry', '--gx', '--gy'].forEach(k => card.style.removeProperty(k)); card.classList.remove('hot'); });
       letters(w.querySelector('.inst-t'), pick(s.title));
       w.querySelector('.inst-s').textContent = s.artist || '';
       if (fswDir) { w.classList.add(fswDir > 0 ? 'sw-in-r' : 'sw-in-l'); fswDir = 0; }

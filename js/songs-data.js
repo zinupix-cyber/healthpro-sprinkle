@@ -233,5 +233,13 @@ window.SITE_SONGS = [
     src: 'audio/songs/beneath-the-surface-tide.mp3',
     dur: '2:52',
     lyrics: [] // instrumental
+  },
+  {
+    id: 'glass-and-velvet',
+    title: { ko: 'Glass and Velvet', en: 'Glass and Velvet' },
+    artist: 'Steve Choo',
+    src: 'audio/songs/glass-and-velvet.mp3',
+    dur: '2:38',
+    lyrics: [] // instrumental
   }
 ];
