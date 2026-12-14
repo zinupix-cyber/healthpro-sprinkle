@@ -131,9 +131,6 @@
     box.innerHTML = `
       <div class="shelf-wrap rv">
         <div class="shelf" role="listbox" aria-label="${lang === 'ko' ? '책장' : 'Bookshelf'}"></div>
-        <div class="shelf-cap"><button type="button" class="shelf-nav" data-d="-1" aria-label="${lang === 'ko' ? '이전 책' : 'Previous book'}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
-          <p class="shelf-now" aria-live="polite"></p>
-          <button type="button" class="shelf-nav" data-d="1" aria-label="${lang === 'ko' ? '다음 책' : 'Next book'}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div>
       </div>
       <article class="essay" aria-live="polite"></article>`;
     const shelf = box.querySelector('.shelf');
@@ -157,7 +154,6 @@
       el.addEventListener('click', () => { location.hash = i === cur ? 'note/books' : 'note/books/' + b.id; });
       shelf.appendChild(el);
     });
-    box.querySelectorAll('.shelf-nav').forEach(n => n.addEventListener('click', () => step(+n.dataset.d)));
     built = true;
   }
   function step(d) {
@@ -167,16 +163,17 @@
   }
   function select(i, animate) {
     cur = i < 0 || !BOOKS.length ? -1 : Math.min(BOOKS.length - 1, i);
-    box.querySelectorAll('.bk').forEach((el, k) => { el.classList.toggle('open', k === cur); el.setAttribute('aria-selected', String(k === cur)); });
-    box.querySelectorAll('.shelf-nav').forEach(n => { n.hidden = BOOKS.length < 2; });
+    // the open book at full size; its neighbours step down in scale the further away they stand
+    box.querySelectorAll('.bk').forEach((el, k) => {
+      el.classList.toggle('open', k === cur); el.setAttribute('aria-selected', String(k === cur));
+      el.style.setProperty('--sc', cur < 0 ? 1 : (.78 + .22 * Math.pow(.62, Math.abs(k - cur))).toFixed(3));
+    });
     const art = box.querySelector('.essay');
-    if (cur < 0) {   // every book back on the shelf: no essay, just a hint
-      box.querySelector('.shelf-now').innerHTML = `<span class="a">${lang === 'ko' ? '읽고 싶은 책을 골라 주세요' : 'Pick a book from the shelf'}</span>`;
+    if (cur < 0) {   // every book back on the shelf: no essay
       art.classList.remove('in'); setTimeout(() => { if (cur < 0) art.innerHTML = ''; }, 500);
       return;
     }
     const b = BOOKS[cur];
-    box.querySelector('.shelf-now').innerHTML = `<span class="n">${String(cur + 1).padStart(2, '0')}</span> ${esc(L(b.title))} <span class="a">${esc(L(b.author))}</span>`;
     const e = b.essay[lang] || b.essay.en;
     art.classList.remove('in');
     const fill = () => {
