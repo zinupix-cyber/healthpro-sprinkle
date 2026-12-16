@@ -453,7 +453,10 @@
   function mediaMeta() {
     if (!MS || cur < 0 || typeof MediaMetadata === 'undefined') return;
     const s = SONGS[cur];
-    try { MS.metadata = new MediaMetadata({ title: s.title.en || pick(s.title), artist: s.artist || 'Steve Choo', album: 'Steve Choo' }); } catch (e) {}
+    // the song's cover on the lock screen, notification shade and watch (jpg: the format every system's
+    // now-playing view reads; images/covers/<id>.jpg sits beside the .webp the player itself shows)
+    const art = s.loop || s.desc ? [{ src: new URL('images/covers/' + s.id + '.jpg', location.href).href, sizes: '512x512', type: 'image/jpeg' }] : [];
+    try { MS.metadata = new MediaMetadata({ title: s.title.en || pick(s.title), artist: s.artist || 'Steve Choo', album: 'Steve Choo', artwork: art }); } catch (e) {}
   }
   function mediaPos() {
     if (!MS || !MS.setPositionState || !audio.duration || !isFinite(audio.duration)) return;
