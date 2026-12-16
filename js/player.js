@@ -469,8 +469,9 @@
     on('nexttrack', () => nextTrack(true));
     on('previoustrack', () => prevTrack(true));
     on('seekto', d => { if (d && isFinite(d.seekTime)) { audio.currentTime = d.seekTime; mediaPos(); } });
-    on('seekbackward', d => { audio.currentTime = Math.max(0, audio.currentTime - ((d && d.seekOffset) || 10)); mediaPos(); });
-    on('seekforward', d => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + ((d && d.seekOffset) || 10)); mediaPos(); });
+    // no 10-second skip buttons: iPhone shows those in place of previous / next whenever they are offered,
+    // and moving between songs is what the lock screen and watch controls should do here
+    on('seekbackward', null); on('seekforward', null);
     audio.addEventListener('play', () => { MS.playbackState = 'playing'; mediaPos(); });
     audio.addEventListener('pause', () => { MS.playbackState = 'paused'; mediaPos(); });
     ['loadedmetadata', 'seeked', 'ratechange'].forEach(ev => audio.addEventListener(ev, mediaPos));
