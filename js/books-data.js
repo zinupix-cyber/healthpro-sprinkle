@@ -1,6 +1,7 @@
 // books on the shelf (Note & Books → Books). newest last; each gets a spine, a cover and a reading essay.
 // cover: the motif drawn on the front (see js/books.js), colours for the spine and cover.
 // cover.img: the real cover image, a path or { ko, en } (korean / english edition); falls back to the drawn cover.
+// cover.spine: a photo of the real spine (shown on the shelf instead of the typeset one).
 window.SITE_BOOKS = [
   {
     id: 'mans-search-for-meaning',
@@ -597,6 +598,68 @@ window.SITE_BOOKS = [
           ] },
           { h: 'After the last page', p: [
             'The book ends by asking us to see life not as a long line but as a series of dots, each one this moment. Do not postpone today for someday; live here and now in earnest, as if dancing. It makes the word courage sound a little different.'
+          ] }
+        ]
+      }
+    }
+  },
+  {
+    id: 'hundred-year-old-man',
+    title: { ko: '창문 넘어 도망친 100세 노인', en: 'The Hundred-Year-Old Man Who Climbed Out of the Window and Disappeared' },
+    author: { ko: '요나스 요나손', en: 'Jonas Jonasson' },
+    year: 2009,
+    tag: { ko: '장편소설 · 스웨덴 · 열린책들', en: 'Novel · Sweden' },
+    // the real jacket and spine, photographed from Steve's own copy
+    cover: { bg: '#8fcbd9', bg2: '#7cbccb', ink: '#141414', accent: '#d8352a',
+      img: 'images/books/hundred-year-old-man.webp', spine: 'images/books/hundred-year-old-man-spine.webp' },
+    essay: {
+      ko: {
+        lead: '백 번째 생일날, 축하 파티를 앞둔 노인이 슬리퍼 차림으로 요양원 창문을 넘어 사라집니다. 이 엉뚱한 첫 장면 하나로, 책은 한 사람의 백 년과 20세기 전체를 유쾌하게 가로지릅니다.',
+        pull: '일어날 일은 결국 일어난다. 그러니 걱정은 내려놓고, 지금 눈앞의 일을 하면 된다.',
+        sections: [
+          { h: '책에 대하여', p: [
+            '스웨덴 작가 요나스 요나손의 첫 장편소설입니다. 주인공 알란 칼손은 백 살 생일에 요양원을 빠져나와 우연히 갱단의 돈가방을 손에 넣고, 쫓고 쫓기는 소동 속에 길 위에서 새로운 동료들을 만납니다.',
+            '현재의 도주극 사이사이로 알란의 지난 백 년이 펼쳐집니다. 폭약 기술 하나로 세계 곳곳을 떠돌던 그는 뜻하지 않게 20세기의 굵직한 역사 현장마다 끼어들고, 이름만 들어도 알 만한 지도자들과 마주칩니다.'
+          ] },
+          { h: '걱정하지 않는 사람', p: [
+            '알란은 정치에도 이념에도 관심이 없습니다. 그가 원하는 건 맛있는 식사와 한 잔의 술, 그리고 쓸데없는 걱정을 하지 않는 것뿐입니다. 세상이 거창한 명분으로 들끓을 때도 그는 늘 담담하게 눈앞의 일을 합니다.',
+            '그 무심함이 오히려 그를 살아남게 합니다. 일어날 일은 일어나게 되어 있다는 태도는 체념처럼 보이지만, 실은 통제할 수 없는 것에 마음을 쓰지 않는 단단함에 가깝습니다.'
+          ] },
+          { h: '역사를 비틀어 보는 웃음', p: [
+            '전쟁과 냉전, 혁명 같은 무거운 사건들이 알란의 눈을 거치면 하나같이 우스꽝스러워집니다. 거대한 이념의 충돌도 결국 사람들의 고집과 오해, 우연이 만든 것이라는 듯이요.',
+            '작가는 역사를 가볍게 다루면서도, 그 가벼움으로 권력과 명분의 허세를 날카롭게 꼬집습니다. 웃으며 읽다가 문득 씁쓸해지는 순간들이 이 책의 진짜 매력입니다.'
+          ] },
+          { h: '디자이너로서 다시 읽기', p: [
+            '프로젝트에는 늘 통제할 수 없는 변수가 생깁니다. 일정이 바뀌고, 방향이 흔들리고, 예상 못 한 요청이 쏟아집니다. 그럴 때 알란처럼 지금 할 수 있는 다음 한 걸음에 집중하는 태도가 생각보다 큰 힘이 됩니다.',
+            '또 하나, 나이가 시작을 막지 않는다는 것. 백 살에도 창문을 넘는 사람이 있다면, 새로운 도구와 방식을 배우는 일에 늦은 때란 없을 것입니다.'
+          ] },
+          { h: '덮고 나서', p: [
+            '두꺼운 책인데도 가볍게 웃으며 끝까지 읽게 됩니다. 인생을 너무 심각하게 붙잡고 있을 때, 슬리퍼를 신고 창문을 넘는 한 노인을 떠올리게 하는 책입니다.'
+          ] }
+        ]
+      },
+      en: {
+        lead: 'On his hundredth birthday, with the party about to start, an old man climbs out of his care home window in his slippers and disappears. From that single absurd opening, the book cheerfully crosses one man’s hundred years and the whole of the twentieth century.',
+        pull: 'What will happen will happen. So set the worrying down and get on with what is in front of you.',
+        sections: [
+          { h: 'About the book', p: [
+            'This is Swedish writer Jonas Jonasson’s first novel. On his hundredth birthday Allan Karlsson slips out of his care home, ends up with a gang’s suitcase of money by chance, and picks up new companions on the road while being chased.',
+            'Between the scenes of the escape, Allan’s past century unfolds. Drifting around the world with nothing but a knack for explosives, he keeps stumbling into the great events of the twentieth century and meeting leaders whose names everyone knows.'
+          ] },
+          { h: 'A man who doesn’t worry', p: [
+            'Allan has no interest in politics or ideology. All he wants is a good meal, a drink and not to worry about things that do not need worrying about. While the world seethes with grand causes, he calmly does whatever is in front of him.',
+            'That indifference is what keeps him alive. The belief that what will happen will happen looks like resignation, but it is closer to a quiet strength: not spending your heart on what you cannot control.'
+          ] },
+          { h: 'Laughing history sideways', p: [
+            'War, the Cold War, revolutions: seen through Allan’s eyes, every heavy event turns comic, as if even great clashes of ideology were made of stubbornness, misunderstanding and chance.',
+            'Jonasson treats history lightly, and uses that lightness to puncture the swagger of power and causes. The moments when you laugh and then suddenly feel the sting are the book’s real charm.'
+          ] },
+          { h: 'Reading it as a designer', p: [
+            'Projects always bring variables you cannot control: schedules shift, direction wobbles, unexpected requests pile up. At those moments, Allan’s habit of focusing on the next step you can actually take is worth more than it seems.',
+            'And one more thing: age does not stop a beginning. If someone can climb out of a window at a hundred, it is never too late to learn new tools and ways of working.'
+          ] },
+          { h: 'After the last page', p: [
+            'It is a thick book, yet you read it to the end laughing. When you are holding life too seriously, it brings to mind an old man in slippers climbing out of a window.'
           ] }
         ]
       }

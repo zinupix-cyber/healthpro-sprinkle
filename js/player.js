@@ -464,14 +464,20 @@
   }
   if (MS) {
     const on = (k, f) => { try { MS.setActionHandler(k, f); } catch (e) {} };
-    on('play', () => { userPaused = false; audio.play().catch(() => {}); });
-    on('pause', () => { userPaused = true; audio.pause(); });
-    on('nexttrack', () => nextTrack(true));
-    on('previoustrack', () => prevTrack(true));
-    on('seekto', d => { if (d && isFinite(d.seekTime)) { audio.currentTime = d.seekTime; mediaPos(); } });
-    // no 10-second skip buttons: iPhone shows those in place of previous / next whenever they are offered,
-    // and moving between songs is what the lock screen and watch controls should do here
-    on('seekbackward', null); on('seekforward', null);
+    // Safari on iPhone only keeps buttons whose handlers are set while the song is actually playing (and
+    // forgets them when the source changes), so they are set again each time a song starts or loads
+    const bindMS = () => {
+      on('play', () => { userPaused = false; audio.play().catch(() => {}); });
+      on('pause', () => { userPaused = true; audio.pause(); });
+      on('nexttrack', () => nextTrack(true));
+      on('previoustrack', () => prevTrack(true));
+      on('seekto', d => { if (d && isFinite(d.seekTime)) { audio.currentTime = d.seekTime; mediaPos(); } });
+      // no 10-second skip buttons: iPhone shows those in place of previous / next whenever they are offered,
+      // and moving between songs is what the lock screen and watch controls should do here
+      on('seekbackward', null); on('seekforward', null);
+    };
+    bindMS();
+    ['play', 'playing', 'loadedmetadata'].forEach(ev => audio.addEventListener(ev, bindMS));
     audio.addEventListener('play', () => { MS.playbackState = 'playing'; mediaPos(); });
     audio.addEventListener('pause', () => { MS.playbackState = 'paused'; mediaPos(); });
     ['loadedmetadata', 'seeked', 'ratechange'].forEach(ev => audio.addEventListener(ev, mediaPos));

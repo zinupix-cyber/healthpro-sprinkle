@@ -210,10 +210,13 @@
       const tt = L(b.title), em = lang === 'ko' ? [...tt].reduce((n, ch) => n + (ch === ' ' ? .35 : 1), 0) : tt.length * .68;
       el.style.setProperty('--sl', Math.max(1, em).toFixed(2));
       el.setAttribute('aria-label', L(b.title) + ' — ' + L(b.author));
-      el.innerHTML = `<span class="bk-3d"><span class="bk-spine"><span class="bk-st">${esc(L(b.title))}</span><span class="bk-sa">${esc(L(b.author).split(" · ")[0])}</span><span class="bk-sm">SC</span></span>
+      const spineImg = c.spine ? `<img class="bk-simg" src="${esc(c.spine)}" alt="" loading="lazy" decoding="async">` : '';
+      el.innerHTML = `<span class="bk-3d"><span class="bk-spine${spineImg ? ' has-img' : ''}">${spineImg}<span class="bk-st">${esc(L(b.title))}</span><span class="bk-sa">${esc(L(b.author).split(" · ")[0])}</span><span class="bk-sm">SC</span></span>
         <span class="bk-cover">${coverFace(b)}<i class="bk-sheen"></i></span><span class="bk-pages"></span></span>`;
       // a click opens a book; a click on the open book closes it again
       // a missing image falls back to the drawn cover
+      const si = el.querySelector('.bk-simg');   // a missing spine photo falls back to the typeset spine
+      if (si) si.addEventListener('error', () => { si.parentNode.classList.remove('has-img'); si.remove(); }, { once: true });
       const im = el.querySelector('.bk-img');
       if (im) im.addEventListener('error', () => { im.outerHTML = coverSVG(b); }, { once: true });
       el.addEventListener('click', () => { location.hash = i === cur ? 'note/books/shelf' : 'note/books/' + b.id; });

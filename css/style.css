@@ -380,6 +380,9 @@
   .bk-sm { font: 700 calc(var(--H) * .03)/1 "IBM Plex Mono", monospace; color: var(--ac); }
   .bk-cover { left: calc((var(--S) - var(--C)) / 2); width: var(--C); transform: rotateY(90deg) translateZ(calc(var(--S) / 2)); overflow: hidden; border-radius: 2px 4px 4px 2px;
     box-shadow: 0 30px 50px -24px rgba(0,0,0,.6); }
+  /* a photographed spine fills the spine face; the typeset title stays underneath for a missing photo */
+  .bk-simg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; }
+  .bk-spine.has-img > span { visibility: hidden; }
   .bk-cover svg, .bk-img { display: block; width: 100%; height: 100%; }
   .bk-img { object-fit: cover; }
   .bk-sheen { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.28) 0, rgba(255,255,255,.12) 3%, transparent 9%, transparent 80%, rgba(255,255,255,.06) 100%); pointer-events: none; }
