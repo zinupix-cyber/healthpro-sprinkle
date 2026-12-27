@@ -9,7 +9,9 @@ window.SITE_BOOKS = [
     author: { ko: '빅터 프랭클', en: 'Viktor E. Frankl' },
     year: 1946,
     tag: { ko: '회고록 · 로고테라피', en: 'Memoir · Logotherapy' },
-    cover: { motif: 'frankl', bg: '#22303b', bg2: '#141c23', ink: '#efe7d8', accent: '#e9a35c' },
+    // the real cover and spine, photographed from Steve's own copy (the drawn 'frankl' cover stays as the fallback)
+    cover: { h: 0.914, sw: 0.487, ca: 0.714, motif: 'frankl', bg: '#26292a', bg2: '#141c23', ink: '#efe7d8', accent: '#ef8a2c',
+      img: 'images/books/mans-search-for-meaning.webp', spine: 'images/books/mans-search-for-meaning-spine.webp' },
     essay: {
       ko: {
         lead: '철조망 안에서 한 정신과 의사가 끝까지 붙든 질문은 “왜 살아야 하는가”였습니다. 이 책은 그 질문에 대한 가장 조용하고 단단한 대답입니다.',
@@ -69,7 +71,9 @@ window.SITE_BOOKS = [
     author: { ko: '글배우', en: 'Geulbaewoo' },
     year: 2019,
     tag: { ko: '에세이 · 자존감 · 21세기북스', en: 'Essays · Self-esteem · 21st Century Books' },
-    cover: { motif: 'gaze', bg: '#ebe3d5', bg2: '#d8cdbb', ink: '#2b2622', accent: '#d8664a' },
+    // the real cover and spine, photographed from Steve's own copy (the drawn 'gaze' cover stays as the fallback)
+    cover: { h: 0.911, sw: 0.378, ca: 0.633, motif: 'gaze', bg: '#3591b1', bg2: '#2a7a96', ink: '#f3d64a', accent: '#f3d64a',
+      img: 'images/books/to-me-worn-out-by-others-eyes.webp', spine: 'images/books/to-me-worn-out-by-others-eyes-spine.webp' },
     essay: {
       ko: {
         lead: '작은 말 한마디에 하루가 흔들리고, 하지도 않은 실수를 밤새 되감던 날들이 있습니다. 이 책은 그 피로가 어디서 오는지, 그리고 시선을 바깥에서 안으로 어떻게 돌려놓을 수 있는지 조용히 말해 줍니다.',
@@ -129,7 +133,7 @@ window.SITE_BOOKS = [
     author: { ko: '데일 카네기', en: 'Dale Carnegie' },
     year: 1936,
     tag: { ko: '자기계발 · 인간관계 · 커뮤니케이션', en: 'Self-help · Relationships · Communication' },
-    cover: { motif: 'meet', bg: '#1f3b35', bg2: '#13241f', ink: '#f1ead9', accent: '#e8b25a' },
+    cover: { h: 0.92, motif: 'meet', bg: '#1f3b35', bg2: '#13241f', ink: '#f1ead9', accent: '#e8b25a' },
     essay: {
       ko: {
         lead: '사람을 움직이는 기술을 다룬 책처럼 보이지만, 다 읽고 나면 남는 것은 기술이 아니라 태도입니다. 상대를 진심으로 궁금해하는 사람에게 관계는 저절로 열린다는 것.',
@@ -189,7 +193,9 @@ window.SITE_BOOKS = [
     author: { ko: '멜 로빈스', en: 'Mel Robbins' },
     year: 2024,
     tag: { ko: '자기계발 · 관계 · 비즈니스북스', en: 'Self-help · Relationships · Hay House' },
-    cover: { motif: 'release', bg: '#e4ebef', bg2: '#cfdbe2', ink: '#1d2a33', accent: '#ee9a45' },
+    // the real cover and spine, photographed from Steve's own copy (the drawn 'release' cover stays as the fallback)
+    cover: { h: 1, sw: 0.736, ca: 0.69, motif: 'release', bg: '#46b04e', bg2: '#3a9a42', ink: '#111', accent: '#f2e64a',
+      img: 'images/books/let-them.webp', spine: 'images/books/let-them-spine.webp' },
     essay: {
       ko: {
         lead: '남의 말, 남의 기분, 남의 선택을 붙잡느라 하루를 다 써 버린 날이 있습니다. 이 책은 두 단어로 그 손을 풀어 줍니다. 내버려두라, 그리고 내가 할 일을 하라.',
@@ -249,7 +255,9 @@ window.SITE_BOOKS = [
     author: { ko: '게리 켈러 · 제이 파파산', en: 'Gary Keller · Jay Papasan' },
     year: 2013,
     tag: { ko: '자기계발 · 집중 · 비즈니스북스', en: 'Self-help · Focus · Bard Press' },
-    cover: { motif: 'domino', bg: '#2a2523', bg2: '#161312', ink: '#f3ede2', accent: '#e0553f' },
+    // the real cover and spine, photographed from Steve's own copy (the drawn 'domino' cover stays as the fallback)
+    cover: { h: 0.926, sw: 0.575, ca: 0.69, motif: 'domino', bg: '#f0ece0', bg2: '#ddd8ca', ink: '#111', accent: '#c8323a',
+      img: 'images/books/the-one-thing.webp', spine: 'images/books/the-one-thing-spine.webp' },
     essay: {
       ko: {
         lead: '할 일 목록이 길어질수록 정작 중요한 일은 뒤로 밀립니다. 이 책은 그 목록을 한 줄로 줄이는 질문 하나를 건넵니다.',
@@ -309,7 +317,9 @@ window.SITE_BOOKS = [
     author: { ko: '박웅현', en: 'Park Woong-hyun' },
     year: 2013,
     tag: { ko: '인문 에세이 · 삶의 태도 · 북하우스', en: 'Humanities essays · Attitude to life · Bookhouse' },
-    cover: { motif: 'eight', bg: '#e6c35a', bg2: '#d3a93c', ink: '#211c15', accent: '#fbf6ea' },
+    // the real cover and spine, photographed from Steve's own copy (the drawn 'eight' cover stays as the fallback)
+    cover: { h: 0.887, sw: 0.586, ca: 0.667, motif: 'eight', bg: '#a4c6d2', bg2: '#3a3e3a', ink: '#211c15', accent: '#fbf6ea',
+      img: 'images/books/eight-words.webp', spine: 'images/books/eight-words-spine.webp' },
     essay: {
       ko: {
         lead: '인생을 대하는 자세를 여덟 개의 단어로 정리한 책입니다. 정답을 주는 대신, 각자의 답을 찾을 때 붙잡을 기준을 건넵니다.',
@@ -369,7 +379,9 @@ window.SITE_BOOKS = [
     author: { ko: '애덤 그랜트', en: 'Adam Grant' },
     year: 2016,
     tag: { ko: '비즈니스 · 창의성 · 한국경제신문', en: 'Business · Creativity · Viking' },
-    cover: { motif: 'odd', bg: '#2c40a8', bg2: '#1c2a78', ink: '#f2efe6', accent: '#ffcf3f' },
+    // the real cover and spine, photographed from Steve's own copy (the drawn 'odd' cover stays as the fallback)
+    cover: { h: 1, sw: 0.892, ca: 0.68, motif: 'odd', bg: '#eeeade', bg2: '#d9d4c6', ink: '#1a1a1a', accent: '#d8302a',
+      img: 'images/books/originals.webp', spine: 'images/books/originals-spine.webp' },
     essay: {
       ko: {
         lead: '세상을 바꾸는 사람은 처음부터 남다른 천재이거나 모든 것을 거는 모험가일 거라고 생각하기 쉽습니다. 이 책은 그 믿음을 하나씩 뒤집습니다.',
@@ -429,7 +441,9 @@ window.SITE_BOOKS = [
     author: { ko: '소피 엘름허스트', en: 'Sophie Elmhirst' },
     year: 2024,
     tag: { ko: '논픽션 · 실화 · 필로틱', en: 'Non-fiction · True story · Chatto & Windus' },
-    cover: { motif: 'adrift', bg: '#1a4a52', bg2: '#0c252b', ink: '#e8efe9', accent: '#f08a3c' },
+    // the real cover and spine, photographed from Steve's own copy (the drawn 'adrift' cover stays as the fallback)
+    cover: { h: 0.887, sw: 0.758, ca: 0.667, motif: 'adrift', bg: '#cfd0c9', bg2: '#0c252b', ink: '#1a1a1a', accent: '#f08a3c',
+      img: 'images/books/maurice-and-maralyn.webp', spine: 'images/books/maurice-and-maralyn-spine.webp' },
     essay: {
       ko: {
         lead: '1973년, 고래와 부딪쳐 요트를 잃은 한 부부가 작은 구명정 위에서 118일을 버텼습니다. 바다 한가운데 남은 것은 몇 개의 통조림과 서로뿐이었습니다.',
@@ -489,7 +503,9 @@ window.SITE_BOOKS = [
     author: { ko: '론다 번', en: 'Rhonda Byrne' },
     year: 2006,
     tag: { ko: '자기계발 · 끌어당김의 법칙 · 살림Biz', en: 'Self-help · Law of attraction · Atria / Beyond Words' },
-    cover: { motif: 'attract', bg: '#3a2040', bg2: '#1d1021', ink: '#f3e9dc', accent: '#f2c46b' },
+    // the real cover and spine, photographed from Steve's own copy (the drawn 'attract' cover stays as the fallback)
+    cover: { h: 0.813, sw: 0.619, ca: 0.789, motif: 'attract', bg: '#7c1820', bg2: '#5a1018', ink: '#d9b45a', accent: '#d9b45a',
+      img: 'images/books/the-secret.webp', spine: 'images/books/the-secret-spine.webp' },
     essay: {
       ko: {
         lead: '생각이 현실을 끌어당긴다는 한 문장으로 전 세계에 큰 반향을 일으킨 책입니다. 믿든 믿지 않든, 내가 하루 종일 무엇을 생각하며 사는지 돌아보게 만듭니다.',
@@ -549,7 +565,9 @@ window.SITE_BOOKS = [
     author: { ko: '기시미 이치로 · 고가 후미타케', en: 'Ichiro Kishimi · Fumitake Koga' },
     year: 2013,
     tag: { ko: '심리 · 아들러 심리학 · 인플루엔셜', en: 'Psychology · Adlerian psychology · Atria' },
-    cover: { motif: 'spot', bg: '#1f2b3b', bg2: '#0e141d', ink: '#efe9df', accent: '#f4d58d' },
+    // the real cover and spine, photographed from Steve's own copy (the drawn 'spot' cover stays as the fallback)
+    cover: { h: 0.912, sw: 0.779, ca: 0.704, motif: 'spot', bg: '#8a8d94', bg2: '#6c6f76', ink: '#f4f1e8', accent: '#e8cf4a',
+      img: 'images/books/courage-to-be-disliked.webp', spine: 'images/books/courage-to-be-disliked-spine.webp' },
     essay: {
       ko: {
         lead: '모든 사람에게 사랑받으려 애쓰다 지친 적이 있다면, 이 책의 제목만으로도 숨이 조금 트입니다. 자유롭게 산다는 것은 누군가에게 미움받을 수도 있음을 받아들이는 일이라고 말하니까요.',
@@ -610,7 +628,7 @@ window.SITE_BOOKS = [
     year: 2009,
     tag: { ko: '장편소설 · 스웨덴 · 열린책들', en: 'Novel · Sweden' },
     // the real jacket and spine, photographed from Steve's own copy
-    cover: { bg: '#8fcbd9', bg2: '#7cbccb', ink: '#141414', accent: '#d8352a',
+    cover: { h: 0.84, sw: 1.362, ca: 0.735, bg: '#8fcbd9', bg2: '#7cbccb', ink: '#141414', accent: '#d8352a',
       img: 'images/books/hundred-year-old-man.webp', spine: 'images/books/hundred-year-old-man-spine.webp' },
     essay: {
       ko: {
@@ -660,6 +678,130 @@ window.SITE_BOOKS = [
           ] },
           { h: 'After the last page', p: [
             'It is a thick book, yet you read it to the end laughing. When you are holding life too seriously, it brings to mind an old man in slippers climbing out of a window.'
+          ] }
+        ]
+      }
+    }
+  },
+  {
+    id: 'i-decided-to-live-as-me',
+    title: { ko: '나는 나로 살기로 했다', en: 'I Decided to Live as Me' },
+    author: { ko: '김수현', en: 'Kim Suhyun' },
+    year: 2016,
+    tag: { ko: '에세이 · 글·그림 · 마음의숲', en: 'Illustrated essays' },
+    // the real cover and spine, photographed from Steve's own copy
+    cover: { h: 0.834, sw: 0.79, ca: 0.76, bg: '#968fa0', bg2: '#7d778a', ink: '#f1ecb8', accent: '#e9d64a',
+      img: 'images/books/i-decided-to-live-as-me.webp', spine: 'images/books/i-decided-to-live-as-me-spine.webp' },
+    essay: {
+      ko: {
+        lead: '냉담한 현실에서 어른살이를 위한 to do list. 표지의 이 한 줄처럼, 남의 기준에 맞추느라 지친 사람에게 이제는 나 자신으로 살아도 괜찮다고 말해 주는 그림 에세이입니다.',
+        pull: '모두에게 좋은 사람이 될 필요는 없다. 나에게 먼저 좋은 사람이 되면 된다.',
+        sections: [
+          { h: '책에 대하여', p: [
+            '일러스트레이터이자 작가인 김수현이 직접 쓰고 그린 에세이입니다. 짧은 글과 담백한 그림이 번갈아 이어져, 어느 페이지를 펼쳐도 부담 없이 읽을 수 있습니다.',
+            '비교와 평가가 일상이 된 사회에서 자존감을 지키는 법, 관계에서 나를 잃지 않는 법, 불안한 마음을 다독이는 법을 친구에게 건네는 말처럼 풀어 놓습니다.'
+          ] },
+          { h: '남의 기준에서 한 걸음 물러나기', p: [
+            '우리는 자주 다른 사람의 눈으로 자신을 봅니다. 남들만큼 벌어야 하고, 남들만큼 이뤄야 하고, 모두에게 좋은 사람이어야 한다고 믿습니다.',
+            '책은 그 기준이 정말 내 것인지 묻습니다. 남과 비교하며 나를 깎아내리는 대신, 내가 무엇을 원하고 어떤 사람으로 살고 싶은지에 귀를 기울이자고 말합니다.'
+          ] },
+          { h: '어른이 된다는 것', p: [
+            '어른이 된다는 건 모든 걸 혼자 감당하는 게 아니라, 나를 돌보는 법을 배우는 일에 가깝습니다. 싫은 건 싫다고 말하고, 지칠 땐 쉬어 가고, 나에게 상처 주는 관계에는 거리를 두는 것.',
+            '거창한 결심보다 이런 작은 실천들이 쌓여 단단한 하루를 만든다는 이야기가, 표지의 to do list라는 말과 잘 맞닿아 있습니다.'
+          ] },
+          { h: '디자이너로서 다시 읽기', p: [
+            '일을 하다 보면 모든 이해관계자를 만족시키려다 정작 중요한 방향을 잃을 때가 있습니다. 모두에게 좋은 디자인은 결국 누구에게도 선명하지 않은 디자인이 되기 쉽습니다.',
+            '나의 기준을 세우고 지키는 일은 사람에게도, 제품에게도 필요합니다. 무엇을 하지 않을지 정하는 용기가 결국 정체성을 만든다는 점에서, 이 책은 일의 태도에도 닿아 있습니다.'
+          ] },
+          { h: '덮고 나서', p: [
+            '쉽게 읽히지만 오래 남는 책입니다. 마음이 남의 시선에 휘둘린다고 느낄 때, 책장에서 꺼내 아무 페이지나 펼쳐 보게 되는 책입니다.'
+          ] }
+        ]
+      },
+      en: {
+        lead: 'A to-do list for growing up in a cold world. As that line on the cover suggests, this illustrated essay collection tells anyone worn out by living up to other people’s standards that it is all right to live as yourself now.',
+        pull: 'You do not have to be good to everyone. Be good to yourself first.',
+        sections: [
+          { h: 'About the book', p: [
+            'Illustrator and writer Kim Suhyun both wrote and drew this book. Short pieces of writing alternate with plain, gentle drawings, so you can open it at any page and read without effort.',
+            'In a society where comparison and judgement are part of daily life, it talks about keeping your self-esteem, not losing yourself in relationships and calming an anxious mind, all in the tone of a friend talking to you.'
+          ] },
+          { h: 'Stepping back from other people’s standards', p: [
+            'We often see ourselves through other people’s eyes. We believe we must earn as much as others, achieve as much as others and be liked by everyone.',
+            'The book asks whether those standards are really ours. Instead of putting yourself down by comparison, it suggests listening to what you want and to who you want to be.'
+          ] },
+          { h: 'What growing up means', p: [
+            'Growing up is less about carrying everything alone and more about learning to look after yourself: saying no to what you do not want, resting when you are tired and keeping your distance from relationships that hurt you.',
+            'The idea that small habits like these, more than grand resolutions, add up to steady days fits the to-do list on its cover well.'
+          ] },
+          { h: 'Reading it as a designer', p: [
+            'At work, trying to satisfy every stakeholder can make you lose the direction that matters most. A design that pleases everyone easily becomes a design that is clear to no one.',
+            'Setting your own standard and keeping it matters for people and for products alike. Because the courage to decide what not to do is what shapes an identity, the book speaks to how we work as well.'
+          ] },
+          { h: 'After the last page', p: [
+            'It reads easily but stays with you. When you feel your mind being pushed around by other people’s eyes, it is the book you take off the shelf and open at any page.'
+          ] }
+        ]
+      }
+    }
+  },
+  {
+    id: 'the-romantic-movement',
+    title: { ko: '우리는 사랑일까', en: 'The Romantic Movement' },
+    author: { ko: '알랭 드 보통', en: 'Alain de Botton' },
+    year: 1994,
+    tag: { ko: '장편소설 · 영국 · 은행나무', en: 'Novel · UK' },
+    // the real jacket and spine, photographed from Steve's own copy
+    cover: { h: 0.838, sw: 0.7, ca: 0.69, bg: '#b08a62', bg2: '#94724f', ink: '#1a1a1a', accent: '#c9c9c9',
+      img: 'images/books/the-romantic-movement.webp', spine: 'images/books/the-romantic-movement-spine.webp' },
+    essay: {
+      ko: {
+        lead: '평범한 연애 하나를 이렇게까지 들여다볼 수 있을까. 알랭 드 보통은 한 여자와 한 남자의 만남부터 끝까지를, 소설이면서 동시에 사랑에 관한 철학 노트처럼 써 내려갑니다.',
+        pull: '사랑은 상대를 아는 일이기 전에, 사랑에 빠진 나를 알아 가는 일인지도 모른다.',
+        sections: [
+          { h: '책에 대하여', p: [
+            '런던에 사는 앨리스는 늘 진짜 사랑을 기다리는 사람입니다. 그런 그녀 앞에 자신감 넘치고 매력적인 에릭이 나타나고, 두 사람은 연인이 됩니다.',
+            '이야기 자체는 어디서나 볼 수 있는 연애입니다. 다른 점은 작가가 그 장면마다 멈춰 서서, 두 사람의 마음속에서 무슨 일이 일어나는지를 철학자와 심리학자의 눈으로 해부한다는 것입니다.'
+          ] },
+          { h: '사랑을 해부하는 소설', p: [
+            '첫 만남의 설렘, 상대를 이상화하는 마음, 작은 말 한마디에 흔들리는 자존감, 그리고 점점 벌어지는 마음의 거리까지. 누구나 겪어 봤을 감정들이 도표와 철학자의 인용과 함께 하나씩 펼쳐집니다.',
+            '분석적인데도 차갑지 않습니다. 오히려 너무 정확해서 읽다가 뜨끔해지고, 내 지난 연애가 떠올라 웃게 되는 순간이 많습니다.'
+          ] },
+          { h: '사랑받고 싶은 마음', p: [
+            '앨리스가 원한 건 결국 있는 그대로의 자신을 이해받는 것이었습니다. 하지만 관계 속에서 그녀는 상대에게 맞추느라 점점 자신을 잃어 갑니다.',
+            '책은 사랑이 상대를 바꾸는 일도, 나를 지우는 일도 아니라는 걸 조용히 보여 줍니다. 두 사람이 서로를 얼마나 사랑했는지보다, 서로를 얼마나 이해하려 했는지가 더 중요한 질문으로 남습니다.'
+          ] },
+          { h: '디자이너로서 다시 읽기', p: [
+            '사용자를 이해한다고 믿는 순간이 가장 위험할 때가 있습니다. 내가 보고 싶은 모습을 상대에게 덧씌우는 건 연애에서도, 제품을 만들 때도 똑같이 일어납니다.',
+            '감정을 관찰하고 이름 붙이고 구조로 정리하는 작가의 방식은, 사용자의 마음을 읽어 내는 리서치와 닮아 있습니다. 정확하게 보려는 노력이 결국 공감의 시작이라는 점에서요.'
+          ] },
+          { h: '덮고 나서', p: [
+            '사랑을 설명하려 들수록 사랑은 더 복잡해지지만, 그 복잡함을 들여다보는 일이 꽤 다정하게 느껴지는 책입니다. 지금 누군가를 사랑하고 있거나, 사랑이 끝난 뒤라면 더 깊게 읽힐 거예요.'
+          ] }
+        ]
+      },
+      en: {
+        lead: 'Can an ordinary love affair really be looked at this closely? Alain de Botton follows one woman and one man from meeting to ending, writing a novel that doubles as a philosophical notebook about love.',
+        pull: 'Love may be less about getting to know the other person than about getting to know yourself in love.',
+        sections: [
+          { h: 'About the book', p: [
+            'Alice, who lives in London, is always waiting for real love. Then confident, charming Eric appears, and the two become a couple.',
+            'The story itself is a love affair you could find anywhere. What makes it different is that the author stops at every scene and dissects what is happening in their minds with the eyes of a philosopher and a psychologist.'
+          ] },
+          { h: 'A novel that dissects love', p: [
+            'The thrill of a first meeting, the urge to idealise the other person, self-esteem shaken by one small remark, and the slowly widening distance between two hearts: feelings everyone has known unfold one by one, with diagrams and quotations from philosophers.',
+            'It is analytical without being cold. If anything it is so accurate that it stings, and there are many moments when you laugh, remembering your own past relationships.'
+          ] },
+          { h: 'Wanting to be loved', p: [
+            'What Alice wanted, in the end, was to be understood as she is. Yet inside the relationship she gradually loses herself trying to fit the other person.',
+            'The book quietly shows that love is neither changing the other person nor erasing yourself. More than how much the two loved each other, the question that remains is how hard they tried to understand each other.'
+          ] },
+          { h: 'Reading it as a designer', p: [
+            'The moment you believe you understand your users can be the most dangerous one. Laying the picture you want to see over another person happens in love and in product work alike.',
+            'The author’s way of observing feelings, naming them and arranging them into structure resembles research that reads users’ minds, in the sense that the effort to see accurately is where empathy begins.'
+          ] },
+          { h: 'After the last page', p: [
+            'The more you try to explain love, the more complicated it becomes, yet looking into that complexity feels surprisingly tender here. It will read more deeply if you are in love right now, or if a love has just ended.'
           ] }
         ]
       }

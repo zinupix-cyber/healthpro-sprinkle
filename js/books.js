@@ -206,6 +206,11 @@
       el.type = 'button'; el.className = 'bk'; el.setAttribute('role', 'option'); el.dataset.i = i;
       el.style.setProperty('--bg', c.bg); el.style.setProperty('--ink', c.ink); el.style.setProperty('--ac', c.accent);
       el.style.setProperty('--k', i);
+      // each book's real proportions, measured from a photo of the books side by side:
+      // h = its height against the tallest, sw = spine thickness, ca = cover width / height
+      if (c.h) el.style.setProperty('--bh', c.h);
+      if (c.sw) el.style.setProperty('--sw', c.sw);
+      if (c.ca) el.style.setProperty('--ca', c.ca);
       // the spine title shrinks to fit: a rough length of the title in ems
       const tt = L(b.title), em = lang === 'ko' ? [...tt].reduce((n, ch) => n + (ch === ' ' ? .35 : 1), 0) : tt.length * .68;
       el.style.setProperty('--sl', Math.max(1, em).toFixed(2));
@@ -257,10 +262,13 @@
   function centre() {
     const shelf = box.querySelector('.shelf'), els = box.querySelectorAll('.bk');
     if (!shelf || cur < 0 || !els.length) return;
-    const H = els[0].offsetHeight, S = H * .14, C = H * .66;
+    // books differ in height, thickness and cover width, so each one's size is read from its own values
+    const v = (el, n, d) => parseFloat(el.style.getPropertyValue(n)) || d;
+    const S = el => el.offsetHeight * .14 * v(el, '--sw', 1) * v(el, '--sc', 1) + 2;
+    const C = els[cur].offsetHeight * v(els[cur], '--ca', .66);
     let x = parseFloat(getComputedStyle(shelf).paddingLeft) || 0;
-    els.forEach((el, k) => { if (k < cur) x += S * parseFloat(el.style.getPropertyValue('--sc') || 1) + 2; });
-    const total = x + C + [...els].slice(cur + 1).reduce((n, el) => n + S * parseFloat(el.style.getPropertyValue('--sc') || 1) + 2, 0);
+    els.forEach((el, k) => { if (k < cur) x += S(el); });
+    const total = x + C + [...els].slice(cur + 1).reduce((n, el) => n + S(el), 0);
     if (total <= shelf.clientWidth + 1) return;
     shelf.scrollTo({ left: Math.max(0, x + C / 2 - shelf.clientWidth / 2), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }

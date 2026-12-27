@@ -355,7 +355,7 @@
   .shelf-wrap.fade-l, .shelf-wrap.fade-r { --fl: 0px; --fr: 0px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); }
   .shelf-wrap.fade-l { --fl: 28px; }
   .shelf-wrap.fade-r { --fr: 28px; }
-  .bk { --H: var(--HB); --S: calc(var(--H) * .14); --C: calc(var(--H) * .66); --sc: 1; --ty: 24px;
+  .bk { --H: calc(var(--HB) * var(--bh, 1)); --S: calc(var(--H) * .14 * var(--sw, 1)); --C: calc(var(--H) * var(--ca, .66)); --sc: 1; --ty: 24px;
     flex: none; position: relative; width: var(--S); height: var(--H); padding: 0;
     margin: 0 calc(var(--S) * (var(--sc) - 1) / 2);
     border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; cursor: pointer;
