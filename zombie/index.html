@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>건물 좀비 소탕전 (G_)</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#0f1216;font-family:system-ui,"Malgun Gothic",sans-serif;color:#eef;user-select:none}
@@ -58,6 +58,36 @@
   #rules{text-align:left;font-size:13px;line-height:1.7;background:rgba(255,255,255,.06);border-radius:8px;padding:10px 14px;margin:10px 0}
   #rules kbd{border:1px solid #7a879e;border-radius:4px;padding:0 5px;font-size:12px}
   button{background:#8a6d1d;color:#fff;border:1px solid #ffd166;border-radius:8px;padding:9px 30px;font-size:16px;font-weight:700;cursor:pointer}
+
+  /* ---------- 모바일 터치 컨트롤 ---------- */
+  #touchUI{display:none}
+  body.touch #touchUI{display:block}
+  body.touch #inv{bottom:118px;max-width:60vw}
+  #joy{position:fixed;left:22px;bottom:26px;width:128px;height:128px;border-radius:50%;z-index:5;
+    background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.35);touch-action:none}
+  #joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
+    background:rgba(255,255,255,.28);border:1.5px solid rgba(255,255,255,.6);transform:translate(-50%,-50%)}
+  .tbtn{position:fixed;z-index:5;border-radius:50%;display:grid;place-items:center;text-align:center;
+    background:rgba(15,18,24,.55);border:1.5px solid rgba(255,255,255,.45);color:#fff;
+    font-weight:800;touch-action:none;-webkit-user-select:none;user-select:none;line-height:1.15}
+  .tbtn.on{background:rgba(255,209,102,.55);border-color:#ffd166}
+  #btnFist{right:112px;bottom:30px;width:76px;height:76px;font-size:15px}
+  #btnWeapon{right:22px;bottom:96px;width:88px;height:88px;font-size:16px;background:rgba(138,109,29,.55);border-color:#ffd166}
+  #btnRun{right:26px;bottom:24px;width:64px;height:64px;font-size:14px}
+  #btnSwapL{right:196px;bottom:96px;width:56px;height:56px;font-size:12px}
+  #btnSwapR{right:196px;bottom:30px;width:56px;height:56px;font-size:12px}
+  #btnCctv{right:14px;bottom:196px;width:56px;height:56px;font-size:12px}
+  #btnPause{left:14px;top:150px;width:48px;height:48px;font-size:16px}
+  body.cctv #joy,body.cctv .tbtn{display:none}
+  body.cctv #btnCctv{display:grid}
+  @media (max-height:500px){
+    #joy{width:104px;height:104px;bottom:16px}
+    #btnWeapon{width:74px;height:74px;bottom:78px}
+    #btnFist{width:64px;height:64px;right:96px;bottom:18px}
+    #btnRun{width:54px;height:54px;bottom:14px}
+    #btnSwapL{right:168px;bottom:78px}#btnSwapR{right:168px;bottom:18px}
+    #btnCctv{bottom:160px}
+  }
   #err{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:30px;background:#0f1216;z-index:20}
 </style>
 </head>
@@ -90,6 +120,7 @@
     우상단 지도의 <span style="color:#ff5a5a">●</span> 빨간 점은 좀비, <span style="color:#5b9bff">▲</span> 파란 화살표는 나입니다.<br>
     <kbd>V</kbd> CCTV로 좀비 찾기 (보는 동안 움직일 수 없음) · <kbd>P</kbd> 일시 정지<br>
     아이템은 가까이 가면 줍습니다.<br>
+    <b>모바일</b> 왼쪽 조이스틱 이동(끝까지 밀면 달리기) · 화면 드래그로 둘러보기 · 오른쪽 버튼으로 주먹/무기/교체/CCTV<br>
   </div>
   <div id="faces"><b>좀비 얼굴 사진</b> (선택) · 150×150 이하로 자동 축소 · 전송·저장하지 않으며 새로고침하면 사라집니다.<br>
     본인 사진이나 동의한 사람의 사진만 사용하세요.
@@ -97,6 +128,17 @@
   <button id="ovBtn"></button><button id="ovBtn2"></button><br><button class="sndBtn"></button>
   <div style="margin-top:8px;font-size:11px;color:#8b95a8">G_v<span id="ver"></span> · v0.3.0 기반</div>
 </div></div>
+
+<div id="touchUI">
+  <div id="joy"><div id="joyKnob"></div></div>
+  <div class="tbtn" id="btnFist">주먹</div>
+  <div class="tbtn" id="btnWeapon">무기</div>
+  <div class="tbtn" id="btnRun">달리기</div>
+  <div class="tbtn" id="btnSwapL">왼손<br>교체</div>
+  <div class="tbtn" id="btnSwapR">오른손<br>교체</div>
+  <div class="tbtn" id="btnCctv">CCTV</div>
+  <div class="tbtn" id="btnPause">❚❚</div>
+</div>
 <div id="err"></div>
 
 <script type="importmap">
@@ -1675,7 +1717,9 @@ function askQuit(){                                   // Esc : 게임 종료 확
   if (!['play','pause','dead','up'].includes(G.mode)) return;
   G.before=G.mode; G.mode='quit'; keys.clear(); toggleCCTV(false); document.exitPointerLock?.(); overlay('quit');
 }
-function lockPointer(){ try { renderer.domElement.requestPointerLock?.()?.catch?.(()=>{}); } catch {} }
+const IS_TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+if (IS_TOUCH) document.body.classList.add('touch');
+function lockPointer(){ if (IS_TOUCH) return; try { renderer.domElement.requestPointerLock?.()?.catch?.(()=>{}); } catch {} }
 $('ovBtn').onclick=e=>{
   e.target.blur(); initAudio();
   if (G.mode==='title' && location.search.includes('ending')) return startEnding();
@@ -1735,6 +1779,64 @@ addEventListener('mousemove', e=>{
 addEventListener('mousemove', e=>{ if (document.pointerLockElement) look(e.movementX,e.movementY); });
 addEventListener('contextmenu', e=>e.preventDefault());
 document.addEventListener('pointerlockchange', ()=>{ if (document.pointerLockElement){ everLocked=true; drag=null; } else if (G.mode==='play') (document.hasFocus() ? askQuit : pause)(); });
+
+/* ---------- 모바일 터치 입력 ---------- */
+if (IS_TOUCH){
+  const joy=$('joy'), knob=$('joyKnob');
+  let joyId=null, lookId=null, lookLast=null;
+  const JOY_KEYS=['KeyW','KeyA','KeyS','KeyD','ShiftLeft'];
+  function setJoy(dx,dy){
+    const max=44, len=Math.hypot(dx,dy), cl=len>max?max/len:1;
+    knob.style.transform=`translate(calc(-50% + ${dx*cl}px), calc(-50% + ${dy*cl}px))`;
+    JOY_KEYS.forEach(k=>keys.delete(k));
+    if (G.mode!=='play' || G.cctv) return;
+    const nx=dx/max, ny=dy/max;
+    if (ny<-0.35) keys.add('KeyW'); if (ny>0.35) keys.add('KeyS');
+    if (nx<-0.35) keys.add('KeyA'); if (nx>0.35) keys.add('KeyD');
+    if (len>max*0.92) keys.add('ShiftLeft');           // 끝까지 밀면 달리기
+  }
+  function joyCenter(){ const r=joy.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; }
+  joy.addEventListener('pointerdown', e=>{ e.preventDefault(); joyId=e.pointerId; joy.setPointerCapture(e.pointerId);
+    const [cx,cy]=joyCenter(); setJoy(e.clientX-cx, e.clientY-cy); });
+  joy.addEventListener('pointermove', e=>{ if (e.pointerId!==joyId) return;
+    const [cx,cy]=joyCenter(); setJoy(e.clientX-cx, e.clientY-cy); });
+  const joyEnd=e=>{ if (e.pointerId!==joyId) return; joyId=null; setJoy(0,0); };
+  joy.addEventListener('pointerup', joyEnd); joy.addEventListener('pointercancel', joyEnd);
+
+  // 화면 드래그 = 둘러보기 (조이스틱·버튼 제외 영역)
+  view.addEventListener('pointerdown', e=>{
+    if (e.pointerType==='mouse' || G.mode!=='play') return;
+    lookId=e.pointerId; lookLast=[e.clientX,e.clientY];
+  });
+  addEventListener('pointermove', e=>{
+    if (e.pointerId!==lookId || !lookLast) return;
+    look((e.clientX-lookLast[0])*1.6, (e.clientY-lookLast[1])*1.6);
+    lookLast=[e.clientX,e.clientY];
+  });
+  const lookEnd=e=>{ if (e.pointerId===lookId){ lookId=null; lookLast=null; } };
+  addEventListener('pointerup', lookEnd); addEventListener('pointercancel', lookEnd);
+
+  function holdBtn(id, code, kind){
+    const el=$(id);
+    el.addEventListener('pointerdown', e=>{ e.preventDefault(); el.classList.add('on');
+      if (G.mode!=='play') return;
+      if (code) keys.add(code);
+      if (kind) attack(kind);
+    });
+    const off=e=>{ el.classList.remove('on'); if (code) keys.delete(code); };
+    el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
+  }
+  holdBtn('btnFist','Mouse0','fist');
+  holdBtn('btnWeapon','Mouse2','weapon');
+  holdBtn('btnRun','ShiftLeft',null);
+  $('btnSwapL').addEventListener('pointerdown', e=>{ e.preventDefault(); if (G.mode==='play') cycleHand('left'); });
+  $('btnSwapR').addEventListener('pointerdown', e=>{ e.preventDefault(); if (G.mode==='play') cycleHand('right'); });
+  $('btnCctv').addEventListener('pointerdown', e=>{ e.preventDefault(); if (G.mode==='play') toggleCCTV(); });
+  $('btnPause').addEventListener('pointerdown', e=>{ e.preventDefault(); if (G.mode==='play') pause(); });
+  // CCTV 중 화면 터치로 나가기
+  view.addEventListener('pointerdown', e=>{ if (e.pointerType!=='mouse' && G.mode==='play' && G.cctv) toggleCCTV(false); });
+  document.addEventListener('gesturestart', e=>e.preventDefault());
+}
 
 /* ---------- 지도 (우상단) : 좀비 현재 위치를 느리게 깜박이는 빨간 점으로 표시 ---------- */
 const map=$('map'), mg=map.getContext('2d');
