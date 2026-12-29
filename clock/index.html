@@ -3,197 +3,210 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Timer — Different Angle</title>
+<title>Clock — Different Angle</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body {
     min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    background: linear-gradient(180deg, #f4f4f2 0%, #efefed 78%, #d9d9d7 100%);
-    font-family: -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; color:#2b2b2b;
+    font-family:-apple-system,"SF Pro Display","Segoe UI","Noto Sans KR",sans-serif; color:#1c1c22;
     overflow:hidden; user-select:none; touch-action:none;
+    background:
+      radial-gradient(900px 700px at 18% 12%, rgba(255,183,197,.85), transparent 60%),
+      radial-gradient(900px 700px at 85% 18%, rgba(168,216,255,.9), transparent 60%),
+      radial-gradient(1000px 800px at 50% 95%, rgba(196,181,253,.85), transparent 62%),
+      linear-gradient(160deg,#fdfbf7 0%,#eef4ff 55%,#f6efff 100%);
   }
-  .stage { position:relative; width:min(86vmin,620px); height:min(86vmin,620px); cursor:grab; }
+  .blob { position:fixed; border-radius:50%; filter:blur(60px); opacity:.55; pointer-events:none; }
+  .blob.a { width:420px;height:420px;left:-120px;top:-120px;background:#ffb7c5; animation:drift 16s ease-in-out infinite alternate; }
+  .blob.b { width:460px;height:460px;right:-140px;top:6%;background:#a8d8ff; animation:drift 20s ease-in-out infinite alternate-reverse; }
+  .blob.c { width:520px;height:520px;left:32%;bottom:-260px;background:#c4b5fd; animation:drift 24s ease-in-out infinite alternate; }
+  @keyframes drift { from{transform:translate(0,0) scale(1)} to{transform:translate(50px,36px) scale(1.12)} }
+
+  .glass {
+    position:relative; z-index:1;
+    width:min(88vmin,640px); padding:clamp(18px,4vmin,36px);
+    border-radius:56px;
+    background:linear-gradient(145deg, rgba(255,255,255,.42), rgba(255,255,255,.14) 45%, rgba(255,255,255,.28));
+    -webkit-backdrop-filter:blur(28px) saturate(180%);
+    backdrop-filter:blur(28px) saturate(180%);
+    border:1px solid rgba(255,255,255,.65);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.9),
+      inset 0 -1px 0 rgba(255,255,255,.35),
+      inset 1px 0 0 rgba(255,255,255,.5),
+      0 30px 70px rgba(90,100,160,.28),
+      0 6px 22px rgba(90,100,160,.16);
+  }
+  .glass::before {
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background:linear-gradient(115deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 34%);
+  }
+  .stage { position:relative; width:100%; aspect-ratio:1; cursor:grab; }
   .stage:active { cursor:grabbing; }
   svg { width:100%; height:100%; display:block; overflow:visible; }
-  .tick { stroke:#b9b9b6; stroke-width:1.4; stroke-linecap:round; transition:stroke .25s ease, stroke-width .25s ease; }
-  .tick.on { stroke:#2b2b2b; stroke-width:2.2; }
-  .dot { fill:#2b2b2b; }
-  .center-circle { fill:#333; }
-  .center-dot { fill:#f4f4f2; }
+  .tick { stroke:rgba(28,28,34,.22); stroke-width:1.4; stroke-linecap:round; transition:stroke .25s ease, stroke-width .25s ease; }
+  .tick.on { stroke:#1c1c22; stroke-width:2.4; }
+  .dot { fill:rgba(28,28,34,.75); }
+  .center-circle {
+    fill:rgba(28,28,34,.88);
+  }
+  .center-gloss { fill:rgba(255,255,255,.28); }
+  .center-dot { fill:#fff; }
   .value {
-    position:absolute; left:50%; top:31%; transform:translate(-50%,-50%);
-    font-size:clamp(30px,7vmin,46px); font-weight:600; letter-spacing:.04em; pointer-events:none;
+    position:absolute; left:50%; top:30.5%; transform:translate(-50%,-50%);
+    font-size:clamp(32px,7.5vmin,50px); font-weight:650; letter-spacing:.03em; pointer-events:none;
+    text-shadow:0 1px 0 rgba(255,255,255,.7);
   }
   .label {
-    position:absolute; left:50%; top:67%; transform:translate(-50%,-50%);
-    font-size:clamp(17px,3.4vmin,23px); font-weight:500; letter-spacing:.02em; pointer-events:none;
+    position:absolute; left:50%; top:68%; transform:translate(-50%,-50%);
+    font-size:clamp(17px,3.6vmin,24px); font-weight:550; pointer-events:none; color:rgba(28,28,34,.85);
   }
-  .hint { margin-top:26px; font-size:13px; color:#9a9a97; letter-spacing:.14em; text-align:center; line-height:2; padding:0 20px; }
-  .controls { margin-top:18px; display:flex; gap:10px; }
+  .controls { position:relative; z-index:1; margin-top:26px; display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
   button {
-    font:inherit; font-size:14px; padding:9px 22px; border-radius:999px; cursor:pointer;
-    border:1px solid #c9c9c6; background:rgba(255,255,255,.55); color:#2b2b2b; transition:all .2s ease;
+    font:inherit; font-size:15px; font-weight:550; padding:12px 26px; border-radius:999px; cursor:pointer;
+    color:#1c1c22; border:1px solid rgba(255,255,255,.7);
+    background:linear-gradient(145deg, rgba(255,255,255,.55), rgba(255,255,255,.22));
+    -webkit-backdrop-filter:blur(18px) saturate(180%); backdrop-filter:blur(18px) saturate(180%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95), 0 10px 26px rgba(90,100,160,.22);
+    transition:transform .18s ease, background .18s ease;
   }
-  button:hover { background:#2b2b2b; color:#f4f4f2; border-color:#2b2b2b; }
-  .done-flash { animation: flash .5s ease 3; }
-  @keyframes flash { 50% { background:#333; } }
+  button:hover { transform:translateY(-1px) scale(1.03); }
+  button:active { transform:scale(.97); }
+  button.primary { background:linear-gradient(145deg, rgba(28,28,34,.92), rgba(28,28,34,.78)); color:#fff; border-color:rgba(255,255,255,.25); }
+  .hint { position:relative; z-index:1; margin-top:20px; font-size:13px; color:rgba(28,28,34,.5); letter-spacing:.12em; text-align:center; line-height:2; padding:0 20px; }
 </style>
 </head>
 <body>
-  <div class="stage" id="stage" aria-label="타이머 다이얼">
-    <svg viewBox="0 0 500 500">
-      <g id="ticks"></g>
-      <g id="dots"></g>
-      <circle class="center-circle" cx="250" cy="250" r="42"/>
-      <circle class="center-dot" cx="250" cy="250" r="3.2"/>
-    </svg>
-    <div class="value" id="value">07</div>
-    <div class="label" id="label">Timer</div>
+  <div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
+  <div class="glass">
+    <div class="stage" id="stage" aria-label="시계 다이얼">
+      <svg viewBox="0 0 500 500">
+        <defs>
+          <radialGradient id="centerGrad" cx="35%" cy="30%" r="80%">
+            <stop offset="0%" stop-color="#4a4a55"/>
+            <stop offset="55%" stop-color="#23232b"/>
+            <stop offset="100%" stop-color="#101016"/>
+          </radialGradient>
+        </defs>
+        <g id="ticks"></g>
+        <g id="dots"></g>
+        <circle cx="250" cy="250" r="43" fill="url(#centerGrad)"/>
+        <ellipse class="center-gloss" cx="232" cy="226" rx="22" ry="13" transform="rotate(-24 232 226)"/>
+        <circle class="center-dot" cx="250" cy="250" r="3.2"/>
+      </svg>
+      <div class="value" id="value">--:--</div>
+      <div class="label" id="label">Clock</div>
+    </div>
   </div>
   <div class="controls">
-    <button id="startBtn">시작</button>
-    <button id="resetBtn">리셋</button>
-    <button id="modeBtn">시계로 보기</button>
+    <button id="modeBtn" class="primary">타이머로 보기</button>
+    <button id="startBtn" style="display:none">시작</button>
+    <button id="resetBtn" style="display:none">리셋</button>
   </div>
-  <p class="hint">다이얼을 드래그하거나 스크롤해서 시간을 맞춰보세요 · 최대 60분</p>
+  <p class="hint" id="hint">실시간 시계 · 초침이 눈금을 채워요</p>
 <script>
-  const NS = 'http://www.w3.org/2000/svg';
-  const ticksG = document.getElementById('ticks');
-  const dotsG = document.getElementById('dots');
-  const tickEls = [];
-  for (let i = 0; i < 60; i++) {
-    const a = i * Math.PI / 30;
-    const r1 = 148, r2 = 208;
-    const l = document.createElementNS(NS, 'line');
-    l.setAttribute('x1', 250 + r1 * Math.sin(a)); l.setAttribute('y1', 250 - r1 * Math.cos(a));
-    l.setAttribute('x2', 250 + r2 * Math.sin(a)); l.setAttribute('y2', 250 - r2 * Math.cos(a));
-    l.setAttribute('class', 'tick');
-    ticksG.appendChild(l); tickEls.push(l);
+  const NS='http://www.w3.org/2000/svg';
+  const ticksG=document.getElementById('ticks'), dotsG=document.getElementById('dots'), tickEls=[];
+  for(let i=0;i<60;i++){
+    const a=i*Math.PI/30, r1=148, r2=208, l=document.createElementNS(NS,'line');
+    l.setAttribute('x1',250+r1*Math.sin(a)); l.setAttribute('y1',250-r1*Math.cos(a));
+    l.setAttribute('x2',250+r2*Math.sin(a)); l.setAttribute('y2',250-r2*Math.cos(a));
+    l.setAttribute('class','tick'); ticksG.appendChild(l); tickEls.push(l);
   }
-  for (let n = 0; n < 12; n++) {
-    const a = n * Math.PI / 6, r = 232;
-    const c = document.createElementNS(NS, 'circle');
-    c.setAttribute('cx', 250 + r * Math.sin(a)); c.setAttribute('cy', 250 - r * Math.cos(a));
-    c.setAttribute('r', 3); c.setAttribute('class', 'dot');
-    dotsG.appendChild(c);
+  for(let n=0;n<12;n++){
+    const a=n*Math.PI/6, r=232, c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',250+r*Math.sin(a)); c.setAttribute('cy',250-r*Math.cos(a));
+    c.setAttribute('r',3); c.setAttribute('class','dot'); dotsG.appendChild(c);
   }
+  const valueEl=document.getElementById('value'), labelEl=document.getElementById('label'),
+        stage=document.getElementById('stage'), startBtn=document.getElementById('startBtn'),
+        resetBtn=document.getElementById('resetBtn'), modeBtn=document.getElementById('modeBtn'),
+        hint=document.getElementById('hint');
+  const pad=v=>String(v).padStart(2,'0');
+  let mode='clock', setMinutes=7, remaining=7*60, running=false, lastTs=null, audioCtx=null;
 
-  const valueEl = document.getElementById('value');
-  const labelEl = document.getElementById('label');
-  const stage = document.getElementById('stage');
-  const startBtn = document.getElementById('startBtn');
-  const resetBtn = document.getElementById('resetBtn');
-  const modeBtn = document.getElementById('modeBtn');
-  const pad = v => String(v).padStart(2, '0');
-
-  let mode = 'timer';           // 'timer' | 'clock'
-  let setMinutes = 7;           // 다이얼로 맞춘 분
-  let remaining = 7 * 60;       // 남은 초
-  let running = false;
-  let lastTs = null;
-  let audioCtx = null;
-
-  function renderTicks(activeCount) {
-    tickEls.forEach((el, i) => el.classList.toggle('on', i < activeCount));
-  }
-  function renderTimer() {
-    const totalSec = Math.ceil(remaining);
-    const m = Math.floor(totalSec / 60), s = totalSec % 60;
-    valueEl.textContent = running || remaining !== setMinutes * 60
-      ? `${pad(m)}:${pad(s)}` : pad(setMinutes);
-    labelEl.textContent = 'Timer';
-    renderTicks(Math.round(remaining / 60));
-  }
-  function renderClock() {
-    const now = new Date();
-    valueEl.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
-    labelEl.textContent = 'Clock';
+  function renderTicks(n){ tickEls.forEach((el,i)=>el.classList.toggle('on', i<n)); }
+  function renderClock(){
+    const now=new Date();
+    valueEl.textContent=`${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    labelEl.textContent='Clock';
     renderTicks(now.getSeconds());
   }
-  function beep() {
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      [0, 0.35, 0.7].forEach(t => {
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.frequency.value = 880; o.type = 'sine';
-        g.gain.setValueAtTime(0.0001, audioCtx.currentTime + t);
-        g.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + t + 0.03);
-        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + t + 0.3);
-        o.connect(g).connect(audioCtx.destination);
-        o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.32);
-      });
-    } catch (e) {}
-    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  function renderTimer(){
+    const t=Math.ceil(remaining), m=Math.floor(t/60), s=t%60;
+    valueEl.textContent=(running||remaining!==setMinutes*60)?`${pad(m)}:${pad(s)}`:pad(setMinutes);
+    labelEl.textContent='Timer';
+    renderTicks(Math.round(remaining/60));
   }
-  function loop(ts) {
-    if (mode === 'clock') { renderClock(); }
-    else if (running) {
-      if (lastTs !== null) remaining -= (ts - lastTs) / 1000;
-      lastTs = ts;
-      if (remaining <= 0) {
-        remaining = 0; running = false; lastTs = null;
-        startBtn.textContent = '시작';
-        document.body.classList.remove('done-flash'); void document.body.offsetWidth;
-        document.body.classList.add('done-flash');
-        beep();
-      }
+  function beep(){
+    try{
+      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+      [0,.35,.7].forEach(t=>{
+        const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+        o.frequency.value=880; o.type='sine';
+        g.gain.setValueAtTime(.0001,audioCtx.currentTime+t);
+        g.gain.exponentialRampToValueAtTime(.25,audioCtx.currentTime+t+.03);
+        g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+t+.3);
+        o.connect(g).connect(audioCtx.destination);
+        o.start(audioCtx.currentTime+t); o.stop(audioCtx.currentTime+t+.32);
+      });
+    }catch(e){}
+    if(navigator.vibrate) navigator.vibrate([200,100,200]);
+  }
+  function loop(ts){
+    if(mode==='clock') renderClock();
+    else if(running){
+      if(lastTs!==null) remaining-=(ts-lastTs)/1000;
+      lastTs=ts;
+      if(remaining<=0){ remaining=0; running=false; lastTs=null; startBtn.textContent='시작'; beep(); }
       renderTimer();
     }
     requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
-  renderTimer();
+  requestAnimationFrame(loop); renderClock();
 
-  function setFromMinutes(m) {
-    setMinutes = Math.max(0, Math.min(60, Math.round(m)));
-    remaining = setMinutes * 60;
-    running = false; lastTs = null;
-    startBtn.textContent = '시작';
-    renderTimer();
+  function setFromMinutes(m){
+    setMinutes=Math.max(0,Math.min(60,Math.round(m)));
+    remaining=setMinutes*60; running=false; lastTs=null;
+    startBtn.textContent='시작'; renderTimer();
   }
-  // 드래그로 다이얼 돌리기
-  let dragging = false, lastAngle = null, dragMinutes = 0;
-  function angleOf(e) {
-    const r = stage.getBoundingClientRect();
-    const x = e.clientX - (r.left + r.width / 2);
-    const y = e.clientY - (r.top + r.height / 2);
-    return Math.atan2(x, -y); // 12시 방향 기준
+  let dragging=false,lastAngle=null,dragMinutes=0;
+  function angleOf(e){
+    const r=stage.getBoundingClientRect();
+    return Math.atan2(e.clientX-(r.left+r.width/2), -(e.clientY-(r.top+r.height/2)));
   }
-  stage.addEventListener('pointerdown', e => {
-    if (mode !== 'timer') return;
-    dragging = true; lastAngle = angleOf(e); dragMinutes = remaining / 60;
+  stage.addEventListener('pointerdown',e=>{
+    if(mode!=='timer')return;
+    dragging=true; lastAngle=angleOf(e); dragMinutes=remaining/60;
     stage.setPointerCapture(e.pointerId);
   });
-  stage.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    const a = angleOf(e);
-    let d = a - lastAngle;
-    if (d > Math.PI) d -= Math.PI * 2;
-    if (d < -Math.PI) d += Math.PI * 2;
-    lastAngle = a;
-    dragMinutes = Math.max(0, Math.min(60, dragMinutes + d / (Math.PI * 2) * 60));
+  stage.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    const a=angleOf(e); let d=a-lastAngle;
+    if(d>Math.PI)d-=Math.PI*2; if(d<-Math.PI)d+=Math.PI*2;
+    lastAngle=a;
+    dragMinutes=Math.max(0,Math.min(60,dragMinutes+d/(Math.PI*2)*60));
     setFromMinutes(dragMinutes);
   });
-  stage.addEventListener('pointerup', () => { dragging = false; });
-  stage.addEventListener('wheel', e => {
-    if (mode !== 'timer') return;
-    e.preventDefault();
-    setFromMinutes(setMinutes + (e.deltaY < 0 ? 1 : -1));
-  }, { passive: false });
+  stage.addEventListener('pointerup',()=>dragging=false);
+  stage.addEventListener('wheel',e=>{
+    if(mode!=='timer')return;
+    e.preventDefault(); setFromMinutes(setMinutes+(e.deltaY<0?1:-1));
+  },{passive:false});
 
-  startBtn.addEventListener('click', () => {
-    if (mode !== 'timer') return;
-    if (!running && remaining <= 0) remaining = setMinutes * 60;
-    running = !running; lastTs = null;
-    startBtn.textContent = running ? '일시정지' : '시작';
-    renderTimer();
+  startBtn.addEventListener('click',()=>{
+    if(mode!=='timer')return;
+    if(!running&&remaining<=0)remaining=setMinutes*60;
+    running=!running; lastTs=null;
+    startBtn.textContent=running?'일시정지':'시작'; renderTimer();
   });
-  resetBtn.addEventListener('click', () => setFromMinutes(setMinutes));
-  modeBtn.addEventListener('click', () => {
-    mode = mode === 'timer' ? 'clock' : 'timer';
-    modeBtn.textContent = mode === 'timer' ? '시계로 보기' : '타이머로 보기';
-    startBtn.style.display = resetBtn.style.display = mode === 'timer' ? '' : 'none';
-    if (mode === 'timer') renderTimer();
+  resetBtn.addEventListener('click',()=>setFromMinutes(setMinutes));
+  modeBtn.addEventListener('click',()=>{
+    mode=mode==='clock'?'timer':'clock';
+    modeBtn.textContent=mode==='clock'?'타이머로 보기':'시계로 보기';
+    startBtn.style.display=resetBtn.style.display=mode==='timer'?'':'none';
+    hint.textContent=mode==='clock'?'실시간 시계 · 초침이 눈금을 채워요':'다이얼을 드래그하거나 스크롤해서 시간을 맞춰보세요 · 최대 60분';
+    if(mode==='timer')renderTimer(); else renderClock();
   });
 </script>
 </body>
