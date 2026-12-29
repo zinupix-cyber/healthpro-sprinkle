@@ -3,92 +3,198 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Different Angle — Analog Clock</title>
+<title>Timer — Different Angle</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body {
     min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    background: radial-gradient(1200px 800px at 50% 20%, #1c2333 0%, #0b0e16 60%, #06080f 100%);
-    font-family: -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; color:#e8ecf4; overflow:hidden;
+    background: linear-gradient(180deg, #f4f4f2 0%, #efefed 78%, #d9d9d7 100%);
+    font-family: -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; color:#2b2b2b;
+    overflow:hidden; user-select:none; touch-action:none;
   }
-  .clock-wrap { position:relative; width:min(78vmin,560px); height:min(78vmin,560px); }
-  svg { width:100%; height:100%; display:block; filter: drop-shadow(0 30px 60px rgba(0,0,0,.55)); }
-  .ring { fill:none; stroke:rgba(255,255,255,.14); stroke-width:1.5; }
-  .ring2 { fill:none; stroke:rgba(255,255,255,.06); stroke-width:26; }
-  .tick { stroke:rgba(232,236,244,.55); stroke-linecap:round; }
-  .tick.hour { stroke:#e8ecf4; }
-  .num { fill:#aeb8cc; font-size:21px; font-weight:300; text-anchor:middle; dominant-baseline:central; letter-spacing:.05em; }
-  .hand { stroke-linecap:round; }
-  .hour-hand { stroke:#f2f5fb; stroke-width:9; }
-  .min-hand { stroke:#c7d2e8; stroke-width:5.5; }
-  .sec-hand { stroke:#ff5d47; stroke-width:2.2; }
-  .center { fill:#ff5d47; }
-  .center-ring { fill:#0b0e16; stroke:#f2f5fb; stroke-width:2; }
-  .digital { margin-top:34px; font-size:clamp(28px,5vmin,42px); font-weight:200; letter-spacing:.28em; text-indent:.28em; }
-  .date { margin-top:8px; font-size:14px; color:#8b96ad; letter-spacing:.35em; text-indent:.35em; text-transform:uppercase; }
-  .slogan { margin-top:42px; font-size:13px; color:#66738c; letter-spacing:.12em; text-align:center; line-height:1.9; padding:0 20px; }
-  .slogan em { color:#9fb0cf; font-style:normal; }
+  .stage { position:relative; width:min(86vmin,620px); height:min(86vmin,620px); cursor:grab; }
+  .stage:active { cursor:grabbing; }
+  svg { width:100%; height:100%; display:block; overflow:visible; }
+  .tick { stroke:#b9b9b6; stroke-width:1.4; stroke-linecap:round; transition:stroke .25s ease, stroke-width .25s ease; }
+  .tick.on { stroke:#2b2b2b; stroke-width:2.2; }
+  .dot { fill:#2b2b2b; }
+  .center-circle { fill:#333; }
+  .center-dot { fill:#f4f4f2; }
+  .value {
+    position:absolute; left:50%; top:31%; transform:translate(-50%,-50%);
+    font-size:clamp(30px,7vmin,46px); font-weight:600; letter-spacing:.04em; pointer-events:none;
+  }
+  .label {
+    position:absolute; left:50%; top:67%; transform:translate(-50%,-50%);
+    font-size:clamp(17px,3.4vmin,23px); font-weight:500; letter-spacing:.02em; pointer-events:none;
+  }
+  .hint { margin-top:26px; font-size:13px; color:#9a9a97; letter-spacing:.14em; text-align:center; line-height:2; padding:0 20px; }
+  .controls { margin-top:18px; display:flex; gap:10px; }
+  button {
+    font:inherit; font-size:14px; padding:9px 22px; border-radius:999px; cursor:pointer;
+    border:1px solid #c9c9c6; background:rgba(255,255,255,.55); color:#2b2b2b; transition:all .2s ease;
+  }
+  button:hover { background:#2b2b2b; color:#f4f4f2; border-color:#2b2b2b; }
+  .done-flash { animation: flash .5s ease 3; }
+  @keyframes flash { 50% { background:#333; } }
 </style>
 </head>
 <body>
-  <div class="clock-wrap">
-    <svg viewBox="0 0 500 500" aria-label="아날로그 시계">
-      <circle class="ring2" cx="250" cy="250" r="232"/>
-      <circle class="ring" cx="250" cy="250" r="246"/>
-      <circle class="ring" cx="250" cy="250" r="218"/>
+  <div class="stage" id="stage" aria-label="타이머 다이얼">
+    <svg viewBox="0 0 500 500">
       <g id="ticks"></g>
-      <g id="nums"></g>
-      <line id="hour" class="hand hour-hand" x1="250" y1="268" x2="250" y2="140"/>
-      <line id="minute" class="hand min-hand" x1="250" y1="275" x2="250" y2="92"/>
-      <line id="second" class="hand sec-hand" x1="250" y1="292" x2="250" y2="78"/>
-      <circle class="center-ring" cx="250" cy="250" r="11"/>
-      <circle class="center" cx="250" cy="250" r="4.5"/>
+      <g id="dots"></g>
+      <circle class="center-circle" cx="250" cy="250" r="42"/>
+      <circle class="center-dot" cx="250" cy="250" r="3.2"/>
     </svg>
+    <div class="value" id="value">07</div>
+    <div class="label" id="label">Timer</div>
   </div>
-  <div class="digital" id="digital">00:00:00</div>
-  <div class="date" id="date"></div>
-  <p class="slogan"><em>I look through the world of Creativity with a different angle.</em><br>창의성의 세계를 다른 각도로 바라본다</p>
+  <div class="controls">
+    <button id="startBtn">시작</button>
+    <button id="resetBtn">리셋</button>
+    <button id="modeBtn">시계로 보기</button>
+  </div>
+  <p class="hint">다이얼을 드래그하거나 스크롤해서 시간을 맞춰보세요 · 최대 60분</p>
 <script>
-  const ticks = document.getElementById('ticks');
-  const nums = document.getElementById('nums');
   const NS = 'http://www.w3.org/2000/svg';
+  const ticksG = document.getElementById('ticks');
+  const dotsG = document.getElementById('dots');
+  const tickEls = [];
   for (let i = 0; i < 60; i++) {
-    const a = i * Math.PI / 30, hour = i % 5 === 0;
-    const r1 = hour ? 196 : 206, r2 = 214;
+    const a = i * Math.PI / 30;
+    const r1 = 148, r2 = 208;
     const l = document.createElementNS(NS, 'line');
     l.setAttribute('x1', 250 + r1 * Math.sin(a)); l.setAttribute('y1', 250 - r1 * Math.cos(a));
     l.setAttribute('x2', 250 + r2 * Math.sin(a)); l.setAttribute('y2', 250 - r2 * Math.cos(a));
-    l.setAttribute('class', 'tick' + (hour ? ' hour' : ''));
-    l.setAttribute('stroke-width', hour ? 4 : 1.6);
-    ticks.appendChild(l);
+    l.setAttribute('class', 'tick');
+    ticksG.appendChild(l); tickEls.push(l);
   }
-  for (let n = 1; n <= 12; n++) {
-    const a = n * Math.PI / 6, r = 168;
-    const t = document.createElementNS(NS, 'text');
-    t.setAttribute('x', 250 + r * Math.sin(a)); t.setAttribute('y', 250 - r * Math.cos(a));
-    t.setAttribute('class', 'num'); t.textContent = n;
-    nums.appendChild(t);
+  for (let n = 0; n < 12; n++) {
+    const a = n * Math.PI / 6, r = 232;
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', 250 + r * Math.sin(a)); c.setAttribute('cy', 250 - r * Math.cos(a));
+    c.setAttribute('r', 3); c.setAttribute('class', 'dot');
+    dotsG.appendChild(c);
   }
-  const hourEl = document.getElementById('hour'),
-        minEl = document.getElementById('minute'),
-        secEl = document.getElementById('second'),
-        digital = document.getElementById('digital'),
-        dateEl = document.getElementById('date');
+
+  const valueEl = document.getElementById('value');
+  const labelEl = document.getElementById('label');
+  const stage = document.getElementById('stage');
+  const startBtn = document.getElementById('startBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const modeBtn = document.getElementById('modeBtn');
   const pad = v => String(v).padStart(2, '0');
-  function tick() {
-    const now = new Date();
-    const ms = now.getMilliseconds();
-    const s = now.getSeconds() + ms / 1000;
-    const m = now.getMinutes() + s / 60;
-    const h = (now.getHours() % 12) + m / 60;
-    secEl.setAttribute('transform', `rotate(${s * 6} 250 250)`);
-    minEl.setAttribute('transform', `rotate(${m * 6} 250 250)`);
-    hourEl.setAttribute('transform', `rotate(${h * 30} 250 250)`);
-    digital.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-    dateEl.textContent = now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
-    requestAnimationFrame(tick);
+
+  let mode = 'timer';           // 'timer' | 'clock'
+  let setMinutes = 7;           // 다이얼로 맞춘 분
+  let remaining = 7 * 60;       // 남은 초
+  let running = false;
+  let lastTs = null;
+  let audioCtx = null;
+
+  function renderTicks(activeCount) {
+    tickEls.forEach((el, i) => el.classList.toggle('on', i < activeCount));
   }
-  tick();
+  function renderTimer() {
+    const totalSec = Math.ceil(remaining);
+    const m = Math.floor(totalSec / 60), s = totalSec % 60;
+    valueEl.textContent = running || remaining !== setMinutes * 60
+      ? `${pad(m)}:${pad(s)}` : pad(setMinutes);
+    labelEl.textContent = 'Timer';
+    renderTicks(Math.round(remaining / 60));
+  }
+  function renderClock() {
+    const now = new Date();
+    valueEl.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    labelEl.textContent = 'Clock';
+    renderTicks(now.getSeconds());
+  }
+  function beep() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.35, 0.7].forEach(t => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = 880; o.type = 'sine';
+        g.gain.setValueAtTime(0.0001, audioCtx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + t + 0.3);
+        o.connect(g).connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.32);
+      });
+    } catch (e) {}
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  }
+  function loop(ts) {
+    if (mode === 'clock') { renderClock(); }
+    else if (running) {
+      if (lastTs !== null) remaining -= (ts - lastTs) / 1000;
+      lastTs = ts;
+      if (remaining <= 0) {
+        remaining = 0; running = false; lastTs = null;
+        startBtn.textContent = '시작';
+        document.body.classList.remove('done-flash'); void document.body.offsetWidth;
+        document.body.classList.add('done-flash');
+        beep();
+      }
+      renderTimer();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  renderTimer();
+
+  function setFromMinutes(m) {
+    setMinutes = Math.max(0, Math.min(60, Math.round(m)));
+    remaining = setMinutes * 60;
+    running = false; lastTs = null;
+    startBtn.textContent = '시작';
+    renderTimer();
+  }
+  // 드래그로 다이얼 돌리기
+  let dragging = false, lastAngle = null, dragMinutes = 0;
+  function angleOf(e) {
+    const r = stage.getBoundingClientRect();
+    const x = e.clientX - (r.left + r.width / 2);
+    const y = e.clientY - (r.top + r.height / 2);
+    return Math.atan2(x, -y); // 12시 방향 기준
+  }
+  stage.addEventListener('pointerdown', e => {
+    if (mode !== 'timer') return;
+    dragging = true; lastAngle = angleOf(e); dragMinutes = remaining / 60;
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const a = angleOf(e);
+    let d = a - lastAngle;
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    lastAngle = a;
+    dragMinutes = Math.max(0, Math.min(60, dragMinutes + d / (Math.PI * 2) * 60));
+    setFromMinutes(dragMinutes);
+  });
+  stage.addEventListener('pointerup', () => { dragging = false; });
+  stage.addEventListener('wheel', e => {
+    if (mode !== 'timer') return;
+    e.preventDefault();
+    setFromMinutes(setMinutes + (e.deltaY < 0 ? 1 : -1));
+  }, { passive: false });
+
+  startBtn.addEventListener('click', () => {
+    if (mode !== 'timer') return;
+    if (!running && remaining <= 0) remaining = setMinutes * 60;
+    running = !running; lastTs = null;
+    startBtn.textContent = running ? '일시정지' : '시작';
+    renderTimer();
+  });
+  resetBtn.addEventListener('click', () => setFromMinutes(setMinutes));
+  modeBtn.addEventListener('click', () => {
+    mode = mode === 'timer' ? 'clock' : 'timer';
+    modeBtn.textContent = mode === 'timer' ? '시계로 보기' : '타이머로 보기';
+    startBtn.style.display = resetBtn.style.display = mode === 'timer' ? '' : 'none';
+    if (mode === 'timer') renderTimer();
+  });
 </script>
 </body>
 </html>
