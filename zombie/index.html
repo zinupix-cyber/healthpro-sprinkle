@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>건물 좀비 소탕전 (G_)</title>
+<script>
+  if (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0)
+    document.documentElement.classList.add('touch');
+</script>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#0f1216;font-family:system-ui,"Malgun Gothic",sans-serif;color:#eef;user-select:none}
   canvas{display:block}
@@ -61,8 +65,9 @@
 
   /* ---------- 모바일 터치 컨트롤 ---------- */
   #touchUI{display:none}
-  body.touch #touchUI{display:block}
-  body.touch #inv{bottom:118px;max-width:60vw}
+  body.touch #touchUI,html.touch #touchUI{display:block}
+  @media (pointer:coarse){ #touchUI{display:block} }
+  body.touch #inv,html.touch #inv{bottom:118px;max-width:60vw}
   #joy{position:fixed;left:22px;bottom:26px;width:128px;height:128px;border-radius:50%;z-index:5;
     background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.35);touch-action:none}
   #joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
@@ -1717,8 +1722,9 @@ function askQuit(){                                   // Esc : 게임 종료 확
   if (!['play','pause','dead','up'].includes(G.mode)) return;
   G.before=G.mode; G.mode='quit'; keys.clear(); toggleCCTV(false); document.exitPointerLock?.(); overlay('quit');
 }
-const IS_TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+const IS_TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 if (IS_TOUCH) document.body.classList.add('touch');
+addEventListener('pointerdown', e=>{ if (e.pointerType==='touch') document.body.classList.add('touch'); }, true);
 function lockPointer(){ if (IS_TOUCH) return; try { renderer.domElement.requestPointerLock?.()?.catch?.(()=>{}); } catch {} }
 $('ovBtn').onclick=e=>{
   e.target.blur(); initAudio();
