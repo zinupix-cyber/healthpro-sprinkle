@@ -27,6 +27,9 @@
 </script>
 <link rel="icon" href="data:,">
 <title>가족 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --card-radius:26px;
@@ -356,22 +359,25 @@
     align-items:center; transition:transform 9s ease-in-out;}
   #sleepAmpm{font-size:23px; font-weight:300; letter-spacing:.52em; padding-left:.52em;
     color:rgba(168,182,224,.78); line-height:1;}
-  #sleepTime{line-height:1; margin-top:26px;}
-  /* StandBy-style numerals: SF Pro Display thin (200) at display size,
-     open tracking instead of the dashboard clock's tight bold. Thin
-     strokes need the brighter pearl gradient to stay legible at night. */
-  #sleepClock{font-family:"SF Pro Display",-apple-system,"Helvetica Neue","Apple SD Gothic Neo",sans-serif;
-    font-size:min(268px,32vw); font-weight:200; letter-spacing:-.012em; line-height:.98;
-    font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1;
+  #sleepTime{line-height:1; margin-top:14px;}
+  /* Amatic SC numerals: tall, narrow hand-drawn digits. The face runs
+     small and slim for its point size, so it is set larger than a
+     conventional clock face to keep the same presence; bold weight
+     keeps the thin strokes legible across a dark room. Amatic has no
+     tabular figures, so hour and minute each get a fixed slot to stop
+     the colon drifting as the digits change. */
+  #sleepClock{font-family:"Amatic SC","SF Pro Display",-apple-system,"Helvetica Neue","Apple SD Gothic Neo",sans-serif;
+    font-size:min(336px,40vw); font-weight:700; letter-spacing:.01em; line-height:.98;
     -webkit-font-smoothing:antialiased; color:#eef1fa;
     background:linear-gradient(180deg,#ffffff 0%,#e9edf8 54%,#a9b4d2 100%);
     -webkit-background-clip:text; background-clip:text;
     -webkit-text-fill-color:transparent;}
-  #sleepColon{display:inline-block; font-size:.8em; padding:0 .03em; transform:translateY(-.09em);
+  #sleepHour,#sleepMinute{display:inline-block; min-width:.74em; text-align:center;}
+  #sleepColon{display:inline-block; font-size:.8em; padding:0 .01em; transform:translateY(-.09em);
     color:#aebadd; -webkit-text-fill-color:#aebadd;
     animation:sleep-colon 2.4s ease-in-out infinite;}
   @keyframes sleep-colon{0%,100%{opacity:.3;}50%{opacity:.85;}}
-  #sleepDate{margin-top:34px; font-size:20px; font-weight:300; letter-spacing:.14em; padding-left:.14em;
+  #sleepDate{margin-top:20px; font-size:20px; font-weight:300; letter-spacing:.14em; padding-left:.14em;
     color:rgba(235,240,255,.52); font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1.3;}
   /* entrance: the three lines rise in a soft stagger */
   #sleepOverlay.on #sleepAmpm{animation:sleep-rise 1.15s cubic-bezier(.22,1,.36,1) both;}
@@ -418,10 +424,10 @@
     body{overflow:hidden;}
     :root{--card-radius:24px;}
     #dashboard{padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px; gap:14px; grid-template-rows:166px minmax(0,1fr) 88px;}
-    #sleepClock{font-size:236px;}
+    #sleepClock{font-size:300px;}
     #sleepAmpm{font-size:20px;}
-    #sleepTime{margin-top:20px;}
-    #sleepDate{font-size:18px; margin-top:28px;}
+    #sleepTime{margin-top:10px;}
+    #sleepDate{font-size:18px; margin-top:16px;}
     .card{padding:16px 19px; border-radius:var(--card-radius);}
     #photoCard{padding:0;}
     #members{gap:14px;}
@@ -498,10 +504,10 @@
     #clockCard{min-height:158px;}
     #clock{font-size:64px;}
     #photoCard{height:378px;}
-    #sleepClock{font-size:min(240px,30vw);}
+    #sleepClock{font-size:min(320px,42vw);}
     #sleepAmpm{font-size:15px;}
-    #sleepTime{margin-top:16px;}
-    #sleepDate{font-size:15px; margin-top:22px;}
+    #sleepTime{margin-top:8px;}
+    #sleepDate{font-size:15px; margin-top:14px;}
     #members{grid-template-columns:1fr; gap:14px;}
     .member-card{gap:13px; padding:10px 16px;}
     .member-name{font-size:16.5px;}
