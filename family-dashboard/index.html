@@ -1047,7 +1047,7 @@
       } else if(today <= end){
         var remain = Math.round((end-today)/DAY);
         var elapsed = Math.round((today-start)/DAY)+1;
-        big.textContent = remain===0 ? "오늘 마지막 날" : remain+"일 남음";
+        big.textContent = "D-"+remain;
         sub.textContent = (v.title||"방학")+" "+elapsed+"일째 · "+fmt(end)+"까지";
         prog.firstChild.style.width = Math.round(elapsed/total*100)+"%";
       } else {
