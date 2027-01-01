@@ -354,19 +354,25 @@
   #sleepOverlay.peek{opacity:0; pointer-events:none;}
   #sleepClockWrap{position:relative; padding:24px; display:flex; flex-direction:column;
     align-items:center; transition:transform 9s ease-in-out;}
-  #sleepAmpm{font-size:24px; font-weight:600; letter-spacing:.42em; padding-left:.42em;
-    color:rgba(147,165,221,.72); line-height:1;}
-  #sleepTime{line-height:1; margin-top:22px;}
-  #sleepClock{font-size:258px; font-weight:700; letter-spacing:-.045em; line-height:.96;
-    font-variant-numeric:tabular-nums; color:#dfe6f7;
-    background:linear-gradient(180deg,#f4f7ff 0%,#ccd6f2 52%,#8d9cc9 100%);
+  #sleepAmpm{font-size:23px; font-weight:300; letter-spacing:.52em; padding-left:.52em;
+    color:rgba(168,182,224,.78); line-height:1;}
+  #sleepTime{line-height:1; margin-top:26px;}
+  /* StandBy-style numerals: SF Pro Display thin (200) at display size,
+     open tracking instead of the dashboard clock's tight bold. Thin
+     strokes need the brighter pearl gradient to stay legible at night. */
+  #sleepClock{font-family:"SF Pro Display",-apple-system,"Helvetica Neue","Apple SD Gothic Neo",sans-serif;
+    font-size:min(268px,32vw); font-weight:200; letter-spacing:-.012em; line-height:.98;
+    font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1;
+    -webkit-font-smoothing:antialiased; color:#eef1fa;
+    background:linear-gradient(180deg,#ffffff 0%,#e9edf8 54%,#a9b4d2 100%);
     -webkit-background-clip:text; background-clip:text;
     -webkit-text-fill-color:transparent;}
-  #sleepColon{color:#93a5dd; -webkit-text-fill-color:#93a5dd;
+  #sleepColon{display:inline-block; font-size:.8em; padding:0 .03em; transform:translateY(-.09em);
+    color:#aebadd; -webkit-text-fill-color:#aebadd;
     animation:sleep-colon 2.4s ease-in-out infinite;}
-  @keyframes sleep-colon{0%,100%{opacity:.38;}50%{opacity:.95;}}
-  #sleepDate{margin-top:30px; font-size:21px; font-weight:550; letter-spacing:.01em;
-    color:rgba(235,240,255,.46); font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1.3;}
+  @keyframes sleep-colon{0%,100%{opacity:.3;}50%{opacity:.85;}}
+  #sleepDate{margin-top:34px; font-size:20px; font-weight:300; letter-spacing:.14em; padding-left:.14em;
+    color:rgba(235,240,255,.52); font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1.3;}
   /* entrance: the three lines rise in a soft stagger */
   #sleepOverlay.on #sleepAmpm{animation:sleep-rise 1.15s cubic-bezier(.22,1,.36,1) both;}
   #sleepOverlay.on #sleepTime{animation:sleep-rise 1.15s cubic-bezier(.22,1,.36,1) .12s both;}
@@ -412,10 +418,10 @@
     body{overflow:hidden;}
     :root{--card-radius:24px;}
     #dashboard{padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px; gap:14px; grid-template-rows:166px minmax(0,1fr) 88px;}
-    #sleepClock{font-size:222px;}
-    #sleepAmpm{font-size:21px;}
-    #sleepTime{margin-top:18px;}
-    #sleepDate{font-size:19px; margin-top:25px;}
+    #sleepClock{font-size:236px;}
+    #sleepAmpm{font-size:20px;}
+    #sleepTime{margin-top:20px;}
+    #sleepDate{font-size:18px; margin-top:28px;}
     .card{padding:16px 19px; border-radius:var(--card-radius);}
     #photoCard{padding:0;}
     #members{gap:14px;}
@@ -492,10 +498,10 @@
     #clockCard{min-height:158px;}
     #clock{font-size:64px;}
     #photoCard{height:378px;}
-    #sleepClock{font-size:112px;}
+    #sleepClock{font-size:min(240px,30vw);}
     #sleepAmpm{font-size:15px;}
-    #sleepTime{margin-top:14px;}
-    #sleepDate{font-size:15px; margin-top:20px;}
+    #sleepTime{margin-top:16px;}
+    #sleepDate{font-size:15px; margin-top:22px;}
     #members{grid-template-columns:1fr; gap:14px;}
     .member-card{gap:13px; padding:10px 16px;}
     .member-name{font-size:16.5px;}
