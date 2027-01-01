@@ -27,9 +27,6 @@
 </script>
 <link rel="icon" href="data:,">
 <title>가족 대시보드</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&display=swap" rel="stylesheet">
 <style>
   :root{
     --card-radius:26px;
@@ -360,22 +357,19 @@
   #sleepAmpm{font-size:23px; font-weight:300; letter-spacing:.52em; padding-left:.52em;
     color:rgba(168,182,224,.78); line-height:1;}
   #sleepTime{line-height:1; margin-top:14px;}
-  /* Cherry Bomb One numerals: fat, rounded bubble digits, single
-     weight (400 only — a heavier weight would synthesize faux bold
-     and smear the curves). The face runs wide for its point size, so
-     it is set smaller than a conventional clock face to keep the
-     whole time inside the screen. No tabular figures, so hour and
-     minute each get a fixed slot to stop the colon drifting as the
-     digits change. */
-  #sleepClock{font-family:"Cherry Bomb One","SF Pro Display",-apple-system,"Helvetica Neue","Apple SD Gothic Neo",sans-serif;
-    font-size:min(280px,32vw); font-weight:400; letter-spacing:.02em; line-height:1;
-    -webkit-font-smoothing:antialiased; color:#eef1fa;
-    background:linear-gradient(180deg,#ffffff 0%,#e9edf8 54%,#a9b4d2 100%);
-    -webkit-background-clip:text; background-clip:text;
-    -webkit-text-fill-color:transparent;}
-  #sleepHour,#sleepMinute{display:inline-block; min-width:1.22em; text-align:center;}
-  #sleepColon{display:inline-block; font-size:.7em; padding:0 .02em; transform:translateY(-.06em);
-    color:#aebadd; -webkit-text-fill-color:#aebadd;
+  /* System numerals only (SF Pro Display ultralight on iPad/iPhone):
+     no webfont to load, so the digits always render — including on
+     iPad Air 2 / iOS 15 Safari, where the previous webfont plus
+     transparent text-fill could leave the clock invisible. Solid
+     colour, no background-clip:text, for the same reason. Hour and
+     minute each get a fixed slot so the colon never drifts. */
+  #sleepClock{font-family:-apple-system,"SF Pro Display","Helvetica Neue","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:min(300px,34vw); font-weight:200; letter-spacing:-.01em; line-height:1;
+    font-variant-numeric:tabular-nums;
+    -webkit-font-smoothing:antialiased; color:#f2f4fb;}
+  #sleepHour,#sleepMinute{display:inline-block; min-width:1.14em; text-align:center;}
+  #sleepColon{display:inline-block; font-size:.72em; padding:0 .02em; transform:translateY(-.06em);
+    color:#aebadd;
     animation:sleep-colon 2.4s ease-in-out infinite;}
   @keyframes sleep-colon{0%,100%{opacity:.3;}50%{opacity:.85;}}
   #sleepDate{margin-top:20px; font-size:20px; font-weight:300; letter-spacing:.14em; padding-left:.14em;
@@ -425,7 +419,7 @@
     body{overflow:hidden;}
     :root{--card-radius:24px;}
     #dashboard{padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px; gap:14px; grid-template-rows:166px minmax(0,1fr) 88px;}
-    #sleepClock{font-size:250px;}
+    #sleepClock{font-size:272px;}
     #sleepAmpm{font-size:20px;}
     #sleepTime{margin-top:10px;}
     #sleepDate{font-size:18px; margin-top:16px;}
@@ -505,7 +499,7 @@
     #clockCard{min-height:158px;}
     #clock{font-size:64px;}
     #photoCard{height:378px;}
-    #sleepClock{font-size:min(260px,34vw);}
+    #sleepClock{font-size:min(280px,36vw);}
     #sleepAmpm{font-size:15px;}
     #sleepTime{margin-top:8px;}
     #sleepDate{font-size:15px; margin-top:14px;}
