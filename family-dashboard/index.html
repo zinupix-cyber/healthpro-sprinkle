@@ -242,31 +242,52 @@
   .member-progress{display:block; width:100%; height:5px; border-radius:99px; background:var(--track); overflow:hidden; margin-top:12px;}
   .member-progress i{display:block; height:100%; border-radius:99px; background:var(--blue); transition:width .55s ease;}
 
-  /* ---------- bucket page ---------- */
-  #bucketView{height:100vh; height:-webkit-fill-available; height:calc(100dvh - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); display:flex; flex-direction:column; max-width:820px; margin:0 auto; padding:calc(18px + env(safe-area-inset-top,0px)) 34px 26px;}
-  #bucketTop{display:flex; align-items:center; gap:14px; min-height:48px;}
+  /* ---------- bucket page : full screen, profile left / checklist right ---------- */
+  #bucketView{height:100vh; height:-webkit-fill-available; height:calc(100dvh - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); display:flex; flex-direction:column; width:100%; max-width:1440px; margin:0 auto; padding:calc(18px + env(safe-area-inset-top,0px)) 30px 24px;}
+  #bucketTop{display:flex; align-items:center; gap:14px; min-height:48px; flex:0 0 auto;}
   #backBtn{display:flex; align-items:center; gap:3px; color:var(--blue); font-size:16.5px; font-weight:500; min-height:44px; padding:8px 10px 8px 2px; border-radius:12px;}
   #backBtn svg{width:12px; height:21px;}
   #bucketTitle{font-size:17px; font-weight:700; letter-spacing:-.02em;}
-  #bucketHead{text-align:center; padding:16px 0 6px;}
-  #bucketAvatarWrap{display:inline-block; position:relative; cursor:pointer; border-radius:50%;}
-  #bucketAvatar,#bucketAvatarFallback{width:122px; height:122px; border-radius:50%; object-fit:cover; display:block; background:var(--fill); box-shadow:0 0 0 1px var(--line),0 16px 36px rgba(0,0,0,.18);}
+  #bucketLayout{flex:1; min-height:0; display:grid; grid-template-columns:minmax(300px,38%) minmax(0,1fr); gap:18px; margin-top:10px;}
+
+  /* left : profile */
+  #bucketProfile{display:flex; flex-direction:column; align-items:center; text-align:center; padding:34px 34px 28px; overflow-y:auto; scrollbar-width:none;}
+  #bucketProfile::-webkit-scrollbar{width:0; height:0;}
+  #bucketAvatarWrap{display:inline-block; position:relative; cursor:pointer; border-radius:50%; flex:0 0 auto; transition:transform .16s ease;}
+  #bucketAvatarWrap:active{transform:scale(.975);}
+  #bucketAvatar,#bucketAvatarFallback{width:208px; height:208px; border-radius:50%; object-fit:cover; display:block; background:var(--fill); box-shadow:0 0 0 1px var(--line),0 20px 44px rgba(0,0,0,.20);}
   #bucketAvatarFallback{color:var(--faint); display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 1px var(--line);}
-  #bucketAvatarFallback svg{width:54px; height:54px;}
-  #bucketAvatarWrap .cam-badge{width:36px; height:36px; right:2px; bottom:2px;}
-  #bucketAvatarWrap .cam-badge svg{width:16px; height:16px;}
-  #bucketName{width:100%; max-width:440px; margin:15px auto 0; display:block; text-align:center; font-size:30px; font-weight:700; letter-spacing:-.032em; background:transparent; border:0; border-bottom:2px solid transparent; padding:4px 8px;}
-  #bucketName:focus{outline:none; border-bottom-color:var(--blue);}
-  #bucketMotto{width:100%; max-width:520px; margin:2px auto 0; display:block; text-align:center; font-size:15.5px; font-weight:500; color:var(--sub); background:transparent; border:0; border-bottom:2px solid transparent; padding:5px 8px;}
+  #bucketAvatarFallback svg{width:88px; height:88px;}
+  #bucketAvatarWrap .cam-badge{width:42px; height:42px; right:6px; bottom:6px;}
+  #bucketAvatarWrap .cam-badge svg{width:19px; height:19px;}
+  #bucketPhotoBtn{margin-top:14px; color:var(--blue); font-size:14px; font-weight:600; min-height:36px; padding:6px 14px; border-radius:999px; background:var(--blue-soft); transition:opacity .15s ease,transform .15s ease;}
+  #bucketPhotoBtn:active{opacity:.75; transform:scale(.97);}
+  .bucket-field{width:100%; margin-top:20px; text-align:left;}
+  .bucket-field label{display:block; font-size:12px; font-weight:600; color:var(--faint); letter-spacing:.01em; margin:0 0 6px 4px;}
+  #bucketName{width:100%; display:block; text-align:center; font-size:32px; font-weight:700; letter-spacing:-.032em; background:var(--fill); border:1.5px solid transparent; border-radius:16px; padding:9px 14px; min-height:58px; transition:border-color .15s ease,background .15s ease;}
+  #bucketName:focus{outline:none; border-color:var(--blue); background:var(--card);}
+  #bucketMotto{width:100%; display:block; text-align:center; font-size:16px; font-weight:500; line-height:1.45; color:var(--ink); background:var(--fill); border:1.5px solid transparent; border-radius:16px; padding:12px 16px; min-height:52px; transition:border-color .15s ease,background .15s ease;}
   #bucketMotto::placeholder{color:var(--faint);}
-  #bucketMotto:focus{outline:none; border-bottom-color:var(--blue);}
-  #bucketCount{font-size:14px; font-weight:600; color:var(--sub); margin-top:13px; font-variant-numeric:tabular-nums;}
-  #bucketHead .progress{width:86%; max-width:400px; margin:11px auto 0;}
-  #bucketCard{flex:1; min-height:0; display:flex; flex-direction:column; margin-top:20px; padding:8px 24px 18px;}
-  #bucketList .check-row{padding:12px 0;}
+  #bucketMotto:focus{outline:none; border-color:var(--blue); background:var(--card);}
+  #bucketStats{width:100%; margin-top:auto; padding-top:26px;}
+  #bucketPercent{font-size:44px; font-weight:700; letter-spacing:-.045em; line-height:1; font-variant-numeric:tabular-nums;}
+  #bucketCount{font-size:14.5px; font-weight:600; color:var(--sub); margin-top:8px; line-height:1.45; font-variant-numeric:tabular-nums;}
+  #bucketStats .progress{width:100%; margin:14px 0 0; height:7px;}
+
+  /* right : checklist */
+  #bucketCard{min-height:0; display:flex; flex-direction:column; padding:22px 26px 20px;}
+  #bucketCardHead{display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding-bottom:10px; border-bottom:1px solid var(--line);}
+  #bucketCardHead h2{margin:0; font-size:21px; font-weight:700; letter-spacing:-.025em;}
+  #bucketListCount{font-size:13.5px; font-weight:600; color:var(--sub); white-space:nowrap; font-variant-numeric:tabular-nums;}
+  #bucketList{margin-top:2px;}
+  #bucketList .check-row{padding:13px 0;}
   #bucketList .check-text{font-size:17px;}
   #bucketList .check-circle{flex-basis:29px; width:29px; height:29px;}
   #bucketList .check-circle svg{width:15px; height:15px;}
+  #bucketCard .add-row{margin-top:14px; padding-top:14px; border-top:1px solid var(--line);}
+  #bucketCard .add-row input{min-height:50px; font-size:16px; border-radius:15px; padding:12px 16px;}
+  #bucketCard .add-row .pill-btn{min-height:50px; padding:12px 24px; font-size:15.5px;}
+  #bucketCard .mic-btn{height:50px;}
 
   /* ---------- modals ---------- */
   .overlay{position:fixed; top:0; left:0; right:0; bottom:0; background:var(--scrim); z-index:50; display:flex; align-items:center; justify-content:center; padding:22px; -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3);}
@@ -331,12 +352,29 @@
     .member-name{font-size:17.5px;}
     .member-count{font-size:13px; margin-top:4px;}
     .member-progress{margin-top:10px;}
-    #bucketView{padding:calc(14px + env(safe-area-inset-top,0px)) 34px 20px;}
-    #bucketHead{padding:9px 0 4px;}
-    #bucketAvatar,#bucketAvatarFallback{width:102px; height:102px;}
-    #bucketAvatarFallback svg{width:46px; height:46px;}
-    #bucketName{font-size:27px; margin-top:11px;}
-    #bucketCard{margin-top:14px;}
+    #bucketView{padding:calc(12px + env(safe-area-inset-top,0px)) 18px 16px;}
+    #bucketTop{min-height:44px;}
+    #bucketLayout{gap:14px; margin-top:6px; grid-template-columns:minmax(290px,37%) minmax(0,1fr);}
+    #bucketProfile{padding:22px 26px 20px;}
+    #bucketAvatar,#bucketAvatarFallback{width:164px; height:164px;}
+    #bucketAvatarFallback svg{width:70px; height:70px;}
+    #bucketAvatarWrap .cam-badge{width:38px; height:38px; right:4px; bottom:4px;}
+    #bucketPhotoBtn{margin-top:10px; min-height:34px;}
+    .bucket-field{margin-top:14px;}
+    #bucketName{font-size:28px; min-height:52px; padding:7px 12px;}
+    #bucketMotto{font-size:15px; min-height:48px; padding:10px 14px;}
+    #bucketStats{padding-top:16px;}
+    #bucketPercent{font-size:36px;}
+    #bucketCount{margin-top:6px; font-size:13.5px;}
+    #bucketStats .progress{margin-top:10px;}
+    #bucketCard{padding:18px 22px 16px;}
+    #bucketCardHead{padding-bottom:8px;}
+    #bucketCardHead h2{font-size:19px;}
+    #bucketList .check-row{padding:11px 0;}
+    #bucketList .check-text{font-size:16px;}
+    #bucketCard .add-row{margin-top:10px; padding-top:10px;}
+    #bucketCard .add-row input,#bucketCard .add-row .pill-btn{min-height:46px;}
+    #bucketCard .mic-btn{height:46px;}
   }
 
   /* portrait / phone : stack and scroll */
@@ -353,7 +391,23 @@
     .avatar,.avatar-fallback{width:66px; height:66px;}
     .avatar-fallback svg{width:30px; height:30px;}
     .cal-day{height:38px;}
-    #bucketView{padding:calc(14px + env(safe-area-inset-top,0px)) 18px 22px;}
+    #bucketView{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 16px;}
+    #bucketLayout{grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); gap:12px; margin-top:4px;}
+    #bucketProfile{padding:18px 20px 16px; overflow:visible;}
+    #bucketAvatar,#bucketAvatarFallback{width:104px; height:104px;}
+    #bucketAvatarFallback svg{width:46px; height:46px;}
+    #bucketAvatarWrap .cam-badge{width:32px; height:32px; right:1px; bottom:1px;}
+    #bucketAvatarWrap .cam-badge svg{width:15px; height:15px;}
+    #bucketPhotoBtn{margin-top:8px;}
+    .bucket-field{margin-top:12px;}
+    #bucketName{font-size:24px; min-height:48px;}
+    #bucketMotto{font-size:14.5px; min-height:46px;}
+    #bucketStats{padding-top:14px; display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; text-align:left;}
+    #bucketPercent{font-size:30px; flex:0 0 auto;}
+    #bucketCount{margin-top:0; flex:1; min-width:0;}
+    #bucketStats .progress{flex:0 0 100%; margin-top:2px;}
+    #bucketCard{padding:16px 18px 14px;}
+    #bucketList .check-text{font-size:15.5px;}
     .sheet{padding:29px 24px 25px; border-radius:26px;}
     .sheet h2{font-size:24px;}
   }
@@ -458,20 +512,36 @@
     </button>
     <div id="bucketTitle">버킷리스트</div>
   </div>
-  <div id="bucketHead">
-    <button id="bucketAvatarWrap" type="button" aria-label="프로필 사진 바꾸기"></button>
-    <input id="bucketName" type="text" maxlength="20" aria-label="이름" autocomplete="off">
-    <input id="bucketMotto" type="text" maxlength="60" placeholder="모토를 적어 보세요" aria-label="모토" autocomplete="off">
-    <div id="bucketCount"></div>
-    <div class="progress"><i id="bucketProgressBar"></i></div>
-  </div>
-  <div class="card" id="bucketCard">
-    <div class="check-list" id="bucketList"></div>
-    <form class="add-row" id="bucketAddForm">
-      <input id="bucketAddInput" type="text" maxlength="100" placeholder="새 버킷리스트 항목 추가" autocomplete="off">
-      <button class="mic-btn hidden" id="bucketMicBtn" type="button" aria-label="음성으로 버킷리스트 항목 추가" aria-pressed="false" title="음성으로 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
-      <button class="pill-btn" type="submit">추가</button>
-    </form>
+  <div id="bucketLayout">
+    <div class="card" id="bucketProfile" aria-label="프로필">
+      <button id="bucketAvatarWrap" type="button" aria-label="프로필 사진 바꾸기"></button>
+      <button id="bucketPhotoBtn" type="button">사진 변경</button>
+      <div class="bucket-field">
+        <label for="bucketName">이름</label>
+        <input id="bucketName" type="text" maxlength="20" aria-label="이름" autocomplete="off">
+      </div>
+      <div class="bucket-field">
+        <label for="bucketMotto">슬로건</label>
+        <input id="bucketMotto" type="text" maxlength="60" placeholder="슬로건을 적어 보세요" aria-label="슬로건" autocomplete="off">
+      </div>
+      <div id="bucketStats">
+        <div id="bucketPercent">0%</div>
+        <div id="bucketCount"></div>
+        <div class="progress"><i id="bucketProgressBar"></i></div>
+      </div>
+    </div>
+    <div class="card" id="bucketCard" aria-label="체크리스트">
+      <div id="bucketCardHead">
+        <h2>체크리스트</h2>
+        <span id="bucketListCount"></span>
+      </div>
+      <div class="check-list" id="bucketList"></div>
+      <form class="add-row" id="bucketAddForm">
+        <input id="bucketAddInput" type="text" maxlength="100" placeholder="새 버킷리스트 항목 추가" autocomplete="off">
+        <button class="mic-btn hidden" id="bucketMicBtn" type="button" aria-label="음성으로 버킷리스트 항목 추가" aria-pressed="false" title="음성으로 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+        <button class="pill-btn" type="submit">추가</button>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -833,16 +903,20 @@
     $("bucketAvatarWrap").innerHTML = avatarHTML(m,true)+'<span class="cam-badge">'+CAM_SVG+'</span>';
     if(document.activeElement !== $("bucketName")) $("bucketName").value = m.name;
     if(document.activeElement !== $("bucketMotto")) $("bucketMotto").value = m.motto;
+    $("bucketPercent").textContent = st.pct+"%";
     $("bucketCount").textContent = st.total
-      ? st.done+" / "+st.total+" 완료 · "+st.pct+"%"
-      : "아직 항목이 없어요. 아래에서 첫 항목을 추가해 보세요.";
+      ? st.done+" / "+st.total+" 완료"
+      : "아직 항목이 없어요. 체크리스트에서 첫 항목을 추가해 보세요.";
+    $("bucketListCount").textContent = st.total ? st.done+" / "+st.total+" 완료" : "항목 없음";
     $("bucketProgressBar").style.width = st.pct+"%";
     renderChecklist($("bucketList"), m.items, "버킷리스트가 비어 있어요.", function(){ renderBucket(); });
   }
-  $("bucketAvatarWrap").addEventListener("click", function(){
+  function pickProfilePhoto(){
     profileTarget = bucketIdx;
     $("profileFile").click();
-  });
+  }
+  $("bucketAvatarWrap").addEventListener("click", pickProfilePhoto);
+  $("bucketPhotoBtn").addEventListener("click", pickProfilePhoto);
   $("bucketName").addEventListener("input", function(){
     var v = this.value.trim();
     if(v){ state.members[bucketIdx].name = v; $("bucketTitle").textContent = v+"의 버킷리스트"; save(); }
