@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="data:,">
+<title>가족 대시보드</title>
+<style>
+  :root{
+    --bg:#f5f5f7; --card:#ffffff; --ink:#1d1d1f; --sub:#6e6e73; --faint:#86868b;
+    --line:rgba(0,0,0,.07); --blue:#0066cc; --blue-soft:rgba(0,102,204,.1);
+    --green:#248a3d; --red:#d70015; --fill:#f5f5f7; --shadow:0 2px 14px rgba(0,0,0,.045);
+    --scrim:rgba(0,0,0,.38);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#000000; --card:#1d1d1f; --ink:#f5f5f7; --sub:#a1a1a6; --faint:#86868b;
+      --line:rgba(255,255,255,.1); --blue:#2997ff; --blue-soft:rgba(41,151,255,.16);
+      --green:#30d158; --red:#ff6961; --fill:#2c2c2e; --shadow:none; --scrim:rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#000000; --card:#1d1d1f; --ink:#f5f5f7; --sub:#a1a1a6; --faint:#86868b;
+    --line:rgba(255,255,255,.1); --blue:#2997ff; --blue-soft:rgba(41,151,255,.16);
+    --green:#30d158; --red:#ff6961; --fill:#2c2c2e; --shadow:none; --scrim:rgba(0,0,0,.6);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"SF Pro Display","SF Pro Text","Helvetica Neue","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    letter-spacing:-.02em; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0;}
+  input,textarea{font:inherit; color:inherit;}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue-soft); outline-offset:2px;}
+  .hidden{display:none !important;}
+
+  /* ---------- dashboard layout : one landscape screen ---------- */
+  #dashboard{
+    height:100vh; height:100dvh; max-width:1500px; margin:0 auto;
+    padding:22px 34px; display:grid; gap:16px;
+    grid-template-columns:repeat(12,1fr);
+    grid-template-rows:178px minmax(0,1fr) 184px;
+  }
+  .card{background:var(--card); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow); padding:20px 22px; min-width:0; min-height:0; overflow:hidden; position:relative;}
+  #clockCard{grid-column:1/5; grid-row:1;}
+  #weatherCard{grid-column:5/9; grid-row:1;}
+  #vacationCard{grid-column:9/13; grid-row:1/4; display:flex; flex-direction:column;}
+  #photoCard{grid-column:1/5; grid-row:2; padding:0;}
+  #shoppingCard{grid-column:5/9; grid-row:2; display:flex; flex-direction:column;}
+  #members{grid-column:1/9; grid-row:3; display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; min-height:0;}
+
+  .card-title{font-size:15px; font-weight:700; letter-spacing:-.01em; display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .card-title .hint{font-size:12.5px; font-weight:500; color:var(--faint);}
+  .text-btn{color:var(--blue); font-size:14px; font-weight:600; min-height:36px; padding:6px 8px; margin:-6px -8px; border-radius:10px; white-space:nowrap;}
+  .pill-btn{background:var(--blue); color:#fff; font-size:15px; font-weight:600; border-radius:999px; padding:10px 20px; min-height:42px;}
+  .pill-btn:active{opacity:.75;}
+  .ghost-btn{background:var(--fill); color:var(--ink); font-size:15px; font-weight:600; border-radius:999px; padding:10px 20px; min-height:42px;}
+  .ghost-btn:active{opacity:.7;}
+
+  /* clock */
+  #clockCard{display:flex; flex-direction:column; justify-content:space-between;}
+  #greeting{font-size:16px; font-weight:600; color:var(--sub);}
+  #dateLine{font-size:16px; font-weight:600; color:var(--sub); margin-top:2px;}
+  #clockRow{display:flex; align-items:baseline; gap:10px; line-height:1;}
+  #ampm{font-size:20px; font-weight:700; color:var(--sub);}
+  #clock{font-size:82px; font-weight:700; letter-spacing:-.045em; font-variant-numeric:tabular-nums; line-height:.95;}
+  #seconds{font-size:22px; font-weight:600; color:var(--faint); font-variant-numeric:tabular-nums;}
+  #clockTools{display:flex; gap:16px; align-items:center;}
+  #clockTools .text-btn{margin:0; padding:8px 2px; min-height:38px; flex:0 0 auto;}
+  #localNote{margin-left:auto; font-size:12px; color:var(--faint); text-align:right; line-height:1.35;}
+  @media (max-width:1180px){ #localNote{display:none;} }
+
+  /* weather */
+  #weatherCard{display:flex; flex-direction:column;}
+  #weatherMain{display:flex; align-items:center; gap:16px; margin-top:6px;}
+  #weatherIcon{width:58px; height:58px; flex:0 0 58px; color:var(--blue);}
+  #weatherIcon svg{width:100%; height:100%; display:block;}
+  #temp{font-size:56px; font-weight:700; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums;}
+  #condition{font-size:16px; font-weight:600; color:var(--sub); margin-top:4px;}
+  #weatherStats{display:flex; gap:10px; margin-top:auto;}
+  .wstat{flex:1; background:var(--fill); border-radius:14px; padding:8px 10px; text-align:center;}
+  .wstat b{display:block; font-size:15px; font-variant-numeric:tabular-nums;}
+  .wstat span{font-size:11.5px; color:var(--faint); font-weight:600;}
+  #weatherMsg{color:var(--sub); font-size:15px; line-height:1.5; margin-top:14px;}
+
+  /* photo slideshow */
+  #photoCard .slide{position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 1s ease;}
+  #photoCard .slide.on{opacity:1;}
+  #photoEmpty{position:absolute; top:14px; left:14px; right:14px; bottom:14px; border:2px dashed var(--line); border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding:16px;}
+  #photoEmpty svg{width:44px; height:44px; color:var(--faint);}
+  #photoEmpty p{margin:0; color:var(--sub); font-size:15px; line-height:1.5;}
+  #photoBar{position:absolute; left:0; right:0; bottom:0; padding:34px 16px 14px; display:flex; align-items:center; gap:8px; background:linear-gradient(to top, rgba(0,0,0,.45), rgba(0,0,0,0)); color:#fff;}
+  #photoCount{font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; margin-right:auto; text-shadow:0 1px 4px rgba(0,0,0,.4);}
+  .glass-btn{background:rgba(255,255,255,.22); color:#fff; font-size:13.5px; font-weight:600; border-radius:999px; padding:9px 14px; min-height:38px; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);}
+  .glass-btn:active{background:rgba(255,255,255,.4);}
+  .nav-arrow{position:absolute; top:50%; margin-top:-22px; width:44px; height:44px; border-radius:50%; background:rgba(0,0,0,.28); color:#fff; font-size:22px; line-height:1; z-index:2;}
+  #photoPrev{left:12px;} #photoNext{right:12px;}
+
+  /* checklists (shopping / day / bucket) */
+  .check-list{overflow-y:auto; -webkit-overflow-scrolling:touch; margin:10px -6px 0; padding:0 6px; flex:1; min-height:0;}
+  .check-row{display:flex; align-items:center; gap:12px; padding:9px 2px; border-bottom:1px solid var(--line);}
+  .check-row:last-child{border-bottom:0;}
+  .check-circle{flex:0 0 30px; width:30px; height:30px; border-radius:50%; border:2px solid var(--faint); display:flex; align-items:center; justify-content:center; color:#fff;}
+  .check-circle svg{width:15px; height:15px; opacity:0;}
+  .check-row.done .check-circle{background:var(--green); border-color:var(--green);}
+  .check-row.done .check-circle svg{opacity:1;}
+  .check-text{flex:1; font-size:16px; font-weight:500; line-height:1.35; word-break:break-word; text-align:left; min-height:36px; display:flex; align-items:center;}
+  .check-row.done .check-text{color:var(--faint); text-decoration:line-through;}
+  .del-btn{flex:0 0 36px; width:36px; height:36px; border-radius:50%; color:var(--faint); font-size:18px; line-height:1;}
+  .del-btn:active{background:var(--fill); color:var(--red);}
+  .empty-msg{color:var(--faint); font-size:14.5px; line-height:1.55; padding:14px 2px;}
+  .add-row{display:flex; gap:8px; margin-top:12px;}
+  .add-row input{flex:1; min-width:0; font-size:16px; background:var(--fill); border:1px solid transparent; border-radius:14px; padding:11px 14px; min-height:46px;}
+  .add-row input:focus{outline:none; border-color:var(--blue); background:var(--card);}
+  .add-row .pill-btn{flex:0 0 auto;}
+
+  /* vacation */
+  #countdown{margin-top:8px;}
+  #countBig{font-size:52px; font-weight:700; letter-spacing:-.04em; line-height:1.02; font-variant-numeric:tabular-nums;}
+  #countSub{font-size:15px; font-weight:600; color:var(--sub); margin-top:4px; line-height:1.45;}
+  .progress{height:7px; border-radius:99px; background:rgba(120,120,128,.2); overflow:hidden; margin-top:12px;}
+  .progress i{display:block; height:100%; width:0; border-radius:99px; background:var(--blue); transition:width .5s ease;}
+  #vacationEdit{margin-top:12px; background:var(--fill); border-radius:16px; padding:12px;}
+  #vacationEdit label{display:block; font-size:12.5px; font-weight:700; color:var(--sub); margin:8px 0 4px;}
+  #vacationEdit label:first-child{margin-top:0;}
+  #vacationEdit input{width:100%; font-size:16px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:9px 10px; min-height:42px;}
+  #vacationEdit .row2{display:flex; gap:8px;}
+  #vacationEdit .row2>div{flex:1; min-width:0;}
+  #calHead{display:flex; align-items:center; justify-content:space-between; margin-top:16px;}
+  #calTitle{font-size:16px; font-weight:700;}
+  .cal-nav{width:40px; height:40px; border-radius:50%; background:var(--fill); font-size:19px; line-height:1;}
+  #calGrid{display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-top:6px;}
+  .cal-dow{text-align:center; font-size:11.5px; font-weight:700; color:var(--faint); padding:3px 0;}
+  .cal-dow.sun{color:var(--red);}
+  .cal-day{height:38px; border-radius:12px; font-size:14.5px; font-weight:600; font-variant-numeric:tabular-nums; position:relative; color:var(--ink);}
+  .cal-day.other{color:var(--faint); opacity:.45;}
+  .cal-day.in-range{background:var(--blue-soft);}
+  .cal-day.today{box-shadow:inset 0 0 0 2px var(--blue);}
+  .cal-day.selected{background:var(--blue); color:#fff;}
+  .cal-day .dot{position:absolute; left:50%; bottom:4px; margin-left:-2.5px; width:5px; height:5px; border-radius:50%; background:var(--blue);}
+  .cal-day.selected .dot{background:#fff;}
+  #dayTitle{font-size:14.5px; font-weight:700; margin-top:14px;}
+  #dayList{flex:1;}
+
+  /* members */
+  .member-card{display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:14px 16px; cursor:pointer;}
+  .member-card:active{opacity:.82;}
+  .avatar-wrap{position:relative; flex:0 0 auto;}
+  .avatar{width:70px; height:70px; border-radius:50%; object-fit:cover; display:block; background:var(--fill);}
+  .avatar-fallback{width:70px; height:70px; border-radius:50%; background:var(--fill); color:var(--faint); display:flex; align-items:center; justify-content:center;}
+  .avatar-fallback svg{width:34px; height:34px;}
+  .cam-badge{position:absolute; right:-3px; bottom:-3px; width:28px; height:28px; border-radius:50%; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; border:2.5px solid var(--card);}
+  .cam-badge svg{width:13px; height:13px;}
+  .member-name{font-size:19px; font-weight:700; margin-top:9px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .member-count{font-size:13px; font-weight:600; color:var(--sub); margin-top:2px; font-variant-numeric:tabular-nums;}
+  .member-card .progress{width:78%; margin-top:9px;}
+
+  /* ---------- bucket page ---------- */
+  #bucketView{height:100vh; height:100dvh; display:flex; flex-direction:column; max-width:820px; margin:0 auto; padding:18px 34px 26px;}
+  #bucketTop{display:flex; align-items:center; gap:14px; min-height:48px;}
+  #backBtn{display:flex; align-items:center; gap:3px; color:var(--blue); font-size:17px; font-weight:600; min-height:44px; padding:8px 10px 8px 2px; border-radius:12px;}
+  #backBtn svg{width:13px; height:22px;}
+  #bucketTitle{font-size:19px; font-weight:700; letter-spacing:-.02em;}
+  #bucketHead{text-align:center; padding:14px 0 6px;}
+  #bucketAvatarWrap{display:inline-block; position:relative; cursor:pointer; border-radius:50%;}
+  #bucketAvatar,#bucketAvatarFallback{width:128px; height:128px; border-radius:50%; object-fit:cover; display:block; background:var(--fill);}
+  #bucketAvatarFallback{color:var(--faint); display:flex; align-items:center; justify-content:center;}
+  #bucketAvatarFallback svg{width:58px; height:58px;}
+  #bucketAvatarWrap .cam-badge{width:36px; height:36px; right:2px; bottom:2px;}
+  #bucketAvatarWrap .cam-badge svg{width:16px; height:16px;}
+  #bucketName{width:100%; max-width:440px; margin:14px auto 0; display:block; text-align:center; font-size:31px; font-weight:700; letter-spacing:-.03em; background:transparent; border:0; border-bottom:2px solid transparent; padding:4px 8px;}
+  #bucketName:focus{outline:none; border-bottom-color:var(--blue);}
+  #bucketMotto{width:100%; max-width:520px; margin:2px auto 0; display:block; text-align:center; font-size:16.5px; font-weight:500; color:var(--sub); background:transparent; border:0; border-bottom:2px solid transparent; padding:5px 8px;}
+  #bucketMotto:focus{outline:none; border-bottom-color:var(--blue);}
+  #bucketCount{font-size:15px; font-weight:700; color:var(--sub); margin-top:12px; font-variant-numeric:tabular-nums;}
+  #bucketHead .progress{width:86%; max-width:420px; margin:10px auto 0;}
+  #bucketAvatarFallback{background:var(--card); border:1px solid var(--line);}
+  #bucketCard{flex:1; min-height:0; display:flex; flex-direction:column; margin-top:20px; padding:8px 22px 18px;}
+  #bucketList .check-row{padding:13px 2px;}
+  #bucketList .check-text{font-size:17.5px;}
+  #bucketList .check-circle{flex-basis:34px; width:34px; height:34px;}
+
+  /* ---------- modals ---------- */
+  .overlay{position:fixed; top:0; left:0; right:0; bottom:0; background:var(--scrim); z-index:50; display:flex; align-items:center; justify-content:center; padding:22px; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);}
+  .sheet{background:var(--card); border-radius:28px; max-width:620px; width:100%; max-height:92vh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:34px 36px 30px; box-shadow:0 24px 70px rgba(0,0,0,.28);}
+  .sheet h2{font-size:29px; font-weight:700; letter-spacing:-.035em; margin:0 0 12px; line-height:1.15;}
+  .sheet p{font-size:16px; line-height:1.65; color:var(--sub); margin:0 0 14px;}
+  .sheet p b{color:var(--ink);}
+  .sheet .btn-col{display:flex; flex-direction:column; gap:10px; margin-top:20px;}
+  .sheet .btn-col .pill-btn,.sheet .btn-col .ghost-btn{width:100%; padding:14px 20px; font-size:16px;}
+  .sheet h3{font-size:17px; font-weight:700; margin:26px 0 8px;}
+  .sheet h3:first-of-type{margin-top:6px;}
+  .sheet textarea{width:100%; min-height:110px; font-size:13.5px; line-height:1.5; background:var(--fill); border:1px solid transparent; border-radius:14px; padding:12px 14px; resize:vertical; font-family:ui-monospace,Menlo,Consolas,monospace;}
+  .sheet textarea:focus{outline:none; border-color:var(--blue); background:var(--card);}
+  .btn-row{display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;}
+  .btn-row .pill-btn,.btn-row .ghost-btn{flex:1; min-width:130px;}
+  .danger{color:var(--red) !important;}
+  #toast{position:fixed; left:50%; bottom:34px; transform:translateX(-50%); background:var(--ink); color:var(--bg); font-size:15px; font-weight:600; padding:13px 22px; border-radius:999px; z-index:80; opacity:0; pointer-events:none; transition:opacity .25s ease; max-width:88vw; text-align:center; box-shadow:0 10px 34px rgba(0,0,0,.25);}
+  #toast.on{opacity:1;}
+
+  /* portrait / phone : stack and scroll */
+  @media (max-width:900px), (orientation:portrait) and (max-width:1100px){
+    #dashboard{height:auto; min-height:100vh; padding:18px 18px 30px; grid-template-columns:1fr; grid-template-rows:none; gap:14px;}
+    #clockCard,#weatherCard,#vacationCard,#photoCard,#shoppingCard,#members{grid-column:1; grid-row:auto;}
+    #clock{font-size:72px;}
+    #photoCard{height:280px;}
+    #shoppingCard{min-height:240px;}
+    #members{grid-template-columns:1fr; gap:14px;}
+    .member-card{flex-direction:row; text-align:left; justify-content:flex-start; gap:16px; padding:16px 18px;}
+    .member-info{flex:1; min-width:0;}
+    .member-name{margin-top:0;}
+    .member-card .progress{width:100%;}
+    #bucketView{padding:14px 18px 22px;}
+    .sheet{padding:28px 24px 24px;}
+    .sheet h2{font-size:25px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #photoCard .slide,.progress i,#toast{transition:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= DASHBOARD ================= -->
+<main id="dashboard">
+  <section class="card" id="clockCard" aria-label="시계">
+    <div>
+      <div id="greeting">안녕하세요</div>
+      <div id="dateLine"></div>
+    </div>
+    <div id="clockRow"><span id="ampm"></span><span id="clock">--:--</span><span id="seconds"></span></div>
+    <div id="clockTools">
+      <button class="text-btn" id="openSettings" type="button">설정 · 데이터</button>
+      <button class="text-btn" id="themeBtn" type="button">테마: 자동</button>
+      <span id="localNote">내용은 이 기기에만 저장돼요</span>
+    </div>
+  </section>
+
+  <section class="card" id="weatherCard" aria-label="날씨">
+    <div class="card-title"><span>용인 수지 날씨</span><button class="text-btn" id="weatherRefresh" type="button">새로고침</button></div>
+    <div id="weatherBody">
+      <div id="weatherMain">
+        <div id="weatherIcon" aria-hidden="true"></div>
+        <div><div id="temp">--°</div><div id="condition">날씨를 불러오는 중…</div></div>
+      </div>
+      <div id="weatherStats">
+        <div class="wstat"><b id="wHighLow">- / -</b><span>최고 / 최저</span></div>
+        <div class="wstat"><b id="wHumidity">-</b><span>습도</span></div>
+        <div class="wstat"><b id="wRain">-</b><span>강수 확률</span></div>
+      </div>
+    </div>
+    <p id="weatherMsg" class="hidden">날씨를 가져오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침을 눌러 주세요.</p>
+  </section>
+
+  <section class="card" id="vacationCard" aria-label="방학 카운트다운과 달력">
+    <div class="card-title"><span id="vacationTitle">방학</span><button class="text-btn" id="vacationEditBtn" type="button">기간 편집</button></div>
+    <div id="countdown">
+      <div id="countBig">날짜를 정해 주세요</div>
+      <div id="countSub">기간 편집에서 시작일과 종료일을 넣으면 카운트다운이 시작돼요.</div>
+      <div class="progress hidden" id="vacationProgress"><i></i></div>
+    </div>
+    <div id="vacationEdit" class="hidden">
+      <label for="vacTitleInput">제목</label>
+      <input id="vacTitleInput" type="text" maxlength="20" placeholder="예: 겨울방학">
+      <div class="row2">
+        <div><label for="vacStart">시작일</label><input id="vacStart" type="date"></div>
+        <div><label for="vacEnd">종료일</label><input id="vacEnd" type="date"></div>
+      </div>
+      <div class="btn-row"><button class="pill-btn" id="vacSave" type="button">저장</button></div>
+    </div>
+    <div id="calHead">
+      <button class="cal-nav" id="calPrev" type="button" aria-label="이전 달">‹</button>
+      <div id="calTitle"></div>
+      <button class="cal-nav" id="calNext" type="button" aria-label="다음 달">›</button>
+    </div>
+    <div id="calGrid"></div>
+    <div id="dayTitle"></div>
+    <div class="check-list" id="dayList"></div>
+    <form class="add-row" id="dayAddForm">
+      <input id="dayAddInput" type="text" maxlength="80" placeholder="이 날 일정 추가" autocomplete="off">
+      <button class="pill-btn" type="submit">추가</button>
+    </form>
+  </section>
+
+  <section class="card" id="photoCard" aria-label="사진 슬라이드">
+    <div id="photoStage"></div>
+    <div id="photoEmpty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg>
+      <p>아직 사진이 없어요.<br>이 기기에서 고른 사진이 8초마다 바뀌며 보여요.</p>
+      <button class="pill-btn" id="photoAddEmpty" type="button">사진 추가</button>
+    </div>
+    <button class="nav-arrow hidden" id="photoPrev" type="button" aria-label="이전 사진">‹</button>
+    <button class="nav-arrow hidden" id="photoNext" type="button" aria-label="다음 사진">›</button>
+    <div id="photoBar" class="hidden">
+      <span id="photoCount"></span>
+      <button class="glass-btn" id="photoAdd" type="button">사진 추가</button>
+      <button class="glass-btn" id="photoDelete" type="button">이 사진 삭제</button>
+    </div>
+  </section>
+
+  <section class="card" id="shoppingCard" aria-label="장보기와 메모">
+    <div class="card-title"><span>장보기 · 메모</span><span class="hint" id="shoppingCount"></span></div>
+    <div class="check-list" id="shoppingList"></div>
+    <form class="add-row" id="shoppingAddForm">
+      <input id="shoppingAddInput" type="text" maxlength="80" placeholder="살 것, 기억할 것 추가" autocomplete="off">
+      <button class="pill-btn" type="submit">추가</button>
+    </form>
+  </section>
+
+  <div id="members"></div>
+</main>
+
+<!-- ================= BUCKET PAGE ================= -->
+<section id="bucketView" class="hidden" aria-label="버킷리스트">
+  <div id="bucketTop">
+    <button id="backBtn" type="button">
+      <svg viewBox="0 0 13 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2L3 11l8 9"/></svg>
+      뒤로
+    </button>
+    <div id="bucketTitle">버킷리스트</div>
+  </div>
+  <div id="bucketHead">
+    <button id="bucketAvatarWrap" type="button" aria-label="프로필 사진 바꾸기"></button>
+    <input id="bucketName" type="text" maxlength="20" aria-label="이름" autocomplete="off">
+    <input id="bucketMotto" type="text" maxlength="60" placeholder="모토를 적어 보세요" aria-label="모토" autocomplete="off">
+    <div id="bucketCount"></div>
+    <div class="progress"><i id="bucketProgressBar"></i></div>
+  </div>
+  <div class="card" id="bucketCard">
+    <div class="check-list" id="bucketList"></div>
+    <form class="add-row" id="bucketAddForm">
+      <input id="bucketAddInput" type="text" maxlength="100" placeholder="새 버킷리스트 항목 추가" autocomplete="off">
+      <button class="pill-btn" type="submit">추가</button>
+    </form>
+  </div>
+</section>
+
+<!-- ================= WELCOME (empty shell) ================= -->
+<div class="overlay hidden" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="sheet">
+    <h2 id="welcomeTitle">빈 껍데기 대시보드예요</h2>
+    <p><b>이름, 사진, 버킷리스트 같은 개인정보는 이 페이지 코드에 들어 있지 않아요.</b> 입력한 내용은 지금 보고 있는 이 기기의 브라우저에만 저장되고, 같은 주소를 여는 다른 사람에게는 빈 화면만 보여요.</p>
+    <p>준비해 둔 데이터가 있으면 한 번에 가져오고, 없으면 빈 상태로 시작해서 직접 채워도 돼요. 나중에 설정에서 내보내기로 백업할 수 있어요.</p>
+    <div class="btn-col">
+      <button class="pill-btn" id="welcomeImport" type="button">데이터 가져오기</button>
+      <button class="ghost-btn" id="welcomeStart" type="button">빈 상태로 시작하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SETTINGS / IMPORT-EXPORT ================= -->
+<div class="overlay hidden" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <h2 id="settingsTitle">설정 · 데이터</h2>
+    <p>모든 내용은 이 기기 브라우저에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 아래에서 내보내기로 백업해 두세요.</p>
+
+    <h3>가져오기</h3>
+    <p>JSON 파일을 고르거나, 아래 칸에 데이터 텍스트를 붙여넣고 적용하세요. 지금 내용은 가져온 내용으로 바뀝니다.</p>
+    <div class="btn-row">
+      <button class="ghost-btn" id="importFileBtn" type="button">JSON 파일 고르기</button>
+    </div>
+    <textarea id="importText" placeholder="여기에 데이터 텍스트(JSON)를 붙여넣으세요" spellcheck="false"></textarea>
+    <div class="btn-row">
+      <button class="pill-btn" id="importApply" type="button">붙여넣은 데이터 적용</button>
+      <button class="ghost-btn" id="importExample" type="button">예시 형식 보기</button>
+    </div>
+
+    <h3>내보내기</h3>
+    <p>사진까지 포함한 전체 데이터를 파일로 받거나 텍스트로 복사할 수 있어요.</p>
+    <div class="btn-row">
+      <button class="pill-btn" id="exportFile" type="button">JSON 파일로 받기</button>
+      <button class="ghost-btn" id="exportTextBtn" type="button">텍스트로 만들기</button>
+    </div>
+    <textarea id="exportText" class="hidden" readonly spellcheck="false" aria-label="내보내기 텍스트"></textarea>
+    <div class="btn-row hidden" id="exportCopyRow">
+      <button class="ghost-btn" id="exportCopy" type="button">텍스트 복사</button>
+    </div>
+
+    <h3>초기화</h3>
+    <p>이 기기에 저장된 이름, 사진, 목록을 모두 지우고 빈 껍데기로 되돌립니다.</p>
+    <div class="btn-row">
+      <button class="ghost-btn danger" id="resetBtn" type="button">모든 데이터 지우기</button>
+    </div>
+
+    <div class="btn-col">
+      <button class="pill-btn" id="settingsClose" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="photoFile" accept="image/*" multiple class="hidden">
+<input type="file" id="profileFile" accept="image/*" class="hidden">
+<input type="file" id="importFile" accept=".json,application/json,text/plain" class="hidden">
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var STORE_KEY = "family-dashboard-shell-v1";
+  var $ = function(id){ return document.getElementById(id); };
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function pad(n){ return (n<10?"0":"")+n; }
+  function dateKey(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function parseKey(k){ var p=String(k||"").split("-"); if(p.length!==3) return null; var d=new Date(+p[0],+p[1]-1,+p[2]); return isNaN(d.getTime())?null:d; }
+
+  /* ---------- state ---------- */
+  function blankMember(n){ return { id:uid(), name:"멤버 "+n, motto:"", photo:"", items:[] }; }
+  function blankState(){
+    return {
+      version:1, started:false, theme:"auto",
+      members:[blankMember(1),blankMember(2),blankMember(3)],
+      shopping:[], photos:[],
+      vacation:{ title:"방학", start:"", end:"", days:{} }
+    };
+  }
+  function cleanItems(arr){
+    if(!Array.isArray(arr)) return [];
+    return arr.filter(function(it){ return it && typeof it.text==="string" && it.text.trim(); })
+      .map(function(it){ return { id:it.id||uid(), text:it.text.trim().slice(0,120), done:!!it.done }; });
+  }
+  function cleanPhoto(v){
+    return (typeof v==="string" && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v)) ? v : "";
+  }
+  function sanitize(raw){
+    var s = blankState();
+    if(!raw || typeof raw!=="object") return s;
+    s.started = !!raw.started;
+    if(["auto","light","dark"].indexOf(raw.theme)>=0) s.theme = raw.theme;
+    if(Array.isArray(raw.members)){
+      s.members = raw.members.slice(0,3).map(function(m,i){
+        m = (m && typeof m==="object") ? m : {};
+        return {
+          id:m.id||uid(),
+          name:(typeof m.name==="string" && m.name.trim()) ? m.name.trim().slice(0,20) : "멤버 "+(i+1),
+          motto:typeof m.motto==="string" ? m.motto.slice(0,60) : "",
+          photo:cleanPhoto(m.photo),
+          items:cleanItems(m.items)
+        };
+      });
+      while(s.members.length<3) s.members.push(blankMember(s.members.length+1));
+    }
+    s.shopping = cleanItems(raw.shopping);
+    if(Array.isArray(raw.photos)) s.photos = raw.photos.map(cleanPhoto).filter(Boolean).slice(0,30);
+    if(raw.vacation && typeof raw.vacation==="object"){
+      var v = raw.vacation;
+      s.vacation.title = (typeof v.title==="string" && v.title.trim()) ? v.title.trim().slice(0,20) : "방학";
+      s.vacation.start = parseKey(v.start) ? v.start : "";
+      s.vacation.end = parseKey(v.end) ? v.end : "";
+      if(v.days && typeof v.days==="object"){
+        Object.keys(v.days).forEach(function(k){
+          if(parseKey(k)){ var items=cleanItems(v.days[k]); if(items.length) s.vacation.days[k]=items; }
+        });
+      }
+    }
+    return s;
+  }
+  var state;
+  try {
+    var saved = window.localStorage.getItem(STORE_KEY);
+    state = saved ? sanitize(JSON.parse(saved)) : blankState();
+  } catch(e){ state = blankState(); }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.className = "on";
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.className = ""; }, 2600);
+  }
+  function save(){
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(state)); return true; }
+    catch(e){
+      toast("저장 공간이 부족해요. 사진을 줄이거나 내보내기로 백업해 주세요.");
+      return false;
+    }
+  }
+
+  /* ---------- theme ---------- */
+  function applyTheme(){
+    if(state.theme==="auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", state.theme);
+    $("themeBtn").textContent = "테마: " + (state.theme==="auto"?"자동":state.theme==="light"?"라이트":"다크");
+  }
+  $("themeBtn").addEventListener("click", function(){
+    state.theme = state.theme==="auto" ? "light" : state.theme==="light" ? "dark" : "auto";
+    applyTheme(); save();
+  });
+
+  /* ---------- clock ---------- */
+  var DOW = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
+  function tickClock(){
+    var now = new Date(), h = now.getHours();
+    var greet = h<5 ? "늦은 밤이에요" : h<9 ? "좋은 아침이에요" : h<12 ? "좋은 오전이에요"
+      : h<14 ? "점심시간이에요" : h<18 ? "좋은 오후예요" : h<22 ? "좋은 저녁이에요" : "편안한 밤이에요";
+    $("greeting").textContent = greet;
+    $("dateLine").textContent = (now.getMonth()+1)+"월 "+now.getDate()+"일 "+DOW[now.getDay()];
+    $("ampm").textContent = h<12 ? "오전" : "오후";
+    var h12 = h%12; if(h12===0) h12=12;
+    $("clock").textContent = h12+":"+pad(now.getMinutes());
+    $("seconds").textContent = pad(now.getSeconds());
+  }
+  tickClock(); setInterval(tickClock, 1000);
+
+  /* ---------- weather (Open-Meteo, Yongin Suji) ---------- */
+  var WICON = {
+    sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>',
+    cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10.2a4.3 4.3 0 0 0 .8-8.5 6 6 0 0 0-11.6 1.2A3.9 3.9 0 0 0 7 18.5z"/></svg>',
+    rain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15.5h10.2a4.3 4.3 0 0 0 .8-8.5 6 6 0 0 0-11.6 1.2A3.9 3.9 0 0 0 7 15.5z"/><path d="M8.5 18.5l-.8 2.2M12.5 18.5l-.8 2.2M16.5 18.5l-.8 2.2"/></svg>',
+    snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15.5h10.2a4.3 4.3 0 0 0 .8-8.5 6 6 0 0 0-11.6 1.2A3.9 3.9 0 0 0 7 15.5z"/><path d="M8.5 18.6h.01M12.5 18.6h.01M16.5 18.6h.01M10.5 21h.01M14.5 21h.01" stroke-width="2.6"/></svg>',
+    fog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 9h14M3.5 13h17M5.5 17h13M8 21h8"/></svg>',
+    storm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14.5h10.2a4.3 4.3 0 0 0 .8-8.5 6 6 0 0 0-11.6 1.2A3.9 3.9 0 0 0 7 14.5z"/><path d="M12.6 15.5L10 19h3l-1.4 3.2"/></svg>'
+  };
+  function weatherInfo(code){
+    if(code===0) return ["맑음","sun"];
+    if(code===1||code===2) return ["대체로 맑음","sun"];
+    if(code===3) return ["흐림","cloud"];
+    if(code===45||code===48) return ["안개","fog"];
+    if(code>=51&&code<=57) return ["이슬비","rain"];
+    if(code>=61&&code<=67) return ["비","rain"];
+    if(code>=71&&code<=77) return ["눈","snow"];
+    if(code>=80&&code<=82) return ["소나기","rain"];
+    if(code===85||code===86) return ["눈 소나기","snow"];
+    if(code>=95) return ["천둥번개","storm"];
+    return ["날씨 정보","cloud"];
+  }
+  function loadWeather(){
+    $("weatherMsg").className = "hidden";
+    $("weatherBody").className = "";
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=37.322&longitude=127.098"
+      + "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m"
+      + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+      + "&timezone=Asia%2FSeoul&forecast_days=1";
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", url, true);
+    xhr.timeout = 9000;
+    xhr.onreadystatechange = function(){
+      if(xhr.readyState!==4) return;
+      if(xhr.status>=200 && xhr.status<300){
+        try{
+          var d = JSON.parse(xhr.responseText), cur = d.current, daily = d.daily;
+          var info = weatherInfo(cur.weather_code);
+          $("weatherIcon").innerHTML = WICON[info[1]];
+          $("temp").textContent = Math.round(cur.temperature_2m)+"°";
+          $("condition").textContent = info[0]+" · 바람 "+Math.round(cur.wind_speed_10m)+"km/h";
+          $("wHighLow").textContent = Math.round(daily.temperature_2m_max[0])+"° / "+Math.round(daily.temperature_2m_min[0])+"°";
+          $("wHumidity").textContent = Math.round(cur.relative_humidity_2m)+"%";
+          var rain = daily.precipitation_probability_max && daily.precipitation_probability_max[0];
+          $("wRain").textContent = (rain==null ? "-" : Math.round(rain)+"%");
+          return;
+        }catch(e){}
+      }
+      $("weatherBody").className = "hidden";
+      $("weatherMsg").className = "";
+    };
+    xhr.ontimeout = xhr.onerror = function(){
+      $("weatherBody").className = "hidden";
+      $("weatherMsg").className = "";
+    };
+    xhr.send();
+  }
+  $("weatherIcon").innerHTML = WICON.cloud;
+  loadWeather();
+  setInterval(loadWeather, 30*60*1000);
+  $("weatherRefresh").addEventListener("click", loadWeather);
+
+  /* ---------- shared checklist renderer ---------- */
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>';
+  function renderChecklist(container, items, emptyText, onChange){
+    container.innerHTML = "";
+    if(!items.length){
+      var p = document.createElement("div");
+      p.className = "empty-msg"; p.textContent = emptyText;
+      container.appendChild(p); return;
+    }
+    items.forEach(function(item){
+      var row = document.createElement("div");
+      row.className = "check-row" + (item.done ? " done" : "");
+      var circle = document.createElement("button");
+      circle.type = "button"; circle.className = "check-circle";
+      circle.setAttribute("aria-label", (item.done?"완료 취소: ":"완료로 표시: ")+item.text);
+      circle.innerHTML = CHECK_SVG;
+      var text = document.createElement("button");
+      text.type = "button"; text.className = "check-text"; text.textContent = item.text;
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "del-btn"; del.textContent = "×";
+      del.setAttribute("aria-label", "삭제: "+item.text);
+      function toggle(){ item.done = !item.done; save(); onChange(); }
+      circle.addEventListener("click", toggle);
+      text.addEventListener("click", toggle);
+      del.addEventListener("click", function(){
+        var idx = items.indexOf(item);
+        if(idx>=0) items.splice(idx,1);
+        save(); onChange();
+      });
+      row.appendChild(circle); row.appendChild(text); row.appendChild(del);
+      container.appendChild(row);
+    });
+  }
+  function bindAddForm(formId, inputId, getItems, onChange){
+    $(formId).addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var input = $(inputId), text = input.value.trim();
+      if(!text) return;
+      getItems().push({ id:uid(), text:text, done:false });
+      input.value = "";
+      save(); onChange();
+      input.focus();
+    });
+  }
+
+  /* ---------- shopping ---------- */
+  function renderShopping(){
+    var done = state.shopping.filter(function(i){return i.done;}).length;
+    $("shoppingCount").textContent = state.shopping.length ? done+" / "+state.shopping.length+" 완료" : "";
+    renderChecklist($("shoppingList"), state.shopping, "아직 비어 있어요. 아래에 살 것이나 기억할 것을 적어 보세요.", renderShopping);
+  }
+  bindAddForm("shoppingAddForm","shoppingAddInput",function(){return state.shopping;},renderShopping);
+
+  /* ---------- members ---------- */
+  var PERSON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>';
+  var CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>';
+  function avatarHTML(member, big){
+    var cls = big ? "" : "";
+    if(member.photo) return '<img class="'+(big?"":"avatar")+'" '+(big?'id="bucketAvatar"':"")+' src="'+esc(member.photo)+'" alt="">';
+    return '<span class="'+(big?"":"avatar-fallback")+'" '+(big?'id="bucketAvatarFallback"':"")+'>'+PERSON_SVG+'</span>';
+  }
+  function memberStats(m){
+    var done = m.items.filter(function(i){return i.done;}).length;
+    return { done:done, total:m.items.length, pct:m.items.length?Math.round(done/m.items.length*100):0 };
+  }
+  var profileTarget = null;
+  function renderMembers(){
+    var wrap = $("members"); wrap.innerHTML = "";
+    state.members.forEach(function(m, idx){
+      var st = memberStats(m);
+      var card = document.createElement("section");
+      card.className = "card member-card";
+      card.setAttribute("role","button"); card.setAttribute("tabindex","0");
+      card.setAttribute("aria-label", m.name+" 버킷리스트 열기");
+      card.innerHTML =
+        '<span class="avatar-wrap">'+avatarHTML(m,false)+
+          '<button type="button" class="cam-badge" aria-label="'+esc(m.name)+' 프로필 사진 바꾸기">'+CAM_SVG+'</button></span>'+
+        '<span class="member-info"><span class="member-name" style="display:block">'+esc(m.name)+'</span>'+
+        '<span class="member-count" style="display:block">'+(st.total? st.done+" / "+st.total+" 완료 · "+st.pct+"%" : "버킷리스트가 비어 있어요")+'</span>'+
+        '<span class="progress" style="display:block"><i style="width:'+st.pct+'%"></i></span></span>';
+      card.addEventListener("click", function(){ openBucket(idx); });
+      card.addEventListener("keydown", function(ev){
+        if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openBucket(idx); }
+      });
+      card.querySelector(".cam-badge").addEventListener("click", function(ev){
+        ev.stopPropagation();
+        profileTarget = idx;
+        $("profileFile").click();
+      });
+      wrap.appendChild(card);
+    });
+  }
+
+  /* ---------- bucket page ---------- */
+  var bucketIdx = 0;
+  function openBucket(idx){
+    bucketIdx = idx;
+    $("dashboard").className = "hidden";
+    $("bucketView").className = "";
+    renderBucket();
+    window.scrollTo(0,0);
+  }
+  function closeBucket(){
+    $("bucketView").className = "hidden";
+    $("dashboard").className = "";
+    renderMembers();
+  }
+  $("backBtn").addEventListener("click", closeBucket);
+  function renderBucket(){
+    var m = state.members[bucketIdx], st = memberStats(m);
+    $("bucketTitle").textContent = m.name+"의 버킷리스트";
+    $("bucketAvatarWrap").innerHTML = avatarHTML(m,true)+'<span class="cam-badge">'+CAM_SVG+'</span>';
+    if(document.activeElement !== $("bucketName")) $("bucketName").value = m.name;
+    if(document.activeElement !== $("bucketMotto")) $("bucketMotto").value = m.motto;
+    $("bucketCount").textContent = st.total
+      ? st.done+" / "+st.total+" 완료 · "+st.pct+"%"
+      : "아직 항목이 없어요. 아래에서 첫 항목을 추가해 보세요.";
+    $("bucketProgressBar").style.width = st.pct+"%";
+    renderChecklist($("bucketList"), m.items, "버킷리스트가 비어 있어요.", function(){ renderBucket(); });
+  }
+  $("bucketAvatarWrap").addEventListener("click", function(){
+    profileTarget = bucketIdx;
+    $("profileFile").click();
+  });
+  $("bucketName").addEventListener("input", function(){
+    var v = this.value.trim();
+    if(v){ state.members[bucketIdx].name = v; $("bucketTitle").textContent = v+"의 버킷리스트"; save(); }
+  });
+  $("bucketName").addEventListener("blur", function(){
+    if(!this.value.trim()) this.value = state.members[bucketIdx].name;
+  });
+  $("bucketMotto").addEventListener("input", function(){
+    state.members[bucketIdx].motto = this.value; save();
+  });
+  bindAddForm("bucketAddForm","bucketAddInput",function(){return state.members[bucketIdx].items;},renderBucket);
+
+  /* ---------- photo slideshow ---------- */
+  var slideIdx = 0, slideTimer = null;
+  function renderPhotos(){
+    var stage = $("photoStage"); stage.innerHTML = "";
+    var has = state.photos.length>0;
+    $("photoEmpty").className = has ? "hidden" : "";
+    $("photoEmpty").id = "photoEmpty";
+    $("photoBar").className = has ? "" : "hidden";
+    $("photoPrev").className = "nav-arrow" + (state.photos.length>1?"":" hidden");
+    $("photoNext").className = "nav-arrow" + (state.photos.length>1?"":" hidden");
+    if(slideIdx >= state.photos.length) slideIdx = 0;
+    state.photos.forEach(function(src, i){
+      var img = document.createElement("img");
+      img.className = "slide" + (i===slideIdx ? " on" : "");
+      img.src = src; img.alt = "";
+      stage.appendChild(img);
+    });
+    $("photoCount").textContent = has ? (slideIdx+1)+" / "+state.photos.length : "";
+    if(slideTimer) clearInterval(slideTimer);
+    if(state.photos.length>1){
+      slideTimer = setInterval(function(){ stepPhoto(1); }, 8000);
+    }
+  }
+  function stepPhoto(dir){
+    if(!state.photos.length) return;
+    slideIdx = (slideIdx + dir + state.photos.length) % state.photos.length;
+    var slides = $("photoStage").children;
+    for(var i=0;i<slides.length;i++) slides[i].className = "slide" + (i===slideIdx ? " on" : "");
+    $("photoCount").textContent = (slideIdx+1)+" / "+state.photos.length;
+    if(slideTimer){ clearInterval(slideTimer); slideTimer = setInterval(function(){ stepPhoto(1); }, 8000); }
+  }
+  $("photoPrev").addEventListener("click", function(){ stepPhoto(-1); });
+  $("photoNext").addEventListener("click", function(){ stepPhoto(1); });
+  $("photoDelete").addEventListener("click", function(){
+    if(!state.photos.length) return;
+    state.photos.splice(slideIdx,1);
+    save(); renderPhotos();
+    toast("사진을 삭제했어요.");
+  });
+  function pickPhotos(){ $("photoFile").click(); }
+  $("photoAdd").addEventListener("click", pickPhotos);
+  $("photoAddEmpty").addEventListener("click", pickPhotos);
+
+  /* image file -> compressed dataURL (keeps localStorage small) */
+  function readImage(file, maxDim, cb){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var w = img.width, h = img.height;
+        var scale = Math.min(1, maxDim/Math.max(w,h));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(w*scale));
+        canvas.height = Math.max(1, Math.round(h*scale));
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        try{ cb(canvas.toDataURL("image/jpeg",0.82)); }catch(e){ cb(null); }
+      };
+      img.onerror = function(){ cb(null); };
+      img.src = reader.result;
+    };
+    reader.onerror = function(){ cb(null); };
+    reader.readAsDataURL(file);
+  }
+  $("photoFile").addEventListener("change", function(){
+    var files = Array.prototype.slice.call(this.files||[]);
+    this.value = "";
+    if(!files.length) return;
+    var i = 0, added = 0;
+    (function next(){
+      if(i>=files.length){
+        if(added){ if(save()) toast("사진 "+added+"장을 추가했어요."); renderPhotos(); }
+        else toast("사진을 읽지 못했어요.");
+        return;
+      }
+      readImage(files[i++], 1400, function(dataUrl){
+        if(dataUrl && state.photos.length<30){ state.photos.push(dataUrl); added++; }
+        next();
+      });
+    })();
+  });
+  $("profileFile").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if(!file || profileTarget===null) return;
+    var target = profileTarget;
+    readImage(file, 480, function(dataUrl){
+      if(!dataUrl){ toast("사진을 읽지 못했어요."); return; }
+      state.members[target].photo = dataUrl;
+      save(); renderMembers();
+      if(!$("bucketView").className.match(/hidden/) && bucketIdx===target) renderBucket();
+      toast("프로필 사진을 바꿨어요.");
+    });
+  });
+
+  /* ---------- vacation countdown + calendar ---------- */
+  var today = new Date(); today.setHours(0,0,0,0);
+  var calYear = today.getFullYear(), calMonth = today.getMonth();
+  var selectedKey = dateKey(today);
+  function renderVacation(){
+    var v = state.vacation;
+    $("vacationTitle").textContent = v.title || "방학";
+    var start = parseKey(v.start), end = parseKey(v.end);
+    var big = $("countBig"), sub = $("countSub"), prog = $("vacationProgress");
+    if(start && end && end>=start){
+      big.style.fontSize = "";
+      var DAY = 86400000;
+      var total = Math.round((end-start)/DAY)+1;
+      var fmt = function(d){ return (d.getMonth()+1)+"월 "+d.getDate()+"일"; };
+      prog.className = "progress";
+      if(today < start){
+        var left = Math.round((start-today)/DAY);
+        big.textContent = "D-"+left;
+        sub.textContent = fmt(start)+" 시작 · "+fmt(end)+"까지 총 "+total+"일";
+        prog.firstChild.style.width = "0%";
+      } else if(today <= end){
+        var remain = Math.round((end-today)/DAY);
+        var elapsed = Math.round((today-start)/DAY)+1;
+        big.textContent = remain===0 ? "오늘 마지막 날" : remain+"일 남음";
+        sub.textContent = (v.title||"방학")+" "+elapsed+"일째 · "+fmt(end)+"까지";
+        prog.firstChild.style.width = Math.round(elapsed/total*100)+"%";
+      } else {
+        big.textContent = "종료됐어요";
+        sub.textContent = fmt(start)+" ~ "+fmt(end)+" · 총 "+total+"일";
+        prog.firstChild.style.width = "100%";
+      }
+    } else {
+      big.style.fontSize = "30px";
+      big.textContent = "날짜를 정해 주세요";
+      sub.textContent = "기간 편집에서 시작일과 종료일을 넣으면 카운트다운이 시작돼요.";
+      prog.className = "progress hidden";
+    }
+    renderCalendar();
+    renderDay();
+  }
+  function renderCalendar(){
+    var v = state.vacation;
+    $("calTitle").textContent = calYear+"년 "+(calMonth+1)+"월";
+    var grid = $("calGrid"); grid.innerHTML = "";
+    ["일","월","화","수","목","금","토"].forEach(function(d,i){
+      var el = document.createElement("div");
+      el.className = "cal-dow" + (i===0?" sun":""); el.textContent = d;
+      grid.appendChild(el);
+    });
+    var first = new Date(calYear, calMonth, 1);
+    var startOffset = first.getDay();
+    var daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+    var prevDays = new Date(calYear, calMonth, 0).getDate();
+    var todayKey = dateKey(new Date());
+    for(var cell=0; cell<42; cell++){
+      var d, other = false;
+      if(cell < startOffset){ d = new Date(calYear, calMonth-1, prevDays-startOffset+cell+1); other = true; }
+      else if(cell >= startOffset+daysInMonth){ d = new Date(calYear, calMonth+1, cell-startOffset-daysInMonth+1); other = true; }
+      else d = new Date(calYear, calMonth, cell-startOffset+1);
+      var key = dateKey(d);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cal-day" + (other?" other":"")
+        + ((v.start && v.end && key>=v.start && key<=v.end) ? " in-range":"")
+        + (key===todayKey ? " today":"")
+        + (key===selectedKey ? " selected":"");
+      btn.textContent = d.getDate();
+      btn.setAttribute("aria-label", (d.getMonth()+1)+"월 "+d.getDate()+"일");
+      if(v.days[key] && v.days[key].length){
+        var dot = document.createElement("span"); dot.className = "dot";
+        btn.appendChild(dot);
+      }
+      (function(k, dd){
+        btn.addEventListener("click", function(){
+          selectedKey = k;
+          calYear = dd.getFullYear(); calMonth = dd.getMonth();
+          renderCalendar(); renderDay();
+        });
+      })(key, d);
+      grid.appendChild(btn);
+    }
+  }
+  function renderDay(){
+    var d = parseKey(selectedKey);
+    $("dayTitle").textContent = d ? (d.getMonth()+1)+"월 "+d.getDate()+"일 "+DOW[d.getDay()]+" 일정" : "일정";
+    if(!state.vacation.days[selectedKey]) state.vacation.days[selectedKey] = [];
+    renderChecklist($("dayList"), state.vacation.days[selectedKey],
+      "이 날 일정이 없어요. 아래에서 추가해 보세요.",
+      function(){ renderCalendar(); renderDay(); });
+  }
+  $("calPrev").addEventListener("click", function(){
+    calMonth--; if(calMonth<0){ calMonth=11; calYear--; } renderCalendar();
+  });
+  $("calNext").addEventListener("click", function(){
+    calMonth++; if(calMonth>11){ calMonth=0; calYear++; } renderCalendar();
+  });
+  bindAddForm("dayAddForm","dayAddInput",function(){
+    if(!state.vacation.days[selectedKey]) state.vacation.days[selectedKey] = [];
+    return state.vacation.days[selectedKey];
+  },function(){ renderCalendar(); renderDay(); });
+  $("vacationEditBtn").addEventListener("click", function(){
+    var box = $("vacationEdit");
+    var opening = box.className.match(/hidden/);
+    box.className = opening ? "" : "hidden";
+    if(opening){
+      $("vacTitleInput").value = state.vacation.title;
+      $("vacStart").value = state.vacation.start;
+      $("vacEnd").value = state.vacation.end;
+    }
+  });
+  $("vacSave").addEventListener("click", function(){
+    var start = $("vacStart").value, end = $("vacEnd").value;
+    if(start && end && end < start){ toast("종료일이 시작일보다 빨라요."); return; }
+    state.vacation.title = $("vacTitleInput").value.trim() || "방학";
+    state.vacation.start = start; state.vacation.end = end;
+    $("vacationEdit").className = "hidden";
+    save(); renderVacation();
+    toast("기간을 저장했어요.");
+  });
+
+  /* ---------- settings : import / export / reset ---------- */
+  function openSettings(){ $("settingsOverlay").className = "overlay"; }
+  function closeSettings(){ $("settingsOverlay").className = "overlay hidden"; }
+  $("openSettings").addEventListener("click", openSettings);
+  $("settingsClose").addEventListener("click", closeSettings);
+  $("settingsOverlay").addEventListener("click", function(ev){ if(ev.target===this) closeSettings(); });
+
+  function applyImport(text){
+    var raw;
+    try{ raw = JSON.parse(text); }
+    catch(e){ toast("데이터 형식을 읽지 못했어요. JSON인지 확인해 주세요."); return false; }
+    if(!raw || typeof raw!=="object" || (!raw.members && !raw.shopping && !raw.vacation && !raw.photos)){
+      toast("대시보드 데이터가 아닌 것 같아요."); return false;
+    }
+    state = sanitize(raw);
+    state.started = true;
+    if(!save()) return false;
+    slideIdx = 0;
+    renderAll();
+    $("welcomeOverlay").className = "overlay hidden";
+    closeSettings();
+    toast("데이터를 가져왔어요.");
+    return true;
+  }
+  $("importApply").addEventListener("click", function(){
+    var text = $("importText").value.trim();
+    if(!text){ toast("붙여넣은 데이터가 없어요."); return; }
+    applyImport(text);
+  });
+  $("importFileBtn").addEventListener("click", function(){ $("importFile").click(); });
+  $("importFile").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){ applyImport(String(reader.result||"")); };
+    reader.onerror = function(){ toast("파일을 읽지 못했어요."); };
+    reader.readAsText(file);
+  });
+  $("importExample").addEventListener("click", function(){
+    var example = {
+      members:[
+        { name:"멤버 1", motto:"모토를 적어 보세요", photo:"", items:[{text:"버킷리스트 항목 예시", done:false}] },
+        { name:"멤버 2", motto:"", photo:"", items:[] },
+        { name:"멤버 3", motto:"", photo:"", items:[] }
+      ],
+      shopping:[{text:"장보기 예시", done:false}],
+      photos:[],
+      vacation:{ title:"방학", start:"", end:"", days:{} }
+    };
+    $("importText").value = JSON.stringify(example, null, 2);
+    toast("예시 형식을 넣었어요. 내용을 바꿔서 적용하세요.");
+  });
+  function exportJSON(){ return JSON.stringify(state, null, 2); }
+  $("exportFile").addEventListener("click", function(){
+    var blob = new Blob([exportJSON()], {type:"application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "family-dashboard-data.json";
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast("데이터 파일을 만들었어요.");
+  });
+  $("exportTextBtn").addEventListener("click", function(){
+    var ta = $("exportText");
+    ta.value = exportJSON();
+    ta.className = "";
+    $("exportCopyRow").className = "btn-row";
+    ta.focus(); ta.select();
+  });
+  $("exportCopy").addEventListener("click", function(){
+    var ta = $("exportText");
+    ta.focus(); ta.select();
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){}
+    if(!ok && navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ta.value).then(
+        function(){ toast("복사했어요."); },
+        function(){ toast("복사가 안 되면 길게 눌러 직접 복사해 주세요."); }
+      );
+      return;
+    }
+    toast(ok ? "복사했어요." : "복사가 안 되면 길게 눌러 직접 복사해 주세요.");
+  });
+  var resetArmed = false, resetTimer = null;
+  $("resetBtn").addEventListener("click", function(){
+    if(!resetArmed){
+      resetArmed = true;
+      this.textContent = "정말 지울까요? 한 번 더 누르세요";
+      var btn = this;
+      resetTimer = setTimeout(function(){ resetArmed=false; btn.textContent="모든 데이터 지우기"; }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer); resetArmed = false;
+    this.textContent = "모든 데이터 지우기";
+    state = blankState();
+    try{ window.localStorage.removeItem(STORE_KEY); }catch(e){}
+    slideIdx = 0;
+    renderAll(); closeSettings();
+    $("welcomeOverlay").className = "overlay";
+    toast("빈 껍데기로 되돌렸어요.");
+  });
+
+  /* ---------- welcome ---------- */
+  $("welcomeStart").addEventListener("click", function(){
+    state.started = true; save();
+    $("welcomeOverlay").className = "overlay hidden";
+  });
+  $("welcomeImport").addEventListener("click", function(){
+    $("welcomeOverlay").className = "overlay hidden";
+    openSettings();
+  });
+
+  /* ---------- boot ---------- */
+  function renderAll(){
+    applyTheme();
+    renderMembers();
+    renderShopping();
+    renderPhotos();
+    renderVacation();
+    if(!$("bucketView").className.match(/hidden/)) renderBucket();
+  }
+  renderAll();
+  if(!state.started) $("welcomeOverlay").className = "overlay";
+})();
+</script>
+</body>
+</html>
