@@ -85,7 +85,7 @@
     max-width:1440px; margin:0 auto;
     padding:calc(24px + env(safe-area-inset-top,0px)) 30px 24px; display:grid; gap:18px;
     grid-template-columns:repeat(12,1fr);
-    grid-template-rows:182px minmax(0,1fr) 128px;
+    grid-template-rows:182px minmax(0,1fr) 96px;
   }
   .card{
     background-color:var(--card); background-image:var(--card-sheen);
@@ -140,8 +140,8 @@
   #condition{font-size:15.5px; font-weight:600; color:var(--ink); line-height:1.25; white-space:nowrap; letter-spacing:-.015em;}
   #wind{font-size:13px; font-weight:500; color:var(--sub); line-height:1.25; white-space:nowrap; font-variant-numeric:tabular-nums;}
   #weatherStats{display:flex; margin-top:auto; border-top:1px solid var(--line); padding-top:12px;}
-  .wstat{flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:3px;}
-  .wstat+.wstat{border-left:1px solid var(--line); padding-left:16px;}
+  .wstat{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; text-align:center; gap:3px;}
+  .wstat+.wstat{border-left:1px solid var(--line);}
   .wstat span{display:block; font-size:11px; line-height:1.2; white-space:nowrap; color:var(--faint); font-weight:600; letter-spacing:.01em;}
   .wstat b{display:block; font-size:15px; font-weight:650; line-height:1.2; white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:-.015em;}
   #weatherMsg{color:var(--sub); font-size:14.5px; line-height:1.55; margin-top:14px;}
@@ -213,8 +213,9 @@
   /* vacation card is built around the D-day count: title and period
      stay small and auxiliary, the D-n itself carries the card */
   #vacationTitle{font-size:13.5px; font-weight:600; color:var(--sub); letter-spacing:-.01em;}
+  /* period edit is a bare pencil icon in the top-right, no border/background */
+  #vacationEditBtn{margin:-8px -10px -8px 0;}
   #countdown{margin-top:10px; text-align:center;}
-  #countLabel{font-size:12.5px; font-weight:600; color:var(--faint); letter-spacing:.02em; line-height:1.3; min-height:16px;}
   #countBig{font-size:68px; font-weight:700; letter-spacing:-.05em; line-height:1.02; font-variant-numeric:tabular-nums; margin-top:1px;}
   #countSub{font-size:13px; font-weight:500; color:var(--sub); margin-top:7px; line-height:1.45; font-variant-numeric:tabular-nums;}
   .progress{height:5px; border-radius:99px; background:var(--track); overflow:hidden; margin-top:14px;}
@@ -231,8 +232,13 @@
   #calHead{display:flex; align-items:center; justify-content:space-between; margin-top:16px; padding:0 2px;}
   #calTitle{font-size:18px; font-weight:700; letter-spacing:-.025em; font-variant-numeric:tabular-nums;}
   .cal-nav-wrap{display:flex; gap:2px; margin:-6px -6px -6px 0;}
-  .cal-nav{width:34px; height:34px; border-radius:50%; background:none; color:var(--blue); font-size:24px; font-weight:300; line-height:1; transition:opacity .15s ease,transform .15s ease;}
-  .cal-nav:active{opacity:.55; transform:scale(.9);}
+  /* month chevrons are bare SVG icons like the other widget icons:
+     no border, no background; colour follows the ink token, so they
+     read white in dark mode and dark ink in light mode */
+  .cal-nav{width:34px; height:34px; border:0; background:none; color:var(--ink); display:flex; align-items:center; justify-content:center; transition:opacity .15s ease,transform .15s ease;}
+  .cal-nav svg{width:17px; height:17px; display:block;}
+  .cal-nav:active{opacity:.5; transform:scale(.9);}
+  @media (hover:hover){ .cal-nav:hover{opacity:.65;} }
   #calGrid{display:grid; grid-template-columns:repeat(7,1fr); gap:1px 0; margin-top:6px;}
   .cal-dow{text-align:center; font-size:11px; font-weight:600; color:var(--faint); padding:2px 0 6px;}
   .cal-day{width:100%; height:41px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:1px; background:none; color:var(--ink);}
@@ -251,17 +257,17 @@
   /* members — slim row: circular avatar on the left; name, done count
      and the progress bar stacked beside it, left-aligned. The height
      saved here goes to the photo area above. */
-  .member-card{display:flex; flex-direction:row; align-items:center; justify-content:flex-start; text-align:left; gap:15px; padding:14px 20px; cursor:pointer; transition:transform .16s ease;}
+  .member-card{display:flex; flex-direction:row; align-items:center; justify-content:flex-start; text-align:left; gap:13px; padding:10px 18px; cursor:pointer; transition:transform .16s ease;}
   .member-card:active{transform:scale(.985);}
-  .avatar{width:68px; height:68px; border-radius:50%; object-fit:cover; display:block; background:var(--fill); flex:0 0 auto; box-shadow:0 0 0 1px var(--line),0 8px 20px rgba(0,0,0,.16);}
-  .avatar-fallback{width:68px; height:68px; border-radius:50%; background:var(--fill); color:var(--faint); display:flex; align-items:center; justify-content:center; flex:0 0 auto; box-shadow:inset 0 0 0 1px var(--line);}
-  .avatar-fallback svg{width:31px; height:31px;}
+  .avatar{width:52px; height:52px; border-radius:50%; object-fit:cover; display:block; background:var(--fill); flex:0 0 auto; box-shadow:0 0 0 1px var(--line),0 8px 20px rgba(0,0,0,.16);}
+  .avatar-fallback{width:52px; height:52px; border-radius:50%; background:var(--fill); color:var(--faint); display:flex; align-items:center; justify-content:center; flex:0 0 auto; box-shadow:inset 0 0 0 1px var(--line);}
+  .avatar-fallback svg{width:24px; height:24px;}
   .cam-badge{position:absolute; right:-3px; bottom:-3px; width:28px; height:28px; border-radius:50%; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; border:2.5px solid var(--card);}
   .cam-badge svg{width:13px; height:13px;}
   .member-info{flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center;}
-  .member-name{display:block; font-size:18px; font-weight:700; letter-spacing:-.022em; line-height:1.25; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .member-count{display:block; font-size:13px; font-weight:500; color:var(--sub); line-height:1.3; margin-top:3px; white-space:nowrap; font-variant-numeric:tabular-nums;}
-  .member-progress{display:block; width:100%; height:5px; border-radius:99px; background:var(--track); overflow:hidden; margin-top:9px;}
+  .member-name{display:block; font-size:17px; font-weight:700; letter-spacing:-.022em; line-height:1.25; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .member-count{display:block; font-size:12.5px; font-weight:500; color:var(--sub); line-height:1.3; margin-top:2px; white-space:nowrap; font-variant-numeric:tabular-nums;}
+  .member-progress{display:block; width:100%; height:5px; border-radius:99px; background:var(--track); overflow:hidden; margin-top:7px;}
   .member-progress i{display:block; height:100%; border-radius:99px; background:var(--blue); transition:width .55s ease;}
 
   /* ---------- bucket page : full screen, profile left / checklist right ---------- */
@@ -348,7 +354,7 @@
   @media (max-width:1100px) and (orientation:landscape){
     body{overflow:hidden;}
     :root{--card-radius:24px;}
-    #dashboard{padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px; gap:14px; grid-template-rows:166px minmax(0,1fr) 114px;}
+    #dashboard{padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px; gap:14px; grid-template-rows:166px minmax(0,1fr) 88px;}
     .card{padding:16px 19px; border-radius:var(--card-radius);}
     #photoCard{padding:0;}
     #members{gap:14px;}
@@ -370,10 +376,9 @@
     .wstat{gap:2px;}
     .wstat b{font-size:14px;}
     .wstat span{font-size:10.5px;}
-    .wstat+.wstat{padding-left:13px;}
+    .wstat+.wstat{padding-left:0;}
     #vacationCard{padding:16px 19px 15px;}
     #countdown{margin-top:7px;}
-    #countLabel{font-size:12px; min-height:15px;}
     #countBig{font-size:58px;}
     #countSub{font-size:12.5px; margin-top:5px;}
     .progress{margin-top:12px;}
@@ -386,12 +391,12 @@
     #dayTitle{margin-top:12px;}
     #dayMicBtn{right:11px; bottom:17px;}
     .check-row{padding:7px 0;}
-    .avatar,.avatar-fallback{width:60px; height:60px;}
-    .avatar-fallback svg{width:27px; height:27px;}
-    .member-card{padding:11px 16px; gap:13px;}
-    .member-name{font-size:17px;}
-    .member-count{font-size:12.5px; margin-top:2px;}
-    .member-progress{margin-top:8px;}
+    .avatar,.avatar-fallback{width:48px; height:48px;}
+    .avatar-fallback svg{width:22px; height:22px;}
+    .member-card{padding:9px 15px; gap:12px;}
+    .member-name{font-size:16.5px;}
+    .member-count{font-size:12px; margin-top:2px;}
+    .member-progress{margin-top:6px;}
     #bucketView{padding:calc(12px + env(safe-area-inset-top,0px)) 18px 16px;}
     #bucketTop{min-height:44px;}
     #bucketLayout{gap:14px; margin-top:6px; grid-template-columns:minmax(290px,37%) minmax(0,1fr);}
@@ -426,11 +431,11 @@
     #clock{font-size:64px;}
     #photoCard{height:300px;}
     #members{grid-template-columns:1fr; gap:14px;}
-    .member-card{gap:14px; padding:12px 16px;}
-    .member-name{font-size:17px;}
-    .member-progress{margin-top:8px;}
-    .avatar,.avatar-fallback{width:58px; height:58px;}
-    .avatar-fallback svg{width:26px; height:26px;}
+    .member-card{gap:13px; padding:10px 16px;}
+    .member-name{font-size:16.5px;}
+    .member-progress{margin-top:6px;}
+    .avatar,.avatar-fallback{width:50px; height:50px;}
+    .avatar-fallback svg{width:23px; height:23px;}
     .cal-day{height:42px;}
     #bucketView{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 16px;}
     #bucketLayout{grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); gap:12px; margin-top:4px;}
@@ -499,11 +504,10 @@
   </section>
 
   <section class="card" id="vacationCard" aria-label="방학 카운트다운과 달력">
-    <div class="card-title"><span id="vacationTitle">방학</span><button class="text-btn" id="vacationEditBtn" type="button">기간 편집</button></div>
+    <div class="card-title"><span id="vacationTitle">방학</span><button class="icon-btn" id="vacationEditBtn" type="button" aria-label="기간 편집" title="기간 편집"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>
     <div id="countdown">
-      <div id="countLabel"></div>
       <div id="countBig">날짜를 정해 주세요</div>
-      <div id="countSub">기간 편집에서 시작일과 종료일을 넣으면 카운트다운이 시작돼요.</div>
+      <div id="countSub">시작일과 종료일을 넣으면 카운트다운이 시작돼요.</div>
       <div class="progress hidden" id="vacationProgress"><i></i></div>
     </div>
     <div id="vacationEdit" class="hidden">
@@ -518,8 +522,8 @@
     <div id="calHead">
       <div id="calTitle"></div>
       <div class="cal-nav-wrap">
-        <button class="cal-nav" id="calPrev" type="button" aria-label="이전 달">‹</button>
-        <button class="cal-nav" id="calNext" type="button" aria-label="다음 달">›</button>
+        <button class="cal-nav" id="calPrev" type="button" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5L8 12l6.5 7"/></svg></button>
+        <button class="cal-nav" id="calNext" type="button" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5L16 12l-6.5 7"/></svg></button>
       </div>
     </div>
     <div id="calGrid"></div>
@@ -1211,8 +1215,7 @@
     var v = state.vacation;
     $("vacationTitle").textContent = v.title || "방학";
     var start = parseKey(v.start), end = parseKey(v.end);
-    var big = $("countBig"), sub = $("countSub"), prog = $("vacationProgress"),
-        label = $("countLabel");
+    var big = $("countBig"), sub = $("countSub"), prog = $("vacationProgress");
     if(start && end && end>=start){
       var DAY = 86400000;
       var total = Math.round((end-start)/DAY)+1;
@@ -1222,7 +1225,6 @@
       if(today < start){
         var left = Math.round((start-today)/DAY);
         big.style.fontSize = "";
-        label.textContent = "시작까지";
         big.textContent = "D-"+left;
         sub.textContent = period+" · 총 "+total+"일";
         prog.firstChild.style.width = "0%";
@@ -1230,22 +1232,19 @@
         var remain = Math.round((end-today)/DAY);
         var elapsed = Math.round((today-start)/DAY)+1;
         big.style.fontSize = "";
-        label.textContent = "종료까지";
         big.textContent = "D-"+remain;
         sub.textContent = period+" · "+elapsed+"일째";
         prog.firstChild.style.width = Math.round(elapsed/total*100)+"%";
       } else {
         big.style.fontSize = "42px";
-        label.textContent = "";
         big.textContent = "종료됐어요";
         sub.textContent = period+" · 총 "+total+"일";
         prog.firstChild.style.width = "100%";
       }
     } else {
       big.style.fontSize = "30px";
-      label.textContent = "";
       big.textContent = "날짜를 정해 주세요";
-      sub.textContent = "기간 편집에서 시작일과 종료일을 넣으면 카운트다운이 시작돼요.";
+      sub.textContent = "시작일과 종료일을 넣으면 카운트다운이 시작돼요.";
       prog.className = "progress hidden";
     }
     renderCalendar();
