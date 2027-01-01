@@ -29,6 +29,7 @@
 <title>가족 대시보드</title>
 <style>
   :root{
+    --card-radius:26px;
     --bg:#f2f2f7; --card:#ffffff; --ink:#1d1d1f; --sub:#6e6e73; --faint:#8e8e93;
     --line:rgba(60,60,67,.10); --blue:#0071e3; --blue-soft:rgba(0,113,227,.10);
     --green:#248a3d; --red:#d70015;
@@ -88,14 +89,14 @@
   }
   .card{
     background-color:var(--card); background-image:var(--card-sheen);
-    border:1px solid var(--line); border-radius:26px;
+    border:1px solid var(--line); border-radius:var(--card-radius);
     box-shadow:var(--card-edge),var(--shadow);
     padding:20px 22px; min-width:0; min-height:0; overflow:hidden; position:relative;
   }
   #clockCard{grid-column:1/5; grid-row:1;}
   #weatherCard{grid-column:5/9; grid-row:1;}
   #vacationCard{grid-column:9/13; grid-row:1/4; display:flex; flex-direction:column;}
-  #photoCard{grid-column:1/9; grid-row:2; padding:0; background-image:none;}
+  #photoCard{grid-column:1/9; grid-row:2; padding:0; background-image:none; border-radius:var(--card-radius); overflow:hidden; isolation:isolate;}
   #members{grid-column:1/9; grid-row:3; display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; min-height:0;}
 
   .card-title{font-size:13.5px; font-weight:600; letter-spacing:-.01em; color:var(--sub); display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:22px;}
@@ -134,7 +135,10 @@
   #weatherIcon{width:46px; height:46px; flex:0 0 46px; color:var(--blue);}
   #weatherIcon svg{width:100%; height:100%; display:block;}
   #temp{font-size:48px; font-weight:700; letter-spacing:-.045em; line-height:.95; font-variant-numeric:tabular-nums;}
-  #condition{font-size:13.5px; font-weight:500; color:var(--sub); margin-top:5px; line-height:1.3; white-space:nowrap; font-variant-numeric:tabular-nums;}
+  /* condition sits beside the temperature, wind on the line under it */
+  #conditionWrap{display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:0; padding-top:2px;}
+  #condition{font-size:15.5px; font-weight:600; color:var(--ink); line-height:1.25; white-space:nowrap; letter-spacing:-.015em;}
+  #wind{font-size:13px; font-weight:500; color:var(--sub); line-height:1.25; white-space:nowrap; font-variant-numeric:tabular-nums;}
   #weatherStats{display:flex; margin-top:auto; border-top:1px solid var(--line); padding-top:12px;}
   .wstat{flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:3px;}
   .wstat+.wstat{border-left:1px solid var(--line); padding-left:16px;}
@@ -142,18 +146,25 @@
   .wstat b{display:block; font-size:15px; font-weight:650; line-height:1.2; white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:-.015em;}
   #weatherMsg{color:var(--sub); font-size:14.5px; line-height:1.55; margin-top:14px;}
 
-  /* photo slideshow */
-  #photoCard .slide{position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity:0; transform:scale(1.045); transition:opacity 1.1s ease,transform 9s linear;}
+  /* photo slideshow — the image is clipped to the same corner radius as
+     every other widget card; the stage mask keeps older iPad Safari from
+     letting the scaled slide bleed past the rounded corners */
+  #photoStage{position:absolute; top:0; left:0; right:0; bottom:0; border-radius:var(--card-radius); overflow:hidden; -webkit-mask-image:-webkit-radial-gradient(white,black); mask-image:radial-gradient(white,black);}
+  #photoCard .slide{position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; border-radius:var(--card-radius); opacity:0; transform:scale(1.045); transition:opacity 1.1s ease,transform 9s linear;}
   #photoCard .slide.on{opacity:1; transform:scale(1);}
-  #photoEmpty{position:absolute; top:14px; left:14px; right:14px; bottom:14px; border:1.5px dashed var(--line); border-radius:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; text-align:center; padding:16px;}
+  #photoEmpty{position:absolute; top:14px; left:14px; right:14px; bottom:14px; border:1.5px dashed var(--line); border-radius:calc(var(--card-radius) - 6px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; text-align:center; padding:16px;}
   #photoEmpty svg{width:40px; height:40px; color:var(--faint);}
   #photoEmpty p{margin:0; color:var(--sub); font-size:14.5px; line-height:1.55;}
-  #photoBar{position:absolute; left:0; right:0; bottom:0; padding:46px 16px 14px; display:flex; align-items:center; gap:7px; background:linear-gradient(to top, rgba(0,0,0,.42), rgba(0,0,0,0)); color:#fff;}
+  #photoBar{position:absolute; left:0; right:0; bottom:0; padding:46px 16px 14px; display:flex; align-items:center; gap:7px; background:linear-gradient(to top, rgba(0,0,0,.42), rgba(0,0,0,0)); color:#fff; border-radius:0 0 var(--card-radius) var(--card-radius); transition:opacity .45s ease,visibility .45s ease;}
   #photoCount{font-size:12.5px; font-weight:600; font-variant-numeric:tabular-nums; margin-right:auto; padding-left:2px; color:rgba(255,255,255,.92); text-shadow:0 1px 8px rgba(0,0,0,.45);}
   .glass-btn{background:rgba(18,18,20,.36); color:rgba(255,255,255,.92); font-size:12.5px; font-weight:600; letter-spacing:-.01em; border:0; border-radius:999px; padding:7px 13px; min-height:32px; -webkit-backdrop-filter:blur(14px) saturate(1.4); backdrop-filter:blur(14px) saturate(1.4); transition:background .15s ease,transform .15s ease;}
   .glass-btn:active{background:rgba(18,18,20,.62); color:#fff; transform:scale(.97);}
-  .nav-arrow{position:absolute; top:50%; margin-top:-18px; width:36px; height:36px; border-radius:50%; background:rgba(18,18,20,.26); border:0; color:rgba(255,255,255,.9); font-size:19px; font-weight:300; line-height:1; z-index:2; -webkit-backdrop-filter:blur(14px) saturate(1.4); backdrop-filter:blur(14px) saturate(1.4); transition:background .15s ease,transform .15s ease;}
+  .nav-arrow{position:absolute; top:50%; margin-top:-18px; width:36px; height:36px; border-radius:50%; background:rgba(18,18,20,.26); border:0; color:rgba(255,255,255,.9); font-size:19px; font-weight:300; line-height:1; z-index:2; -webkit-backdrop-filter:blur(14px) saturate(1.4); backdrop-filter:blur(14px) saturate(1.4); transition:background .15s ease,transform .15s ease,opacity .45s ease,visibility .45s ease;}
   .nav-arrow:active{background:rgba(18,18,20,.55); color:#fff; transform:scale(.94);}
+  /* while the slideshow auto-rotates the chrome stays out of the photo;
+     tapping the photo brings it back for a few seconds (see JS) */
+  #photoCard.controls-hidden .nav-arrow,
+  #photoCard.controls-hidden #photoBar{opacity:0; visibility:hidden; pointer-events:none;}
   #photoPrev{left:13px;} #photoNext{right:13px;}
 
   /* checklists (day / bucket) */
@@ -269,8 +280,9 @@
      one screen, no page scroll; inner lists scroll on their own */
   @media (max-width:1100px) and (orientation:landscape){
     body{overflow:hidden;}
+    :root{--card-radius:24px;}
     #dashboard{padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px; gap:14px; grid-template-rows:166px minmax(0,1fr) 170px;}
-    .card{padding:16px 19px; border-radius:24px;}
+    .card{padding:16px 19px; border-radius:var(--card-radius);}
     #photoCard{padding:0;}
     #members{gap:14px;}
     #clockCard{padding:16px 19px 15px;}
@@ -285,7 +297,8 @@
     #weatherMain{margin-top:8px; gap:12px;}
     #weatherIcon{width:44px; height:44px; flex-basis:44px;}
     #temp{font-size:44px;}
-    #condition{font-size:13px; margin-top:4px;}
+    #condition{font-size:14.5px;}
+    #wind{font-size:12.5px;}
     #weatherStats{padding-top:10px;}
     .wstat{gap:2px;}
     .wstat b{font-size:14px;}
@@ -334,7 +347,7 @@
     .sheet h2{font-size:24px;}
   }
   @media (prefers-reduced-motion:reduce){
-    #photoCard .slide,.progress i,.member-progress i,#toast,.icon-btn,.member-card,.pill-btn,.ghost-btn,.glass-btn,.nav-arrow,.check-circle{transition:none;}
+    #photoCard .slide,.progress i,.member-progress i,#toast,.icon-btn,.member-card,.pill-btn,.ghost-btn,.glass-btn,.nav-arrow,#photoBar,.check-circle{transition:none;}
     #photoCard .slide{transform:none;}
     #weatherRefresh.spinning svg{animation:none;}
   }
@@ -362,7 +375,8 @@
     <div id="weatherBody">
       <div id="weatherMain">
         <div id="weatherIcon" aria-hidden="true"></div>
-        <div><div id="temp">--°</div><div id="condition">날씨를 불러오는 중…</div></div>
+        <div id="temp">--°</div>
+        <div id="conditionWrap"><div id="condition">불러오는 중…</div><div id="wind"></div></div>
       </div>
       <div id="weatherStats">
         <div class="wstat"><span>최고 / 최저</span><b id="wHighLow">- / -</b></div>
@@ -403,11 +417,11 @@
     </form>
   </section>
 
-  <section class="card" id="photoCard" aria-label="사진 슬라이드">
+  <section class="card" id="photoCard" tabindex="0" aria-label="사진 슬라이드. 눌러서 사진 버튼 보이기">
     <div id="photoStage"></div>
     <div id="photoEmpty">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg>
-      <p>아직 사진이 없어요.<br>이 기기에서 고른 사진이 8초마다 바뀌며 보여요.</p>
+      <p>아직 사진이 없어요.<br>이 기기에서 고른 사진이 랜덤 순서로 8초마다 바뀌며 보여요.</p>
       <button class="pill-btn" id="photoAddEmpty" type="button">사진 추가</button>
     </div>
     <button class="nav-arrow hidden" id="photoPrev" type="button" aria-label="이전 사진">‹</button>
@@ -678,7 +692,8 @@
           var info = weatherInfo(cur.weather_code);
           $("weatherIcon").innerHTML = WICON[info[1]];
           $("temp").textContent = Math.round(cur.temperature_2m)+"°";
-          $("condition").textContent = info[0]+" · 바람 "+Math.round(cur.wind_speed_10m)+"km/h";
+          $("condition").textContent = info[0];
+          $("wind").textContent = "바람 "+Math.round(cur.wind_speed_10m)+"km/h";
           $("wHighLow").textContent = Math.round(daily.temperature_2m_max[0])+"°/"+Math.round(daily.temperature_2m_min[0])+"°";
           $("wHumidity").textContent = Math.round(cur.relative_humidity_2m)+"%";
           var rain = daily.precipitation_probability_max && daily.precipitation_probability_max[0];
@@ -826,9 +841,62 @@
   });
   bindAddForm("bucketAddForm","bucketAddInput",function(){return state.members[bucketIdx].items;},renderBucket);
 
-  /* ---------- photo slideshow ---------- */
+  /* ---------- photo slideshow : shuffled order, chrome auto-hides ---------- */
   var slideIdx = 0, slideTimer = null;
-  function renderPhotos(){
+  var playOrder = [], orderPos = 0;
+  var controlsTimer = null, controlsVisible = false, focusShownAt = 0;
+  function shuffledIndices(n){
+    var arr = [], i, j, tmp;
+    for(i=0;i<n;i++) arr.push(i);
+    for(i=n-1;i>0;i--){
+      j = Math.floor(Math.random()*(i+1));
+      tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+  /* Fresh shuffle. With startIdx the current photo stays on screen and the
+     rest shuffle behind it; without it the first photo is random too. */
+  function rebuildOrder(startIdx){
+    var n = state.photos.length;
+    playOrder = shuffledIndices(n);
+    orderPos = 0;
+    if(!n){ slideIdx = 0; return; }
+    if(typeof startIdx === "number" && startIdx>=0 && startIdx<n){
+      playOrder.splice(playOrder.indexOf(startIdx),1);
+      playOrder.unshift(startIdx);
+    }
+    slideIdx = playOrder[0];
+  }
+  /* Next cycle is reshuffled, but never opens with the photo just shown,
+     so the same image cannot repeat back to back. */
+  function reshuffleAvoiding(lastIdx){
+    var n = state.photos.length;
+    playOrder = shuffledIndices(n);
+    if(n>1 && playOrder[0]===lastIdx){
+      var swapWith = 1 + Math.floor(Math.random()*(n-1));
+      var tmp = playOrder[0]; playOrder[0] = playOrder[swapWith]; playOrder[swapWith] = tmp;
+    }
+    orderPos = 0;
+  }
+  function setPhotoControls(visible){
+    controlsVisible = visible;
+    var card = $("photoCard");
+    if(visible) card.classList.remove("controls-hidden");
+    else card.classList.add("controls-hidden");
+    if(controlsTimer){ clearTimeout(controlsTimer); controlsTimer = null; }
+    if(visible && state.photos.length){
+      controlsTimer = setTimeout(function(){
+        controlsTimer = null;
+        /* keep the chrome up while one of its buttons has keyboard focus;
+           focus on the card itself (a tap) must not block auto-hide */
+        var ae = document.activeElement;
+        if(ae && ae.tagName==="BUTTON" && card.contains(ae)){ setPhotoControls(true); return; }
+        setPhotoControls(false);
+      }, 3500);
+    }
+  }
+  function pokePhotoControls(){ if(state.photos.length) setPhotoControls(true); }
+  function renderPhotos(startIdx){
     var stage = $("photoStage"); stage.innerHTML = "";
     var has = state.photos.length>0;
     $("photoEmpty").className = has ? "hidden" : "";
@@ -836,33 +904,66 @@
     $("photoBar").className = has ? "" : "hidden";
     $("photoPrev").className = "nav-arrow" + (state.photos.length>1?"":" hidden");
     $("photoNext").className = "nav-arrow" + (state.photos.length>1?"":" hidden");
-    if(slideIdx >= state.photos.length) slideIdx = 0;
+    rebuildOrder(startIdx);
     state.photos.forEach(function(src, i){
       var img = document.createElement("img");
       img.className = "slide" + (i===slideIdx ? " on" : "");
       img.src = src; img.alt = "";
       stage.appendChild(img);
     });
-    $("photoCount").textContent = has ? (slideIdx+1)+" / "+state.photos.length : "";
+    $("photoCount").textContent = has ? (orderPos+1)+" / "+state.photos.length : "";
     if(slideTimer) clearInterval(slideTimer);
     if(state.photos.length>1){
       slideTimer = setInterval(function(){ stepPhoto(1); }, 8000);
     }
+    /* show the chrome briefly so it is discoverable, then let it fade
+       away while the slideshow rotates on its own */
+    if(has) pokePhotoControls(); else setPhotoControls(true);
   }
   function stepPhoto(dir){
-    if(!state.photos.length) return;
-    slideIdx = (slideIdx + dir + state.photos.length) % state.photos.length;
+    var n = state.photos.length;
+    if(!n) return;
+    if(playOrder.length!==n) rebuildOrder(slideIdx);
+    if(dir>0){
+      if(orderPos >= n-1) reshuffleAvoiding(slideIdx);
+      else orderPos++;
+    } else {
+      orderPos = (orderPos - 1 + n) % n;
+    }
+    slideIdx = playOrder[orderPos];
     var slides = $("photoStage").children;
     for(var i=0;i<slides.length;i++) slides[i].className = "slide" + (i===slideIdx ? " on" : "");
-    $("photoCount").textContent = (slideIdx+1)+" / "+state.photos.length;
+    $("photoCount").textContent = (orderPos+1)+" / "+n;
     if(slideTimer){ clearInterval(slideTimer); slideTimer = setInterval(function(){ stepPhoto(1); }, 8000); }
   }
+  /* tap the photo to reveal the chrome for a few seconds, tap again to
+     hide it at once; taps on the buttons themselves just keep it up */
+  $("photoCard").addEventListener("click", function(ev){
+    if(!state.photos.length) return;
+    var t = ev.target;
+    while(t && t!==this && t.tagName!=="BUTTON") t = t.parentNode;
+    if(t && t.tagName==="BUTTON"){ pokePhotoControls(); return; }
+    /* a tap that just focused the card already revealed the chrome via
+       focusin; that same tap must not toggle it straight back off */
+    if(controlsVisible && Date.now()-focusShownAt < 400){ pokePhotoControls(); return; }
+    setPhotoControls(!controlsVisible);
+  });
+  $("photoCard").addEventListener("focusin", function(){
+    if(!controlsVisible) focusShownAt = Date.now();
+    pokePhotoControls();
+  });
   $("photoPrev").addEventListener("click", function(){ stepPhoto(-1); });
   $("photoNext").addEventListener("click", function(){ stepPhoto(1); });
   $("photoDelete").addEventListener("click", function(){
     if(!state.photos.length) return;
-    state.photos.splice(slideIdx,1);
-    save(); renderPhotos();
+    var removed = slideIdx;
+    /* continue with the photo that was next in the shuffled order */
+    var nextIdx = state.photos.length>1
+      ? playOrder[(orderPos+1) % playOrder.length] : -1;
+    state.photos.splice(removed,1);
+    if(nextIdx > removed) nextIdx--;
+    save();
+    renderPhotos(nextIdx>=0 ? nextIdx : undefined);
     toast("사진을 삭제했어요.");
   });
   function pickPhotos(){ $("photoFile").click(); }
@@ -896,9 +997,10 @@
     this.value = "";
     if(!files.length) return;
     var i = 0, added = 0;
+    var keepIdx = state.photos.length ? slideIdx : undefined;
     (function next(){
       if(i>=files.length){
-        if(added){ if(save()) toast("사진 "+added+"장을 추가했어요."); renderPhotos(); }
+        if(added){ if(save()) toast("사진 "+added+"장을 추가했어요."); renderPhotos(keepIdx); }
         else toast("사진을 읽지 못했어요.");
         return;
       }
