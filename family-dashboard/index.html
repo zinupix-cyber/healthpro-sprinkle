@@ -182,27 +182,27 @@
   .del-btn{flex:0 0 32px; width:32px; height:32px; border-radius:50%; color:var(--faint); font-size:17px; font-weight:300; line-height:1; opacity:.55; transition:opacity .15s ease,color .15s ease;}
   .del-btn:active{background:var(--fill); color:var(--red); opacity:1;}
   .empty-msg{color:var(--faint); font-size:13.5px; line-height:1.55; padding:12px 0;}
-  .add-row{display:flex; gap:8px; margin-top:11px;}
-  /* the mic lives alone in the bottom-right corner of the input field:
-     bare icon, no ring, no fill — same language as the corner icons */
-  .add-field{flex:1; min-width:0; position:relative; display:flex;}
-  .add-row input{flex:1; min-width:0; width:100%; font-size:15px; background:var(--fill); border:1px solid transparent; border-radius:13px; padding:11px 46px 11px 14px; min-height:44px; letter-spacing:-.015em; transition:border-color .15s ease,background .15s ease;}
-  .add-row input::placeholder{color:var(--faint);}
-  .add-row input:focus{outline:none; border-color:var(--blue); background:var(--card);}
-  .add-row .pill-btn{flex:0 0 auto;}
-  .mic-btn{position:absolute; right:3px; bottom:2px; width:40px; height:40px; border-radius:50%; background:none; border:0; color:var(--faint); display:flex; align-items:center; justify-content:center; transition:color .15s ease,transform .15s ease;}
+
+  /* ---------- voice-only adding : icon alone, tap to record/stop ----
+     There is no text field and no typing add button anywhere. The bare
+     mic icon sits alone in the bottom-right corner of the vacation
+     widget and of the bucket checklist card. Tap it to record, tap it
+     again to stop; recognised words show live as temporary text in a
+     bar that appears only for the recording, and after stopping the
+     bar offers 취소 / 추가 — nothing registers until 추가 is tapped.
+     Lists keep bottom clearance for the floating icon, released while
+     the bar is open. */
+  #dayList,#bucketList{padding-bottom:52px;}
+  #vacationCard.voice-open #dayList,#bucketCard.voice-open #bucketList{padding-bottom:4px;}
+  .voice-bar{flex:0 0 auto; margin:11px 40px 0 0; background:var(--fill); border-radius:16px; padding:12px 14px;}
+  .voice-text{margin:0; font-size:15px; font-weight:500; line-height:1.45; min-height:22px; word-break:break-word; letter-spacing:-.015em;}
+  .voice-text.placeholder{color:var(--faint);}
+  .voice-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:10px;}
+  .voice-actions .pill-btn,.voice-actions .ghost-btn{min-height:40px; padding:8px 19px; font-size:14.5px;}
+  .mic-btn{position:absolute; width:40px; height:40px; border-radius:50%; background:none; border:0; color:var(--faint); display:flex; align-items:center; justify-content:center; transition:color .15s ease,transform .15s ease;}
   .mic-btn svg{width:20px; height:20px; display:block;}
   .mic-btn:active{color:var(--blue); transform:scale(.9);}
   @media (hover:hover){ .mic-btn:hover{color:var(--sub);} }
-
-  /* ---------- voice dictation : icon only, tap to record/stop ----------
-     iOS 받아쓰기 / 음성 메모 style: a bare mic icon is the only control
-     (the vacation widget's sits alone in its bottom-right corner).
-     While recording it becomes
-     a red stop button with a pulsing ring and recognised words appear
-     live as temporary text in the field; tapping again stops, and the
-     existing 추가 button registers the text. */
-  .add-field.recording input{border-color:var(--red); background:var(--card);}
   .mic-btn.recording{background:var(--red); color:#fff; box-shadow:0 6px 16px rgba(255,69,58,.32);}
   .mic-btn.recording:active{color:#fff;}
   .mic-btn.recording::after{content:""; position:absolute; top:0; left:0; right:0; bottom:0; border-radius:50%; border:2px solid rgba(255,69,58,.5); animation:mic-ring 1.6s ease-out infinite; pointer-events:none;}
@@ -244,12 +244,9 @@
   .cal-day .dot{width:5px; height:5px; border-radius:50%; background:var(--faint); margin-top:2.5px; flex:0 0 auto;}
   #dayTitle{font-size:13.5px; font-weight:700; letter-spacing:-.015em; margin-top:15px; font-variant-numeric:tabular-nums;}
   /* vacation voice: the mic icon stands alone in the widget's own
-     bottom-right corner — never inside or overlapping the input field.
-     The add row stops short of it (only when voice is available) so
-     input, 추가 and the bare corner icon share one clean baseline. */
+     bottom-right corner; the temporary-text bar stops short of it so
+     text, 취소/추가 and the bare corner icon share one clean baseline. */
   #dayMicBtn{right:13px; bottom:19px; z-index:3;}
-  #dayAddForm.voice-ready{margin-right:40px;}
-  #dayAddInput{padding-right:14px;}
 
   /* members — slim row: circular avatar on the left; name, done count
      and the progress bar stacked beside it, left-aligned. The height
@@ -275,18 +272,30 @@
   #bucketTitle{font-size:17px; font-weight:700; letter-spacing:-.02em;}
   #bucketLayout{flex:1; min-height:0; display:grid; grid-template-columns:minmax(300px,38%) minmax(0,1fr); gap:18px; margin-top:10px;}
 
-  /* left : profile */
-  #bucketProfile{display:flex; flex-direction:column; align-items:center; text-align:center; padding:34px 34px 28px; overflow-y:auto; scrollbar-width:none;}
+  /* left : profile — no card box, no outer border; it sits directly
+     on the page background. Normally only the profile itself shows
+     (photo, name, slogan, count, progress); the name/slogan inputs
+     and photo change appear only in edit mode (편집 / 완료, top-right). */
+  #bucketProfile{position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; padding:30px 36px 24px; overflow-y:auto; scrollbar-width:none;}
   #bucketProfile::-webkit-scrollbar{width:0; height:0;}
-  #bucketAvatarWrap{display:inline-block; position:relative; cursor:pointer; border-radius:50%; flex:0 0 auto; transition:transform .16s ease;}
-  #bucketAvatarWrap:active{transform:scale(.975);}
+  #bucketEditBtn{position:absolute; top:0; right:2px; color:var(--faint); font-size:14px; font-weight:600; letter-spacing:-.01em; min-height:40px; padding:8px 10px; border-radius:10px; transition:color .15s ease;}
+  #bucketEditBtn:active{color:var(--blue);}
+  #bucketProfile.editing #bucketEditBtn{color:var(--blue);}
+  #bucketAvatarWrap{display:inline-block; position:relative; border-radius:50%; flex:0 0 auto; cursor:default; transition:transform .16s ease;}
+  #bucketProfile.editing #bucketAvatarWrap{cursor:pointer;}
+  #bucketProfile.editing #bucketAvatarWrap:active{transform:scale(.975);}
   #bucketAvatar,#bucketAvatarFallback{width:208px; height:208px; border-radius:50%; object-fit:cover; display:block; background:var(--fill); box-shadow:0 0 0 1px var(--line),0 20px 44px rgba(0,0,0,.20);}
   #bucketAvatarFallback{color:var(--faint); display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 1px var(--line);}
   #bucketAvatarFallback svg{width:88px; height:88px;}
-  #bucketAvatarWrap .cam-badge{width:42px; height:42px; right:6px; bottom:6px;}
+  #bucketAvatarWrap .cam-badge{display:none; width:42px; height:42px; right:6px; bottom:6px; border-color:var(--bg);}
+  #bucketProfile.editing #bucketAvatarWrap .cam-badge{display:flex;}
   #bucketAvatarWrap .cam-badge svg{width:19px; height:19px;}
   #bucketPhotoBtn{margin-top:14px; color:var(--blue); font-size:14px; font-weight:600; min-height:36px; padding:6px 14px; border-radius:999px; background:var(--blue-soft); transition:opacity .15s ease,transform .15s ease;}
   #bucketPhotoBtn:active{opacity:.75; transform:scale(.97);}
+  #bucketProfileView{width:100%; margin-top:24px;}
+  #bucketNameText{font-size:34px; font-weight:700; letter-spacing:-.032em; line-height:1.18; word-break:break-word;}
+  #bucketMottoText{margin:10px auto 0; max-width:92%; font-size:16.5px; font-weight:500; line-height:1.5; color:var(--sub); word-break:break-word;}
+  #bucketProfileEdit{width:100%;}
   .bucket-field{width:100%; margin-top:20px; text-align:left;}
   .bucket-field label{display:block; font-size:12px; font-weight:600; color:var(--faint); letter-spacing:.01em; margin:0 0 6px 4px;}
   #bucketName{width:100%; display:block; text-align:center; font-size:32px; font-weight:700; letter-spacing:-.032em; background:var(--fill); border:1.5px solid transparent; border-radius:16px; padding:9px 14px; min-height:58px; transition:border-color .15s ease,background .15s ease;}
@@ -309,10 +318,11 @@
   #bucketList .check-text{font-size:17px;}
   #bucketList .check-circle{flex-basis:29px; width:29px; height:29px;}
   #bucketList .check-circle svg{width:15px; height:15px;}
-  #bucketCard .add-row{margin-top:14px; padding-top:14px; border-top:1px solid var(--line);}
-  #bucketCard .add-row input{min-height:50px; font-size:16px; border-radius:15px; padding:12px 50px 12px 16px;}
-  #bucketCard .add-row .pill-btn{min-height:50px; padding:12px 24px; font-size:15.5px;}
-  #bucketCard .mic-btn{right:5px; bottom:5px;}
+  /* bucket voice: like the vacation widget, the mic icon stands alone
+     in the checklist card's bottom-right corner; the temporary-text
+     bar stops short of it. */
+  #bucketVoiceBar{margin-top:12px;}
+  #bucketMicBtn{right:18px; bottom:25px; z-index:3;}
 
   /* ---------- modals ---------- */
   .overlay{position:fixed; top:0; left:0; right:0; bottom:0; background:var(--scrim); z-index:50; display:flex; align-items:center; justify-content:center; padding:22px; -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3);}
@@ -385,11 +395,14 @@
     #bucketView{padding:calc(12px + env(safe-area-inset-top,0px)) 18px 16px;}
     #bucketTop{min-height:44px;}
     #bucketLayout{gap:14px; margin-top:6px; grid-template-columns:minmax(290px,37%) minmax(0,1fr);}
-    #bucketProfile{padding:22px 26px 20px;}
+    #bucketProfile{padding:20px 26px 16px;}
     #bucketAvatar,#bucketAvatarFallback{width:164px; height:164px;}
     #bucketAvatarFallback svg{width:70px; height:70px;}
     #bucketAvatarWrap .cam-badge{width:38px; height:38px; right:4px; bottom:4px;}
     #bucketPhotoBtn{margin-top:10px; min-height:34px;}
+    #bucketProfileView{margin-top:18px;}
+    #bucketNameText{font-size:29px;}
+    #bucketMottoText{font-size:15px; margin-top:7px;}
     .bucket-field{margin-top:14px;}
     #bucketName{font-size:28px; min-height:52px; padding:7px 12px;}
     #bucketMotto{font-size:15px; min-height:48px; padding:10px 14px;}
@@ -402,9 +415,7 @@
     #bucketCardHead h2{font-size:19px;}
     #bucketList .check-row{padding:11px 0;}
     #bucketList .check-text{font-size:16px;}
-    #bucketCard .add-row{margin-top:10px; padding-top:10px;}
-    #bucketCard .add-row input,#bucketCard .add-row .pill-btn{min-height:46px;}
-    #bucketCard .mic-btn{bottom:3px;}
+    #bucketMicBtn{right:14px; bottom:19px;}
   }
 
   /* portrait / phone : stack and scroll */
@@ -423,12 +434,15 @@
     .cal-day{height:42px;}
     #bucketView{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 16px;}
     #bucketLayout{grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); gap:12px; margin-top:4px;}
-    #bucketProfile{padding:18px 20px 16px; overflow:visible;}
+    #bucketProfile{padding:16px 20px 12px; overflow:visible;}
     #bucketAvatar,#bucketAvatarFallback{width:104px; height:104px;}
     #bucketAvatarFallback svg{width:46px; height:46px;}
     #bucketAvatarWrap .cam-badge{width:32px; height:32px; right:1px; bottom:1px;}
     #bucketAvatarWrap .cam-badge svg{width:15px; height:15px;}
     #bucketPhotoBtn{margin-top:8px;}
+    #bucketProfileView{margin-top:14px;}
+    #bucketNameText{font-size:25px;}
+    #bucketMottoText{font-size:14.5px; margin-top:6px;}
     .bucket-field{margin-top:12px;}
     #bucketName{font-size:24px; min-height:48px;}
     #bucketMotto{font-size:14.5px; min-height:46px;}
@@ -437,6 +451,7 @@
     #bucketCount{margin-top:0; flex:1; min-width:0;}
     #bucketStats .progress{flex:0 0 100%; margin-top:2px;}
     #bucketCard{padding:16px 18px 14px;}
+    #bucketMicBtn{right:10px; bottom:19px;}
     #bucketList .check-text{font-size:15.5px;}
     .sheet{padding:29px 24px 25px; border-radius:26px;}
     .sheet h2{font-size:24px;}
@@ -510,12 +525,13 @@
     <div id="calGrid"></div>
     <div id="dayTitle"></div>
     <div class="check-list" id="dayList"></div>
-    <form class="add-row" id="dayAddForm">
-      <div class="add-field">
-        <input id="dayAddInput" type="text" maxlength="80" placeholder="이 날 일정 추가" autocomplete="off">
+    <div class="voice-bar hidden" id="dayVoiceBar">
+      <p class="voice-text" id="dayVoiceText" aria-live="polite"></p>
+      <div class="voice-actions hidden" id="dayVoiceActions">
+        <button class="ghost-btn" id="dayVoiceCancel" type="button">취소</button>
+        <button class="pill-btn" id="dayVoiceAdd" type="button">추가</button>
       </div>
-      <button class="pill-btn" type="submit">추가</button>
-    </form>
+    </div>
     <button class="mic-btn hidden" id="dayMicBtn" type="button" aria-label="음성으로 일정 추가" aria-pressed="false" title="음성으로 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
   </section>
 
@@ -548,16 +564,23 @@
     <div id="bucketTitle">버킷리스트</div>
   </div>
   <div id="bucketLayout">
-    <div class="card" id="bucketProfile" aria-label="프로필">
-      <button id="bucketAvatarWrap" type="button" aria-label="프로필 사진 바꾸기"></button>
-      <button id="bucketPhotoBtn" type="button">사진 변경</button>
-      <div class="bucket-field">
-        <label for="bucketName">이름</label>
-        <input id="bucketName" type="text" maxlength="20" aria-label="이름" autocomplete="off">
+    <div id="bucketProfile" aria-label="프로필">
+      <button id="bucketEditBtn" type="button" aria-pressed="false">편집</button>
+      <button id="bucketAvatarWrap" type="button" aria-label="프로필 사진" disabled></button>
+      <button id="bucketPhotoBtn" class="hidden" type="button">사진 변경</button>
+      <div id="bucketProfileView">
+        <div id="bucketNameText"></div>
+        <p id="bucketMottoText" class="hidden"></p>
       </div>
-      <div class="bucket-field">
-        <label for="bucketMotto">슬로건</label>
-        <input id="bucketMotto" type="text" maxlength="60" placeholder="슬로건을 적어 보세요" aria-label="슬로건" autocomplete="off">
+      <div id="bucketProfileEdit" class="hidden">
+        <div class="bucket-field">
+          <label for="bucketName">이름</label>
+          <input id="bucketName" type="text" maxlength="20" aria-label="이름" autocomplete="off">
+        </div>
+        <div class="bucket-field">
+          <label for="bucketMotto">슬로건</label>
+          <input id="bucketMotto" type="text" maxlength="60" placeholder="슬로건을 적어 보세요" aria-label="슬로건" autocomplete="off">
+        </div>
       </div>
       <div id="bucketStats">
         <div id="bucketPercent">0%</div>
@@ -571,13 +594,14 @@
         <span id="bucketListCount"></span>
       </div>
       <div class="check-list" id="bucketList"></div>
-      <form class="add-row" id="bucketAddForm">
-        <div class="add-field">
-          <input id="bucketAddInput" type="text" maxlength="100" placeholder="새 버킷리스트 항목 추가" autocomplete="off">
-          <button class="mic-btn hidden" id="bucketMicBtn" type="button" aria-label="음성으로 버킷리스트 항목 추가" aria-pressed="false" title="음성으로 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+      <div class="voice-bar hidden" id="bucketVoiceBar">
+        <p class="voice-text" id="bucketVoiceText" aria-live="polite"></p>
+        <div class="voice-actions hidden" id="bucketVoiceActions">
+          <button class="ghost-btn" id="bucketVoiceCancel" type="button">취소</button>
+          <button class="pill-btn" id="bucketVoiceAdd" type="button">추가</button>
         </div>
-        <button class="pill-btn" type="submit">추가</button>
-      </form>
+      </div>
+      <button class="mic-btn hidden" id="bucketMicBtn" type="button" aria-label="음성으로 버킷리스트 항목 추가" aria-pressed="false" title="음성으로 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
     </div>
   </div>
 </section>
@@ -870,18 +894,6 @@
       container.appendChild(row);
     });
   }
-  function bindAddForm(formId, inputId, getItems, onChange){
-    $(formId).addEventListener("submit", function(ev){
-      ev.preventDefault();
-      var input = $(inputId), text = input.value.trim();
-      if(!text) return;
-      getItems().push({ id:uid(), text:text, done:false });
-      input.value = "";
-      save(); onChange();
-      input.focus();
-    });
-  }
-
   /* state.shopping is kept only so older imported/exported data round-trips;
      there is no shopping/memo widget on screen. */
 
@@ -921,14 +933,43 @@
 
   /* ---------- bucket page ---------- */
   var bucketIdx = 0;
+  var bucketEditing = false;
+  /* Profile view vs edit: normally only photo, name, slogan, count and
+     progress show. Edit mode (편집, top-right) swaps the name/slogan
+     text for inputs and reveals photo change; 완료 returns to view. */
+  function setBucketEditing(editing){
+    bucketEditing = editing;
+    var profile = $("bucketProfile");
+    if(editing) profile.classList.add("editing");
+    else profile.classList.remove("editing");
+    $("bucketProfileView").className = editing ? "hidden" : "";
+    $("bucketProfileEdit").className = editing ? "" : "hidden";
+    $("bucketPhotoBtn").className = editing ? "" : "hidden";
+    var wrap = $("bucketAvatarWrap");
+    wrap.disabled = !editing;
+    wrap.setAttribute("aria-label", editing ? "프로필 사진 바꾸기" : "프로필 사진");
+    var btn = $("bucketEditBtn");
+    btn.textContent = editing ? "완료" : "편집";
+    btn.setAttribute("aria-pressed", editing ? "true" : "false");
+    if(!editing && document.activeElement &&
+       (document.activeElement === $("bucketName") ||
+        document.activeElement === $("bucketMotto")))
+      document.activeElement.blur();
+  }
+  $("bucketEditBtn").addEventListener("click", function(){
+    setBucketEditing(!bucketEditing);
+    renderBucket();
+  });
   function openBucket(idx){
     bucketIdx = idx;
+    setBucketEditing(false);
     $("dashboard").className = "hidden";
     $("bucketView").className = "";
     renderBucket();
     window.scrollTo(0,0);
   }
   function closeBucket(){
+    setBucketEditing(false);
     $("bucketView").className = "hidden";
     $("dashboard").className = "";
     renderMembers();
@@ -938,17 +979,22 @@
     var m = state.members[bucketIdx], st = memberStats(m);
     $("bucketTitle").textContent = m.name+"의 버킷리스트";
     $("bucketAvatarWrap").innerHTML = avatarHTML(m,true)+'<span class="cam-badge">'+CAM_SVG+'</span>';
+    $("bucketNameText").textContent = m.name;
+    var mottoText = $("bucketMottoText");
+    mottoText.textContent = m.motto;
+    mottoText.className = m.motto ? "" : "hidden";
     if(document.activeElement !== $("bucketName")) $("bucketName").value = m.name;
     if(document.activeElement !== $("bucketMotto")) $("bucketMotto").value = m.motto;
     $("bucketPercent").textContent = st.pct+"%";
     $("bucketCount").textContent = st.total
       ? st.done+" / "+st.total+" 완료"
-      : "아직 항목이 없어요. 체크리스트에서 첫 항목을 추가해 보세요.";
+      : "아직 항목이 없어요.";
     $("bucketListCount").textContent = st.total ? st.done+" / "+st.total+" 완료" : "항목 없음";
     $("bucketProgressBar").style.width = st.pct+"%";
     renderChecklist($("bucketList"), m.items, "버킷리스트가 비어 있어요.", function(){ renderBucket(); });
   }
   function pickProfilePhoto(){
+    if(!bucketEditing) return;
     profileTarget = bucketIdx;
     $("profileFile").click();
   }
@@ -956,15 +1002,23 @@
   $("bucketPhotoBtn").addEventListener("click", pickProfilePhoto);
   $("bucketName").addEventListener("input", function(){
     var v = this.value.trim();
-    if(v){ state.members[bucketIdx].name = v; $("bucketTitle").textContent = v+"의 버킷리스트"; save(); }
+    if(v){
+      state.members[bucketIdx].name = v;
+      $("bucketTitle").textContent = v+"의 버킷리스트";
+      $("bucketNameText").textContent = v;
+      save();
+    }
   });
   $("bucketName").addEventListener("blur", function(){
     if(!this.value.trim()) this.value = state.members[bucketIdx].name;
   });
   $("bucketMotto").addEventListener("input", function(){
-    state.members[bucketIdx].motto = this.value; save();
+    state.members[bucketIdx].motto = this.value;
+    var mottoText = $("bucketMottoText");
+    mottoText.textContent = this.value;
+    mottoText.className = this.value ? "" : "hidden";
+    save();
   });
-  bindAddForm("bucketAddForm","bucketAddInput",function(){return state.members[bucketIdx].items;},renderBucket);
 
   /* ---------- photo slideshow : shuffled order, chrome auto-hides ---------- */
   var slideIdx = 0, slideTimer = null;
@@ -1248,7 +1302,7 @@
     $("dayTitle").textContent = d ? (d.getMonth()+1)+"월 "+d.getDate()+"일 "+DOW[d.getDay()]+" 일정" : "일정";
     if(!state.vacation.days[selectedKey]) state.vacation.days[selectedKey] = [];
     renderChecklist($("dayList"), state.vacation.days[selectedKey],
-      "이 날 일정이 없어요. 아래에서 추가해 보세요.",
+      "이 날 일정이 없어요.",
       function(){ renderCalendar(); renderDay(); });
   }
   $("calPrev").addEventListener("click", function(){
@@ -1257,10 +1311,6 @@
   $("calNext").addEventListener("click", function(){
     calMonth++; if(calMonth>11){ calMonth=0; calYear++; } renderCalendar();
   });
-  bindAddForm("dayAddForm","dayAddInput",function(){
-    if(!state.vacation.days[selectedKey]) state.vacation.days[selectedKey] = [];
-    return state.vacation.days[selectedKey];
-  },function(){ renderCalendar(); renderDay(); });
   $("vacationEditBtn").addEventListener("click", function(){
     var box = $("vacationEdit");
     var opening = box.className.match(/hidden/);
@@ -1395,15 +1445,16 @@
   });
 
 
-  /* ---------- voice input (Web Speech API, ko-KR) ----------
-     Icon only, dictation-style: tap the mic icon (alone in the vacation
-     widget's bottom-right corner) to start recording, tap it again to
-     stop. Recognised words
-     show live as temporary text in the field; nothing is registered
-     until the 추가 button is tapped (tapping 추가 while recording stops
-     and registers the text as heard). After stopping, the text stays
-     editable, and tapping the mic again appends more dictation.
-     Browsers without speech recognition never see the mic buttons. */
+  /* ---------- voice-only adding (Web Speech API, ko-KR) ----------
+     No text field, no typing add button: the bare mic icon alone in
+     the bottom-right corner (vacation widget / bucket checklist) is
+     the only way in. Tap it to record, tap it again to stop.
+     Recognised words show live as temporary text in a bar that
+     appears only for the recording; after stopping, the bar keeps
+     the temporary text with 취소 / 추가, and nothing registers until
+     추가 is tapped. Tapping the mic again while text is pending
+     appends more dictation. Browsers without speech recognition
+     never see the mic buttons. */
   var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
   var MIC_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
   var STOP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor"/></svg>';
@@ -1414,47 +1465,85 @@
   }
   function voiceFullText(s){
     var heard = voiceHeard(s);
-    return (s.base && heard) ? s.base + " " + heard : (s.base || heard);
+    var text = (s.base && heard) ? s.base + " " + heard : (s.base || heard);
+    return text.slice(0, s.cfg.maxLength);
   }
   function paintVoice(s){
-    var max = s.input.maxLength > 0 ? s.input.maxLength : 120;
-    s.input.value = voiceFullText(s).slice(0, max);
+    var text = voiceFullText(s);
+    if(text){
+      s.cfg.textEl.textContent = text;
+      s.cfg.textEl.className = "voice-text";
+    } else {
+      s.cfg.textEl.textContent = "듣고 있어요\u2026";
+      s.cfg.textEl.className = "voice-text placeholder";
+    }
   }
   function setMicRecording(s, recording){
-    s.btn.classList[recording ? "add" : "remove"]("recording");
-    s.btn.innerHTML = recording ? STOP_SVG : MIC_SVG;
-    s.btn.setAttribute("aria-pressed", recording ? "true" : "false");
-    s.btn.setAttribute("aria-label", recording
-      ? "녹음 멈추기" : (s.btn.getAttribute("data-label") || "음성으로 추가"));
-    s.btn.title = recording ? "녹음 멈추기" : "음성으로 추가";
-    var field = s.form ? s.form.querySelector(".add-field") : null;
-    if(field) field.classList[recording ? "add" : "remove"]("recording");
+    s.cfg.btn.classList[recording ? "add" : "remove"]("recording");
+    s.cfg.btn.innerHTML = recording ? STOP_SVG : MIC_SVG;
+    s.cfg.btn.setAttribute("aria-pressed", recording ? "true" : "false");
+    s.cfg.btn.setAttribute("aria-label", recording
+      ? "녹음 멈추기" : (s.cfg.btn.getAttribute("data-label") || "음성으로 추가"));
+    s.cfg.btn.title = recording ? "녹음 멈추기" : "음성으로 추가";
   }
-  /* Tear the session down without touching the field's text. */
-  function clearVoice(s){
-    if(voiceSession === s) voiceSession = null;
-    s.done = true;
+  function showVoiceBar(s, withActions){
+    s.cfg.bar.className = "voice-bar";
+    s.cfg.actions.className = withActions ? "voice-actions" : "voice-actions hidden";
+    s.cfg.card.classList.add("voice-open");
+  }
+  function hideVoiceBar(cfg){
+    cfg.bar.className = "voice-bar hidden";
+    cfg.actions.className = "voice-actions hidden";
+    cfg.card.classList.remove("voice-open");
+  }
+  /* Stop the recogniser without registering or discarding anything. */
+  function teardownRecognition(s){
     if(s.stopTimer){ clearTimeout(s.stopTimer); s.stopTimer = null; }
     if(s.rec){
       var rec = s.rec; s.rec = null;
       try{ if(rec.abort) rec.abort(); else rec.stop(); }catch(e){}
     }
-    s.input.readOnly = false;
-    s.input.placeholder = s.placeholder;
     setMicRecording(s, false);
   }
-  /* Recording finished (stopped, errored, or gave up): keep the heard
-     words as temporary text for 추가, or restore what was there. */
+  /* Recording ended (stopped, errored, or gave up): keep the heard
+     words as temporary text with 취소 / 추가. With nothing heard (or
+     a fatal error) the bar says so and offers only 취소; the mic
+     stays available to try again. */
   function finishVoice(s){
-    if(s.done) return;
-    var heard = voiceHeard(s);
+    if(s.phase !== "recording") return;
     var text = voiceFullText(s);
-    clearVoice(s);
-    var max = s.input.maxLength > 0 ? s.input.maxLength : 120;
-    s.input.value = text.slice(0, max);
-    if(s.fatalMsg) toast(s.fatalMsg);
-    else if(heard) toast("추가 버튼을 누르면 등록돼요.");
-    else toast("잘 못 들었어요. 마이크를 다시 눌러 말씀해 주세요.");
+    teardownRecognition(s);
+    s.phase = "pending";
+    s.pendingText = text;
+    if(s.fatalMsg && !text){
+      s.cfg.textEl.textContent = s.fatalMsg;
+      s.cfg.textEl.className = "voice-text placeholder";
+    } else if(!text){
+      s.cfg.textEl.textContent = "잘 못 들었어요. 마이크를 다시 눌러 말씀해 주세요.";
+      s.cfg.textEl.className = "voice-text placeholder";
+    } else {
+      s.cfg.textEl.textContent = text;
+      s.cfg.textEl.className = "voice-text";
+    }
+    s.cfg.addBtn.className = text ? "pill-btn" : "pill-btn hidden";
+    showVoiceBar(s, true);
+  }
+  /* Discard the session entirely: bar away, nothing registered. */
+  function cancelVoice(s){
+    if(!s) return;
+    if(voiceSession === s) voiceSession = null;
+    s.phase = "done";
+    teardownRecognition(s);
+    hideVoiceBar(s.cfg);
+  }
+  function confirmVoice(s){
+    if(!s || s.phase !== "pending" || !s.pendingText) return;
+    var items = s.items;
+    var text = s.pendingText;
+    cancelVoice(s);
+    items.push({ id:uid(), text:text, done:false });
+    save();
+    s.cfg.onChange();
   }
   function launchRecognition(s){
     var rec = new SpeechRecognitionCtor();
@@ -1465,7 +1554,7 @@
     rec.continuous = true;
     rec.maxAlternatives = 1;
     rec.onresult = function(ev){
-      if(s.done || s.rec !== rec) return;
+      if(s.phase !== "recording" || s.rec !== rec) return;
       var finalText = "", interim = "";
       for(var i = 0; i < ev.results.length; i++){
         var transcript = ev.results[i][0] ? ev.results[i][0].transcript : "";
@@ -1478,7 +1567,7 @@
       paintVoice(s);
     };
     rec.onerror = function(ev){
-      if(s.done || s.rec !== rec) return;
+      if(s.phase !== "recording" || s.rec !== rec) return;
       var err = ev && ev.error;
       if(err === "not-allowed" || err === "service-not-allowed")
         s.fatalMsg = "마이크 권한이 필요해요. 사파리 설정에서 허용해 주세요.";
@@ -1489,7 +1578,7 @@
       /* no-speech / aborted: onend decides whether to keep listening */
     };
     rec.onend = function(){
-      if(s.done || s.rec !== rec) return;
+      if(s.phase !== "recording" || s.rec !== rec) return;
       s.rec = null;
       s.committed = s.finalText;
       s.interim = "";
@@ -1504,31 +1593,48 @@
     };
     rec.start();
   }
-  function startVoice(form, input, btn){
-    if(voiceSession){
-      if(voiceSession.btn === btn){ stopVoice(voiceSession); return; }
-      finishVoice(voiceSession);
+  function startVoice(cfg){
+    if(voiceSession && voiceSession.cfg === cfg){
+      var s = voiceSession;
+      if(s.phase === "recording"){ stopVoice(s); return; }
+      if(s.phase === "pending"){
+        /* append more dictation to the pending temporary text */
+        s.base = s.pendingText;
+        s.pendingText = "";
+        s.committed = ""; s.finalText = ""; s.interim = "";
+        s.stopping = false; s.fatalMsg = ""; s.emptyRounds = 0;
+        s.phase = "recording";
+        showVoiceBar(s, false);
+        paintVoice(s);
+        setMicRecording(s, true);
+        try{ launchRecognition(s); }
+        catch(e){
+          s.fatalMsg = "음성 인식을 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+          finishVoice(s);
+        }
+        return;
+      }
     }
-    input.blur(); /* recording must not fight the on-screen keyboard */
-    var s = {
-      form:form, input:input, btn:btn,
-      base:input.value.trim(), placeholder:input.placeholder,
+    if(voiceSession) cancelVoice(voiceSession);
+    var session = {
+      cfg:cfg, items:cfg.getItems(),
+      base:"", pendingText:"",
       committed:"", finalText:"", interim:"",
-      stopping:false, done:false, fatalMsg:"",
+      phase:"recording", stopping:false, fatalMsg:"",
       emptyRounds:0, segmentHeard:false, rec:null, stopTimer:null
     };
-    voiceSession = s;
-    input.readOnly = true;
-    input.placeholder = "듣고 있어요…";
-    setMicRecording(s, true);
-    try{ launchRecognition(s); }
+    voiceSession = session;
+    showVoiceBar(session, false);
+    paintVoice(session);
+    setMicRecording(session, true);
+    try{ launchRecognition(session); }
     catch(e){
-      s.fatalMsg = "음성 인식을 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
-      finishVoice(s);
+      session.fatalMsg = "음성 인식을 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+      finishVoice(session);
     }
   }
   function stopVoice(s){
-    if(s.done || s.stopping) return;
+    if(s.phase !== "recording" || s.stopping) return;
     s.stopping = true;
     if(s.rec){
       try{ s.rec.stop(); }catch(e){}
@@ -1537,34 +1643,48 @@
     } else finishVoice(s);
   }
   document.addEventListener("keydown", function(ev){
-    if(voiceSession && (ev.key === "Escape" || ev.keyCode === 27))
-      stopVoice(voiceSession);
+    if(!voiceSession || (ev.key !== "Escape" && ev.keyCode !== 27)) return;
+    if(voiceSession.phase === "recording") stopVoice(voiceSession);
+    else cancelVoice(voiceSession);
   });
   document.addEventListener("visibilitychange", function(){
-    if(document.hidden && voiceSession) stopVoice(voiceSession);
+    if(document.hidden && voiceSession && voiceSession.phase === "recording")
+      stopVoice(voiceSession);
   });
   $("backBtn").addEventListener("click", function(){
-    if(voiceSession) finishVoice(voiceSession);
+    if(voiceSession) cancelVoice(voiceSession);
   });
-  function setupVoice(formId, inputId, btnId){
-    var form = $(formId), input = $(inputId), btn = $(btnId);
-    if(!SpeechRecognitionCtor || !form || !input || !btn) return;
-    btn.setAttribute("data-label", btn.getAttribute("aria-label") || "음성으로 추가");
-    btn.classList.remove("hidden");
-    form.classList.add("voice-ready");
-    btn.addEventListener("click", function(){ startVoice(form, input, btn); });
-    /* 추가 while recording: the submit handler has already registered
-       the temporary text as heard; just end the recording quietly and
-       keep the keyboard down. */
-    form.addEventListener("submit", function(){
-      if(voiceSession && voiceSession.form === form){
-        clearVoice(voiceSession);
-        input.blur();
-      }
+  function setupVoice(cfg){
+    if(!SpeechRecognitionCtor) return;
+    cfg.btn.setAttribute("data-label", cfg.btn.getAttribute("aria-label") || "음성으로 추가");
+    cfg.btn.classList.remove("hidden");
+    cfg.btn.addEventListener("click", function(){ startVoice(cfg); });
+    cfg.addBtn.addEventListener("click", function(){
+      if(voiceSession && voiceSession.cfg === cfg) confirmVoice(voiceSession);
+    });
+    cfg.cancelBtn.addEventListener("click", function(){
+      if(voiceSession && voiceSession.cfg === cfg) cancelVoice(voiceSession);
     });
   }
-  setupVoice("dayAddForm", "dayAddInput", "dayMicBtn");
-  setupVoice("bucketAddForm", "bucketAddInput", "bucketMicBtn");
+  setupVoice({
+    card:$("vacationCard"), btn:$("dayMicBtn"),
+    bar:$("dayVoiceBar"), textEl:$("dayVoiceText"),
+    actions:$("dayVoiceActions"), addBtn:$("dayVoiceAdd"),
+    cancelBtn:$("dayVoiceCancel"), maxLength:80,
+    getItems:function(){
+      if(!state.vacation.days[selectedKey]) state.vacation.days[selectedKey] = [];
+      return state.vacation.days[selectedKey];
+    },
+    onChange:function(){ renderCalendar(); renderDay(); }
+  });
+  setupVoice({
+    card:$("bucketCard"), btn:$("bucketMicBtn"),
+    bar:$("bucketVoiceBar"), textEl:$("bucketVoiceText"),
+    actions:$("bucketVoiceActions"), addBtn:$("bucketVoiceAdd"),
+    cancelBtn:$("bucketVoiceCancel"), maxLength:100,
+    getItems:function(){ return state.members[bucketIdx].items; },
+    onChange:function(){ renderBucket(); }
+  });
 
   /* ---------- boot ---------- */
   function renderAll(){
