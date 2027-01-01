@@ -1581,6 +1581,19 @@
      appends more dictation. Browsers without speech recognition
      never see the mic buttons. */
   var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  /* iPad Air 2 / iOS 15 Safari rules, learned the hard way:
+     - recognition.start() must run synchronously inside the tap
+       handler (a user gesture). Restarting from onend is outside a
+       gesture, so iOS refuses it with not-allowed even when mic
+       permission and dictation are both on.
+     - continuous=true is not supported there; interimResults can
+       also break the session. Single-shot, final results only.
+     - Never pre-check with getUserMedia: grabbing the mic first
+       makes the recogniser fail with not-allowed on iOS.
+     So on iOS one tap = one utterance; when it ends the bar shows
+     취소 / 추가, and tapping the mic again appends more. */
+  var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent || "") ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var MIC_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
   var STOP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor"/></svg>';
   var voiceSession = null;
@@ -1599,7 +1612,9 @@
       s.cfg.textEl.textContent = text;
       s.cfg.textEl.className = "voice-text";
     } else {
-      s.cfg.textEl.textContent = "듣고 있어요\u2026";
+      s.cfg.textEl.textContent = IS_IOS
+        ? "듣고 있어요\u2026 말씀을 마치면 자동으로 멈춰요."
+        : "듣고 있어요\u2026";
       s.cfg.textEl.className = "voice-text placeholder";
     }
   }
@@ -1644,7 +1659,8 @@
       s.cfg.textEl.textContent = s.fatalMsg;
       s.cfg.textEl.className = "voice-text placeholder";
     } else if(!text){
-      s.cfg.textEl.textContent = "잘 못 들었어요. 마이크를 다시 눌러 말씀해 주세요.";
+      s.cfg.textEl.textContent = "잘 못 들었어요. 마이크를 다시 눌러 말씀해 주세요." +
+        (s.lastError && s.lastError !== "aborted" ? " (오류: " + s.lastError + ")" : "");
       s.cfg.textEl.className = "voice-text placeholder";
     } else {
       s.cfg.textEl.textContent = text;
@@ -1675,8 +1691,10 @@
     s.rec = rec;
     s.segmentHeard = false;
     rec.lang = "ko-KR";
-    rec.interimResults = true;
-    rec.continuous = true;
+    /* iOS Safari: interim results can kill the session, and
+       continuous mode is unsupported — final results, one shot. */
+    rec.interimResults = !IS_IOS;
+    rec.continuous = false;
     rec.maxAlternatives = 1;
     rec.onresult = function(ev){
       if(s.phase !== "recording" || s.rec !== rec) return;
@@ -1693,14 +1711,26 @@
     };
     rec.onerror = function(ev){
       if(s.phase !== "recording" || s.rec !== rec) return;
-      var err = ev && ev.error;
-      if(err === "not-allowed" || err === "service-not-allowed")
-        s.fatalMsg = "마이크 권한이 필요해요. 사파리 설정에서 허용해 주세요.";
+      var err = (ev && ev.error) || "unknown";
+      s.lastError = err;
+      /* The raw error code stays on screen so a failure on the
+         iPad can be diagnosed instead of guessed at. */
+      if(err === "not-allowed")
+        s.fatalMsg = "마이크 권한이 필요해요. 사파리 설정에서 허용해 주세요. (오류: " + err + ")";
+      else if(err === "service-not-allowed")
+        s.fatalMsg = "음성 인식을 쓸 수 없어요. 홈 화면 앱이 아닌 사파리에서 열어 보세요. (오류: " + err + ")";
       else if(err === "network")
-        s.fatalMsg = "연결이 안 돼요. 인터넷을 확인해 주세요.";
+        s.fatalMsg = "연결이 안 돼요. 인터넷을 확인해 주세요. (오류: " + err + ")";
       else if(err === "audio-capture")
-        s.fatalMsg = "마이크를 찾지 못했어요.";
-      /* no-speech / aborted: onend decides whether to keep listening */
+        s.fatalMsg = "마이크를 찾지 못했어요. (오류: " + err + ")";
+      else if(err !== "no-speech" && err !== "aborted")
+        s.fatalMsg = "음성 인식 오류가 났어요. (오류: " + err + ")";
+      /* no-speech / aborted: onend decides what happens next.
+         A fatal error normally still fires onend, but iOS does
+         not always — finish on a timer too (finishVoice guards
+         against running twice, teardown clears the timer). */
+      if(s.fatalMsg && !s.stopTimer)
+        s.stopTimer = setTimeout(function(){ finishVoice(s); }, 800);
     };
     rec.onend = function(){
       if(s.phase !== "recording" || s.rec !== rec) return;
@@ -1708,15 +1738,28 @@
       s.committed = s.finalText;
       s.interim = "";
       if(s.stopping || s.fatalMsg){ finishVoice(s); return; }
-      /* The engine pauses on silence; like a voice memo, keep the
-         recording open until the icon is tapped again — but give up
-         after several silent rounds so it never listens forever. */
+      /* iOS: never restart here — start() outside the tap gesture
+         is refused with not-allowed. One tap, one utterance; the
+         bar then offers 취소 / 추가 and the mic appends more. */
+      if(IS_IOS){ finishVoice(s); return; }
+      /* Elsewhere the engine pauses on silence; like a voice memo,
+         keep the recording open until the icon is tapped again —
+         but give up after several silent rounds so it never
+         listens forever. */
       s.emptyRounds = s.segmentHeard ? 0 : s.emptyRounds + 1;
       if(s.emptyRounds >= 6){ finishVoice(s); return; }
       try{ launchRecognition(s); }
       catch(e){ finishVoice(s); }
     };
+    /* Called synchronously from the mic tap handler — no awaits,
+       no timers, no getUserMedia pre-check before this line.
+       iOS Safari only grants the mic inside that gesture. */
     rec.start();
+  }
+  function startErrorMsg(e){
+    var detail = e && (e.name || e.message);
+    return "음성 인식을 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요." +
+      (detail ? " (오류: " + detail + ")" : "");
   }
   function startVoice(cfg){
     if(voiceSession && voiceSession.cfg === cfg){
@@ -1727,14 +1770,14 @@
         s.base = s.pendingText;
         s.pendingText = "";
         s.committed = ""; s.finalText = ""; s.interim = "";
-        s.stopping = false; s.fatalMsg = ""; s.emptyRounds = 0;
+        s.stopping = false; s.fatalMsg = ""; s.lastError = ""; s.emptyRounds = 0;
         s.phase = "recording";
         showVoiceBar(s, false);
         paintVoice(s);
         setMicRecording(s, true);
         try{ launchRecognition(s); }
         catch(e){
-          s.fatalMsg = "음성 인식을 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+          s.fatalMsg = startErrorMsg(e);
           finishVoice(s);
         }
         return;
@@ -1745,7 +1788,7 @@
       cfg:cfg, items:cfg.getItems(),
       base:"", pendingText:"",
       committed:"", finalText:"", interim:"",
-      phase:"recording", stopping:false, fatalMsg:"",
+      phase:"recording", stopping:false, fatalMsg:"", lastError:"",
       emptyRounds:0, segmentHeard:false, rec:null, stopTimer:null
     };
     voiceSession = session;
@@ -1754,7 +1797,7 @@
     setMicRecording(session, true);
     try{ launchRecognition(session); }
     catch(e){
-      session.fatalMsg = "음성 인식을 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+      session.fatalMsg = startErrorMsg(e);
       finishVoice(session);
     }
   }
