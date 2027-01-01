@@ -85,7 +85,7 @@
     max-width:1440px; margin:0 auto;
     padding:calc(24px + env(safe-area-inset-top,0px)) 30px 24px; display:grid; gap:18px;
     grid-template-columns:repeat(12,1fr);
-    grid-template-rows:182px minmax(0,1fr) 188px;
+    grid-template-rows:182px minmax(0,1fr) 128px;
   }
   .card{
     background-color:var(--card); background-image:var(--card-sheen);
@@ -183,26 +183,66 @@
   .del-btn:active{background:var(--fill); color:var(--red); opacity:1;}
   .empty-msg{color:var(--faint); font-size:13.5px; line-height:1.55; padding:12px 0;}
   .add-row{display:flex; gap:8px; margin-top:11px;}
-  .add-row input{flex:1; min-width:0; font-size:15px; background:var(--fill); border:1px solid transparent; border-radius:13px; padding:11px 14px; min-height:44px; letter-spacing:-.015em; transition:border-color .15s ease,background .15s ease;}
+  /* the mic lives alone in the bottom-right corner of the input field:
+     bare icon, no ring, no fill — same language as the corner icons */
+  .add-field{flex:1; min-width:0; position:relative; display:flex;}
+  .add-row input{flex:1; min-width:0; width:100%; font-size:15px; background:var(--fill); border:1px solid transparent; border-radius:13px; padding:11px 46px 11px 14px; min-height:44px; letter-spacing:-.015em; transition:border-color .15s ease,background .15s ease;}
   .add-row input::placeholder{color:var(--faint);}
   .add-row input:focus{outline:none; border-color:var(--blue); background:var(--card);}
   .add-row .pill-btn{flex:0 0 auto;}
-  /* voice add: bare mic icon beside the input, no ring, no fill —
-     same language as the clock/weather corner icons */
-  .mic-btn{flex:0 0 40px; width:40px; height:44px; margin:0 -4px; border-radius:50%; background:none; border:0; color:var(--faint); display:flex; align-items:center; justify-content:center; transition:color .15s ease,transform .15s ease,background .15s ease;}
+  .mic-btn{position:absolute; right:3px; bottom:2px; width:40px; height:40px; border-radius:50%; background:none; border:0; color:var(--faint); display:flex; align-items:center; justify-content:center; transition:color .15s ease,transform .15s ease;}
   .mic-btn svg{width:20px; height:20px; display:block;}
   .mic-btn:active{color:var(--blue); transform:scale(.9);}
   @media (hover:hover){ .mic-btn:hover{color:var(--sub);} }
-  @keyframes mic-pulse{0%{box-shadow:0 0 0 0 rgba(255,69,58,.38);}70%{box-shadow:0 0 0 11px rgba(255,69,58,0);}100%{box-shadow:0 0 0 0 rgba(255,69,58,0);}}
-  .mic-btn.listening{color:var(--red); background:rgba(255,69,58,.10); animation:mic-pulse 1.5s ease-out infinite;}
-  .add-row.listening input{border-color:var(--red); background:var(--card);}
+
+  /* ---------- voice sheet : record -> review text -> 확인/취소 ----------
+     Nothing is registered until 확인; 취소 discards the transcript. */
+  #voiceOverlay{z-index:60; align-items:flex-end; padding:22px 22px calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  #voiceSheet{max-width:560px; padding:30px 34px 28px; text-align:center; outline:none;}
+  #voiceContext{font-size:13px; font-weight:600; color:var(--faint); letter-spacing:-.01em;}
+  #voiceOrbWrap{position:relative; width:92px; height:92px; margin:20px auto 6px;}
+  #voiceOrb{position:absolute; top:0; left:0; right:0; bottom:0; border-radius:50%; background:var(--red); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 14px 34px rgba(255,69,58,.34);}
+  #voiceOrb svg{width:38px; height:38px; display:block;}
+  #voiceOrbWrap::before,#voiceOrbWrap::after{content:""; position:absolute; top:0; left:0; right:0; bottom:0; border-radius:50%; border:2px solid rgba(255,69,58,.45); opacity:0;}
+  #voiceSheet.listening #voiceOrbWrap::before{animation:voice-ring 1.9s ease-out infinite;}
+  #voiceSheet.listening #voiceOrbWrap::after{animation:voice-ring 1.9s ease-out .95s infinite;}
+  @keyframes voice-ring{0%{transform:scale(1); opacity:.55;}100%{transform:scale(1.55); opacity:0;}}
+  #voiceSheet.review #voiceOrb,#voiceSheet.error #voiceOrb{background:var(--blue); box-shadow:0 14px 34px rgba(0,113,227,.30);}
+  #voiceSheet.error #voiceOrb{background:var(--fill-strong); color:var(--sub); box-shadow:none;}
+  /* waveform bars, only alive while listening */
+  #voiceWave{display:flex; align-items:center; justify-content:center; gap:5px; height:34px; margin-top:10px;}
+  #voiceWave i{display:block; width:5px; height:26px; border-radius:99px; background:var(--red); opacity:.28; transform:scaleY(.28);}
+  #voiceSheet.listening #voiceWave i{opacity:1; animation:voice-wave 1.05s ease-in-out infinite;}
+  #voiceWave i:nth-child(2){animation-delay:.12s !important;}
+  #voiceWave i:nth-child(3){animation-delay:.24s !important;}
+  #voiceWave i:nth-child(4){animation-delay:.36s !important;}
+  #voiceWave i:nth-child(5){animation-delay:.48s !important;}
+  #voiceWave i:nth-child(6){animation-delay:.60s !important;}
+  #voiceWave i:nth-child(7){animation-delay:.72s !important;}
+  @keyframes voice-wave{0%,100%{transform:scaleY(.28);}50%{transform:scaleY(1);}}
+  #voiceSheet.review #voiceWave,#voiceSheet.error #voiceWave{display:none;}
+  #voiceStatus{font-size:21px; font-weight:700; letter-spacing:-.025em; line-height:1.3; margin-top:8px;}
+  #voiceHint{font-size:14px; font-weight:500; color:var(--sub); line-height:1.5; margin-top:6px;}
+  #voiceLive{min-height:30px; font-size:19px; font-weight:600; letter-spacing:-.02em; line-height:1.45; color:var(--ink); margin-top:14px; word-break:break-word;}
+  #voiceLive:empty::before{content:"…"; color:var(--faint);}
+  #voiceText{width:100%; font-size:19px; font-weight:600; letter-spacing:-.02em; line-height:1.45; text-align:center; background:var(--fill); border:1.5px solid transparent; border-radius:16px; padding:14px 16px; min-height:58px; margin-top:16px; transition:border-color .15s ease,background .15s ease;}
+  #voiceText:focus{outline:none; border-color:var(--blue); background:var(--card);}
+  #voiceRetry{color:var(--blue); font-size:14.5px; font-weight:600; min-height:40px; padding:8px 14px; margin-top:8px; border-radius:999px;}
+  #voiceRetry:active{opacity:.65;}
+  #voiceActions{display:flex; gap:10px; margin-top:18px;}
+  #voiceActions .pill-btn,#voiceActions .ghost-btn{flex:1; padding:14px 20px; font-size:16px; min-height:54px;}
+  #voiceActions .pill-btn:disabled{opacity:.38; box-shadow:none; cursor:default;}
+  #voiceActions .pill-btn:disabled:active{transform:none; opacity:.38;}
 
   /* vacation */
   #vacationCard{padding:19px 21px 17px;}
-  #vacationTitle{font-size:15px; font-weight:700; color:var(--ink); letter-spacing:-.02em;}
-  #countdown{margin-top:9px;}
-  #countBig{font-size:50px; font-weight:700; letter-spacing:-.045em; line-height:1.02; font-variant-numeric:tabular-nums;}
-  #countSub{font-size:13.5px; font-weight:500; color:var(--sub); margin-top:5px; line-height:1.45; font-variant-numeric:tabular-nums;}
+  /* vacation card is built around the D-day count: title and period
+     stay small and auxiliary, the D-n itself carries the card */
+  #vacationTitle{font-size:13.5px; font-weight:600; color:var(--sub); letter-spacing:-.01em;}
+  #countdown{margin-top:10px; text-align:center;}
+  #countLabel{font-size:12.5px; font-weight:600; color:var(--faint); letter-spacing:.02em; line-height:1.3; min-height:16px;}
+  #countBig{font-size:68px; font-weight:700; letter-spacing:-.05em; line-height:1.02; font-variant-numeric:tabular-nums; margin-top:1px;}
+  #countSub{font-size:13px; font-weight:500; color:var(--sub); margin-top:7px; line-height:1.45; font-variant-numeric:tabular-nums;}
   .progress{height:5px; border-radius:99px; background:var(--track); overflow:hidden; margin-top:14px;}
   .progress i{display:block; height:100%; width:0; border-radius:99px; background:var(--blue); transition:width .55s ease;}
   #vacationEdit{margin-top:13px; background:var(--fill); border-radius:16px; padding:13px 14px;}
@@ -227,19 +267,20 @@
   .cal-day.selected .dot{background:#fff;}
   #dayTitle{font-size:13.5px; font-weight:700; letter-spacing:-.015em; margin-top:15px; font-variant-numeric:tabular-nums;}
 
-  /* members — circular avatar on the left; name, done count and the
-     progress bar stacked beside it, left-aligned */
-  .member-card{display:flex; flex-direction:row; align-items:center; justify-content:flex-start; text-align:left; gap:18px; padding:20px 22px; cursor:pointer; transition:transform .16s ease;}
+  /* members — slim row: circular avatar on the left; name, done count
+     and the progress bar stacked beside it, left-aligned. The height
+     saved here goes to the photo area above. */
+  .member-card{display:flex; flex-direction:row; align-items:center; justify-content:flex-start; text-align:left; gap:15px; padding:14px 20px; cursor:pointer; transition:transform .16s ease;}
   .member-card:active{transform:scale(.985);}
-  .avatar{width:90px; height:90px; border-radius:50%; object-fit:cover; display:block; background:var(--fill); flex:0 0 auto; box-shadow:0 0 0 1px var(--line),0 10px 24px rgba(0,0,0,.16);}
-  .avatar-fallback{width:90px; height:90px; border-radius:50%; background:var(--fill); color:var(--faint); display:flex; align-items:center; justify-content:center; flex:0 0 auto; box-shadow:inset 0 0 0 1px var(--line);}
-  .avatar-fallback svg{width:40px; height:40px;}
+  .avatar{width:68px; height:68px; border-radius:50%; object-fit:cover; display:block; background:var(--fill); flex:0 0 auto; box-shadow:0 0 0 1px var(--line),0 8px 20px rgba(0,0,0,.16);}
+  .avatar-fallback{width:68px; height:68px; border-radius:50%; background:var(--fill); color:var(--faint); display:flex; align-items:center; justify-content:center; flex:0 0 auto; box-shadow:inset 0 0 0 1px var(--line);}
+  .avatar-fallback svg{width:31px; height:31px;}
   .cam-badge{position:absolute; right:-3px; bottom:-3px; width:28px; height:28px; border-radius:50%; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; border:2.5px solid var(--card);}
   .cam-badge svg{width:13px; height:13px;}
   .member-info{flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center;}
-  .member-name{display:block; font-size:19px; font-weight:700; letter-spacing:-.022em; line-height:1.25; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .member-count{display:block; font-size:13.5px; font-weight:500; color:var(--sub); line-height:1.3; margin-top:5px; white-space:nowrap; font-variant-numeric:tabular-nums;}
-  .member-progress{display:block; width:100%; height:5px; border-radius:99px; background:var(--track); overflow:hidden; margin-top:12px;}
+  .member-name{display:block; font-size:18px; font-weight:700; letter-spacing:-.022em; line-height:1.25; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .member-count{display:block; font-size:13px; font-weight:500; color:var(--sub); line-height:1.3; margin-top:3px; white-space:nowrap; font-variant-numeric:tabular-nums;}
+  .member-progress{display:block; width:100%; height:5px; border-radius:99px; background:var(--track); overflow:hidden; margin-top:9px;}
   .member-progress i{display:block; height:100%; border-radius:99px; background:var(--blue); transition:width .55s ease;}
 
   /* ---------- bucket page : full screen, profile left / checklist right ---------- */
@@ -285,9 +326,9 @@
   #bucketList .check-circle{flex-basis:29px; width:29px; height:29px;}
   #bucketList .check-circle svg{width:15px; height:15px;}
   #bucketCard .add-row{margin-top:14px; padding-top:14px; border-top:1px solid var(--line);}
-  #bucketCard .add-row input{min-height:50px; font-size:16px; border-radius:15px; padding:12px 16px;}
+  #bucketCard .add-row input{min-height:50px; font-size:16px; border-radius:15px; padding:12px 50px 12px 16px;}
   #bucketCard .add-row .pill-btn{min-height:50px; padding:12px 24px; font-size:15.5px;}
-  #bucketCard .mic-btn{height:50px;}
+  #bucketCard .mic-btn{right:5px; bottom:5px;}
 
   /* ---------- modals ---------- */
   .overlay{position:fixed; top:0; left:0; right:0; bottom:0; background:var(--scrim); z-index:50; display:flex; align-items:center; justify-content:center; padding:22px; -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3);}
@@ -313,7 +354,7 @@
   @media (max-width:1100px) and (orientation:landscape){
     body{overflow:hidden;}
     :root{--card-radius:24px;}
-    #dashboard{padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px; gap:14px; grid-template-rows:166px minmax(0,1fr) 170px;}
+    #dashboard{padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px; gap:14px; grid-template-rows:166px minmax(0,1fr) 114px;}
     .card{padding:16px 19px; border-radius:var(--card-radius);}
     #photoCard{padding:0;}
     #members{gap:14px;}
@@ -337,8 +378,10 @@
     .wstat span{font-size:10.5px;}
     .wstat+.wstat{padding-left:13px;}
     #vacationCard{padding:16px 19px 15px;}
-    #countBig{font-size:45px;}
-    #countSub{font-size:13px;}
+    #countdown{margin-top:7px;}
+    #countLabel{font-size:12px; min-height:15px;}
+    #countBig{font-size:58px;}
+    #countSub{font-size:12.5px; margin-top:5px;}
     .progress{margin-top:12px;}
     #calHead{margin-top:13px;}
     #calGrid{margin-top:5px;}
@@ -346,12 +389,12 @@
     .cal-dow{padding-bottom:4px;}
     #dayTitle{margin-top:12px;}
     .check-row{padding:7px 0;}
-    .avatar,.avatar-fallback{width:82px; height:82px;}
-    .avatar-fallback svg{width:37px; height:37px;}
-    .member-card{padding:14px 16px; gap:13px;}
-    .member-name{font-size:17.5px;}
-    .member-count{font-size:13px; margin-top:4px;}
-    .member-progress{margin-top:10px;}
+    .avatar,.avatar-fallback{width:60px; height:60px;}
+    .avatar-fallback svg{width:27px; height:27px;}
+    .member-card{padding:11px 16px; gap:13px;}
+    .member-name{font-size:17px;}
+    .member-count{font-size:12.5px; margin-top:2px;}
+    .member-progress{margin-top:8px;}
     #bucketView{padding:calc(12px + env(safe-area-inset-top,0px)) 18px 16px;}
     #bucketTop{min-height:44px;}
     #bucketLayout{gap:14px; margin-top:6px; grid-template-columns:minmax(290px,37%) minmax(0,1fr);}
@@ -374,7 +417,7 @@
     #bucketList .check-text{font-size:16px;}
     #bucketCard .add-row{margin-top:10px; padding-top:10px;}
     #bucketCard .add-row input,#bucketCard .add-row .pill-btn{min-height:46px;}
-    #bucketCard .mic-btn{height:46px;}
+    #bucketCard .mic-btn{bottom:3px;}
   }
 
   /* portrait / phone : stack and scroll */
@@ -385,11 +428,11 @@
     #clock{font-size:64px;}
     #photoCard{height:300px;}
     #members{grid-template-columns:1fr; gap:14px;}
-    .member-card{gap:16px; padding:16px 18px;}
-    .member-name{font-size:18px;}
-    .member-progress{margin-top:10px;}
-    .avatar,.avatar-fallback{width:66px; height:66px;}
-    .avatar-fallback svg{width:30px; height:30px;}
+    .member-card{gap:14px; padding:12px 16px;}
+    .member-name{font-size:17px;}
+    .member-progress{margin-top:8px;}
+    .avatar,.avatar-fallback{width:58px; height:58px;}
+    .avatar-fallback svg{width:26px; height:26px;}
     .cal-day{height:38px;}
     #bucketView{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 16px;}
     #bucketLayout{grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); gap:12px; margin-top:4px;}
@@ -410,12 +453,15 @@
     #bucketList .check-text{font-size:15.5px;}
     .sheet{padding:29px 24px 25px; border-radius:26px;}
     .sheet h2{font-size:24px;}
+    #voiceOverlay{padding:16px 16px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+    #voiceSheet{padding:26px 24px 24px;}
   }
   @media (prefers-reduced-motion:reduce){
     #photoCard .slide,.progress i,.member-progress i,#toast,.icon-btn,.member-card,.pill-btn,.ghost-btn,.glass-btn,.nav-arrow,#photoBar,.check-circle{transition:none;}
     #photoCard .slide{transform:none;}
     #weatherRefresh.spinning svg{animation:none;}
-    .mic-btn.listening{animation:none;}
+    #voiceSheet.listening #voiceOrbWrap::before,#voiceSheet.listening #voiceOrbWrap::after,#voiceSheet.listening #voiceWave i{animation:none;}
+    #voiceSheet.listening #voiceWave i{transform:scaleY(.7);}
   }
 </style>
 </head>
@@ -456,6 +502,7 @@
   <section class="card" id="vacationCard" aria-label="방학 카운트다운과 달력">
     <div class="card-title"><span id="vacationTitle">방학</span><button class="text-btn" id="vacationEditBtn" type="button">기간 편집</button></div>
     <div id="countdown">
+      <div id="countLabel"></div>
       <div id="countBig">날짜를 정해 주세요</div>
       <div id="countSub">기간 편집에서 시작일과 종료일을 넣으면 카운트다운이 시작돼요.</div>
       <div class="progress hidden" id="vacationProgress"><i></i></div>
@@ -478,8 +525,10 @@
     <div id="dayTitle"></div>
     <div class="check-list" id="dayList"></div>
     <form class="add-row" id="dayAddForm">
-      <input id="dayAddInput" type="text" maxlength="80" placeholder="이 날 일정 추가" autocomplete="off">
-      <button class="mic-btn hidden" id="dayMicBtn" type="button" aria-label="음성으로 일정 추가" aria-pressed="false" title="음성으로 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+      <div class="add-field">
+        <input id="dayAddInput" type="text" maxlength="80" placeholder="이 날 일정 추가" autocomplete="off">
+        <button class="mic-btn hidden" id="dayMicBtn" type="button" aria-label="음성으로 일정 추가" title="음성으로 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+      </div>
       <button class="pill-btn" type="submit">추가</button>
     </form>
   </section>
@@ -537,13 +586,35 @@
       </div>
       <div class="check-list" id="bucketList"></div>
       <form class="add-row" id="bucketAddForm">
-        <input id="bucketAddInput" type="text" maxlength="100" placeholder="새 버킷리스트 항목 추가" autocomplete="off">
-        <button class="mic-btn hidden" id="bucketMicBtn" type="button" aria-label="음성으로 버킷리스트 항목 추가" aria-pressed="false" title="음성으로 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+        <div class="add-field">
+          <input id="bucketAddInput" type="text" maxlength="100" placeholder="새 버킷리스트 항목 추가" autocomplete="off">
+          <button class="mic-btn hidden" id="bucketMicBtn" type="button" aria-label="음성으로 버킷리스트 항목 추가" title="음성으로 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+        </div>
         <button class="pill-btn" type="submit">추가</button>
       </form>
     </div>
   </div>
 </section>
+
+<!-- ================= VOICE INPUT : record -> review -> 확인/취소 ================= -->
+<div class="overlay hidden" id="voiceOverlay" role="dialog" aria-modal="true" aria-labelledby="voiceStatus">
+  <div class="sheet listening" id="voiceSheet" tabindex="-1">
+    <div id="voiceContext">음성으로 추가</div>
+    <div id="voiceOrbWrap" aria-hidden="true">
+      <div id="voiceOrb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div>
+    </div>
+    <div id="voiceWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="voiceStatus" aria-live="polite">듣고 있어요…</div>
+    <div id="voiceHint">말씀하시면 여기에 텍스트로 보여드려요.</div>
+    <div id="voiceLive" aria-live="polite"></div>
+    <input id="voiceText" class="hidden" type="text" autocomplete="off" aria-label="인식된 내용. 눌러서 수정할 수 있어요">
+    <div><button id="voiceRetry" class="hidden" type="button">다시 말하기</button></div>
+    <div id="voiceActions">
+      <button class="ghost-btn" id="voiceCancel" type="button">취소</button>
+      <button class="pill-btn" id="voiceConfirm" type="button">다 말했어요</button>
+    </div>
+  </div>
+</div>
 
 <!-- ================= WELCOME (empty shell) ================= -->
 <div class="overlay hidden" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
@@ -1120,31 +1191,39 @@
     var v = state.vacation;
     $("vacationTitle").textContent = v.title || "방학";
     var start = parseKey(v.start), end = parseKey(v.end);
-    var big = $("countBig"), sub = $("countSub"), prog = $("vacationProgress");
+    var big = $("countBig"), sub = $("countSub"), prog = $("vacationProgress"),
+        label = $("countLabel");
     if(start && end && end>=start){
-      big.style.fontSize = "";
       var DAY = 86400000;
       var total = Math.round((end-start)/DAY)+1;
       var fmt = function(d){ return (d.getMonth()+1)+"월 "+d.getDate()+"일"; };
+      var period = fmt(start)+" – "+fmt(end);
       prog.className = "progress";
       if(today < start){
         var left = Math.round((start-today)/DAY);
+        big.style.fontSize = "";
+        label.textContent = "시작까지";
         big.textContent = "D-"+left;
-        sub.textContent = fmt(start)+" 시작 · "+fmt(end)+"까지 총 "+total+"일";
+        sub.textContent = period+" · 총 "+total+"일";
         prog.firstChild.style.width = "0%";
       } else if(today <= end){
         var remain = Math.round((end-today)/DAY);
         var elapsed = Math.round((today-start)/DAY)+1;
+        big.style.fontSize = "";
+        label.textContent = "종료까지";
         big.textContent = "D-"+remain;
-        sub.textContent = (v.title||"방학")+" "+elapsed+"일째 · "+fmt(end)+"까지";
+        sub.textContent = period+" · "+elapsed+"일째";
         prog.firstChild.style.width = Math.round(elapsed/total*100)+"%";
       } else {
+        big.style.fontSize = "42px";
+        label.textContent = "";
         big.textContent = "종료됐어요";
-        sub.textContent = fmt(start)+" ~ "+fmt(end)+" · 총 "+total+"일";
+        sub.textContent = period+" · 총 "+total+"일";
         prog.firstChild.style.width = "100%";
       }
     } else {
       big.style.fontSize = "30px";
+      label.textContent = "";
       big.textContent = "날짜를 정해 주세요";
       sub.textContent = "기간 편집에서 시작일과 종료일을 넣으면 카운트다운이 시작돼요.";
       prog.className = "progress hidden";
@@ -1346,92 +1425,216 @@
   });
 
 
-  /* ---------- voice add (Web Speech API, ko-KR) ----------
-     Tap the mic, speak, and the recognised text is registered at once.
-     Browsers without speech recognition (older Safari etc.) simply
-     never see the mic buttons; typing works as before. */
+  /* ---------- voice input (Web Speech API, ko-KR) ----------
+     Flow: tap the mic in the input's bottom-right corner -> recording
+     sheet (listening, waveform) -> recognised text shown for review
+     (editable) -> 확인 registers, 취소 discards. Nothing is added
+     before 확인. Browsers without speech recognition never see the
+     mic buttons; typing works as before. */
   var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var activeVoice = null;
-  function setupVoice(formId, inputId, btnId){
+  var voiceSession = null;
+
+  function voiceCombined(s){
+    var heard = s.heard.trim();
+    return ((s.baseText ? s.baseText + " " : "") + heard).trim();
+  }
+  function renderVoice(){
+    var s = voiceSession;
+    if(!s) return;
+    var sheet = $("voiceSheet");
+    sheet.className = "sheet " + s.phase;
+    var status = $("voiceStatus"), hint = $("voiceHint"),
+        live = $("voiceLive"), text = $("voiceText"),
+        retry = $("voiceRetry"), confirm = $("voiceConfirm");
+    if(s.phase === "listening"){
+      status.textContent = s.stopping ? "정리하고 있어요…" : "듣고 있어요…";
+      hint.textContent = "말씀하시면 여기에 텍스트로 보여드려요.";
+      live.className = "";
+      live.textContent = voiceCombined(s);
+      text.className = "hidden";
+      retry.className = "hidden";
+      confirm.textContent = "다 말했어요";
+      confirm.disabled = !!s.stopping;
+    } else if(s.phase === "review"){
+      status.textContent = "이렇게 들었어요";
+      hint.textContent = "확인을 눌러야 등록돼요. 틀린 부분은 눌러서 고칠 수 있어요.";
+      live.className = "hidden";
+      text.className = "";
+      retry.className = "";
+      confirm.textContent = "확인";
+      confirm.disabled = !text.value.trim();
+    } else { /* error */
+      status.textContent = s.errorTitle || "잘 못 들었어요";
+      hint.textContent = s.errorMsg || "다시 말씀해 주세요.";
+      live.className = "hidden";
+      text.className = "hidden";
+      retry.className = "hidden";
+      confirm.textContent = "다시 말하기";
+      confirm.disabled = false;
+    }
+  }
+  function voiceToReview(s){
+    s.phase = "review";
+    s.stopping = false;
+    var max = s.input.maxLength > 0 ? s.input.maxLength : 120;
+    var text = $("voiceText");
+    text.maxLength = max;
+    text.value = voiceCombined(s).slice(0, max);
+    renderVoice();
+  }
+  function voiceToError(s, title, msg){
+    s.phase = "error";
+    s.stopping = false;
+    s.errorTitle = title;
+    s.errorMsg = msg;
+    renderVoice();
+  }
+  function startListening(s){
+    s.phase = "listening";
+    s.stopping = false;
+    s.heard = "";
+    s.errorTitle = ""; s.errorMsg = "";
+    renderVoice();
+    var rec = new SpeechRecognitionCtor();
+    s.rec = rec;
+    rec.lang = "ko-KR";
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 1;
+    rec.onresult = function(ev){
+      if(voiceSession !== s || s.rec !== rec) return;
+      var finalText = "", interim = "";
+      for(var i = 0; i < ev.results.length; i++){
+        var transcript = ev.results[i][0] ? ev.results[i][0].transcript : "";
+        if(ev.results[i].isFinal) finalText += transcript;
+        else interim += transcript;
+      }
+      s.heard = (finalText + interim).trim();
+      if(s.phase === "listening") renderVoice();
+    };
+    rec.onerror = function(ev){
+      if(voiceSession !== s || s.rec !== rec) return;
+      var err = ev && ev.error;
+      if(err === "not-allowed" || err === "service-not-allowed"){
+        s.errorTitle = "마이크 권한이 필요해요";
+        s.errorMsg = "사파리 설정에서 마이크를 허용한 뒤 다시 시도해 주세요.";
+      } else if(err === "no-speech"){
+        s.errorTitle = "잘 못 들었어요";
+        s.errorMsg = "소리가 닿지 않았어요. 조금 가까이서 다시 말씀해 주세요.";
+      } else if(err === "network"){
+        s.errorTitle = "연결이 안 돼요";
+        s.errorMsg = "인터넷 연결을 확인한 뒤 다시 시도해 주세요.";
+      } else if(err === "audio-capture"){
+        s.errorTitle = "마이크를 찾지 못했어요";
+        s.errorMsg = "마이크 연결을 확인한 뒤 다시 시도해 주세요.";
+      } else if(err !== "aborted"){
+        s.errorTitle = "음성 인식을 시작하지 못했어요";
+        s.errorMsg = "잠시 뒤 다시 시도해 주세요.";
+      }
+    };
+    rec.onend = function(){
+      if(voiceSession !== s || s.rec !== rec) return;
+      s.rec = null;
+      if(s.cancelled) return;
+      if(s.heard.trim()) voiceToReview(s);
+      else voiceToError(s, s.errorTitle, s.errorMsg);
+    };
+    try{ rec.start(); }
+    catch(e){
+      s.rec = null;
+      voiceToError(s, "음성 인식을 시작하지 못했어요", "잠시 뒤 다시 시도해 주세요.");
+    }
+  }
+  function closeVoice(){
+    var s = voiceSession;
+    voiceSession = null;
+    $("voiceOverlay").className = "overlay hidden";
+    if(s){
+      s.cancelled = true;
+      if(s.rec){
+        var rec = s.rec; s.rec = null;
+        try{ if(rec.abort) rec.abort(); else rec.stop(); }catch(e){}
+      }
+      if(s.btn) s.btn.focus();
+    }
+  }
+  function openVoice(form, input, btn, context){
+    if(voiceSession || !SpeechRecognitionCtor) return;
+    input.blur(); /* the sheet must not fight the on-screen keyboard */
+    voiceSession = {
+      form:form, input:input, btn:btn,
+      baseText:input.value.trim(), heard:"",
+      phase:"listening", stopping:false, cancelled:false,
+      rec:null, errorTitle:"", errorMsg:""
+    };
+    $("voiceContext").textContent = context || "음성으로 추가";
+    $("voiceOverlay").className = "overlay";
+    startListening(voiceSession);
+    $("voiceSheet").focus();
+  }
+  $("voiceCancel").addEventListener("click", closeVoice);
+  $("voiceOverlay").addEventListener("click", function(ev){
+    if(ev.target === this) closeVoice();
+  });
+  document.addEventListener("keydown", function(ev){
+    if(voiceSession && (ev.key === "Escape" || ev.keyCode === 27)) closeVoice();
+  });
+  $("voiceRetry").addEventListener("click", function(){
+    if(voiceSession) startListening(voiceSession);
+  });
+  $("voiceText").addEventListener("input", function(){
+    if(voiceSession && voiceSession.phase === "review") renderVoice();
+  });
+  $("voiceText").addEventListener("keydown", function(ev){
+    if(ev.key === "Enter" || ev.keyCode === 13){
+      ev.preventDefault();
+      $("voiceConfirm").click();
+    }
+  });
+  $("voiceConfirm").addEventListener("click", function(){
+    var s = voiceSession;
+    if(!s) return;
+    if(s.phase === "listening"){
+      /* stop recording; onend moves to the review step */
+      s.stopping = true;
+      renderVoice();
+      if(s.rec){ try{ s.rec.stop(); }catch(e){} }
+      else if(s.heard.trim()) voiceToReview(s);
+      else voiceToError(s, s.errorTitle, s.errorMsg);
+      return;
+    }
+    if(s.phase === "error"){ startListening(s); return; }
+    /* review -> 확인 : only now is the item registered, through the
+       same path as typing + 추가 */
+    var text = $("voiceText").value.trim();
+    if(!text) return;
+    var form = s.form, input = s.input;
+    voiceSession = null;
+    s.cancelled = true;
+    $("voiceOverlay").className = "overlay hidden";
+    var max = input.maxLength > 0 ? input.maxLength : 120;
+    input.value = text.slice(0, max);
+    var submitBtn = form.querySelector('button[type="submit"]');
+    if(submitBtn) submitBtn.click();
+    input.blur(); /* voice add must not pop the keyboard up */
+    toast("음성으로 등록했어요: " + text);
+  });
+  function setupVoice(formId, inputId, btnId, contextFn){
     var form = $(formId), input = $(inputId), btn = $(btnId);
     if(!SpeechRecognitionCtor || !form || !input || !btn) return;
     btn.classList.remove("hidden");
-    var rec = null, listening = false, baseText = "", heardText = "", finalHeard = false, hadError = false;
-    var savedPlaceholder = input.getAttribute("placeholder") || "";
-    function setListening(on){
-      listening = on;
-      btn.classList.toggle("listening", on);
-      form.classList.toggle("listening", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-      btn.setAttribute("aria-label", on ? "듣는 중… 눌러서 멈추기" : btn.getAttribute("title") === "음성으로 추가" ? (inputId==="dayAddInput" ? "음성으로 일정 추가" : "음성으로 버킷리스트 항목 추가") : btn.getAttribute("aria-label"));
-      input.setAttribute("placeholder", on ? "듣고 있어요… 말씀하세요" : savedPlaceholder);
-      if(!on && activeVoice === stop) activeVoice = null;
-    }
-    function stop(){
-      if(rec && listening){ try{ rec.stop(); }catch(e){} }
-    }
-    function finish(){
-      var text = heardText.trim();
-      setListening(false);
-      rec = null;
-      if(hadError) return;
-      if(text){
-        input.value = ((baseText ? baseText + " " : "") + text).slice(0, input.maxLength > 0 ? input.maxLength : 120);
-        /* register straight away through the same path as typing + 추가 */
-        var submitBtn = form.querySelector('button[type="submit"]');
-        if(submitBtn) submitBtn.click();
-        input.blur(); /* voice add must not pop the keyboard up */
-        toast("음성으로 등록했어요: " + text);
-      }
-    }
     btn.addEventListener("click", function(){
-      if(listening){ stop(); return; }
-      if(activeVoice) activeVoice();
-      baseText = input.value.trim();
-      heardText = ""; finalHeard = false; hadError = false;
-      rec = new SpeechRecognitionCtor();
-      rec.lang = "ko-KR";
-      rec.interimResults = true;
-      rec.continuous = false;
-      rec.maxAlternatives = 1;
-      rec.onstart = function(){ setListening(true); };
-      rec.onresult = function(ev){
-        var interim = "", finalText = "";
-        for(var i = ev.resultIndex; i < ev.results.length; i++){
-          var transcript = ev.results[i][0] ? ev.results[i][0].transcript : "";
-          if(ev.results[i].isFinal) finalText += transcript;
-          else interim += transcript;
-        }
-        if(finalText){ heardText = finalText; finalHeard = true; }
-        else if(interim && !finalHeard) heardText = interim;
-        var shown = heardText.trim();
-        if(shown) input.value = ((baseText ? baseText + " " : "") + shown).slice(0, input.maxLength > 0 ? input.maxLength : 120);
-      };
-      rec.onerror = function(ev){
-        hadError = true;
-        var err = ev && ev.error;
-        if(err === "not-allowed" || err === "service-not-allowed")
-          toast("마이크 권한이 필요해요. 사파리 설정에서 마이크를 허용해 주세요.");
-        else if(err === "no-speech")
-          toast("잘 못 들었어요. 마이크를 눌러 다시 말씀해 주세요.");
-        else if(err === "network")
-          toast("음성 인식 연결이 안 돼요. 인터넷 연결을 확인해 주세요.");
-        else if(err !== "aborted")
-          toast("음성 인식을 시작하지 못했어요. 다시 눌러 보세요.");
-        if(!heardText.trim()) input.value = baseText;
-      };
-      rec.onend = finish;
-      activeVoice = stop;
-      setListening(true);
-      try{ rec.start(); }
-      catch(e){
-        hadError = true; setListening(false); rec = null;
-        toast("음성 인식을 시작하지 못했어요. 다시 눌러 보세요.");
-      }
+      openVoice(form, input, btn, contextFn ? contextFn() : "");
     });
   }
-  setupVoice("dayAddForm", "dayAddInput", "dayMicBtn");
-  setupVoice("bucketAddForm", "bucketAddInput", "bucketMicBtn");
+  setupVoice("dayAddForm", "dayAddInput", "dayMicBtn", function(){
+    var d = parseKey(selectedKey);
+    return d ? (d.getMonth()+1) + "월 " + d.getDate() + "일 일정 · 음성으로 추가"
+             : "일정 · 음성으로 추가";
+  });
+  setupVoice("bucketAddForm", "bucketAddInput", "bucketMicBtn", function(){
+    return state.members[bucketIdx].name + "의 체크리스트 · 음성으로 추가";
+  });
 
   /* ---------- boot ---------- */
   function renderAll(){
