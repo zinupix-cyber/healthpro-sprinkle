@@ -272,21 +272,30 @@
 
   /* ---------- bucket page : full screen, profile left / checklist right ---------- */
   #bucketView{height:100vh; height:-webkit-fill-available; height:calc(100dvh - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); display:flex; flex-direction:column; width:100%; max-width:1440px; margin:0 auto; padding:calc(18px + env(safe-area-inset-top,0px)) 30px 24px;}
-  #bucketTop{display:flex; align-items:center; gap:14px; min-height:48px; flex:0 0 auto;}
-  #backBtn{display:flex; align-items:center; gap:3px; color:var(--blue); font-size:16.5px; font-weight:500; min-height:44px; padding:8px 10px 8px 2px; border-radius:12px;}
-  #backBtn svg{width:12px; height:21px;}
-  #bucketTitle{font-size:17px; font-weight:700; letter-spacing:-.02em;}
-  #bucketLayout{flex:1; min-height:0; display:grid; grid-template-columns:minmax(300px,38%) minmax(0,1fr); gap:18px; margin-top:10px;}
+  #bucketTop{display:flex; align-items:center; min-height:44px; flex:0 0 auto;}
+  /* back is a bare chevron, the same borderless SVG and ink colour as
+     the calendar month chevrons — no label, no title beside it */
+  #backBtn{width:40px; height:40px; margin-left:-9px; border:0; background:none; color:var(--ink); display:flex; align-items:center; justify-content:center; transition:opacity .15s ease,transform .15s ease;}
+  #backBtn svg{width:20px; height:20px; display:block;}
+  #backBtn:active{opacity:.5; transform:scale(.9);}
+  @media (hover:hover){ #backBtn:hover{opacity:.65;} }
+  #bucketLayout{flex:1; min-height:0; display:grid; grid-template-columns:minmax(300px,38%) minmax(0,1fr); gap:18px; margin-top:6px;}
 
   /* left : profile — no card box, no outer border; it sits directly
-     on the page background. Normally only the profile itself shows
-     (photo, name, slogan, count, progress); the name/slogan inputs
-     and photo change appear only in edit mode (편집 / 완료, top-right). */
-  #bucketProfile{position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; padding:30px 36px 24px; overflow-y:auto; scrollbar-width:none;}
+     on the page background, the whole block (avatar, name, slogan,
+     edit, stats) centred vertically in the column. Normally only the
+     profile itself shows; the name/slogan inputs and photo change
+     appear only in edit mode. 편집 / 완료 sits under the slogan. */
+  /* auto margins on the first/last item centre the block vertically
+     without clipping the top when edit mode outgrows a short screen */
+  #bucketProfile{position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; padding:24px 36px; overflow-y:auto; scrollbar-width:none;}
+  #bucketAvatarWrap{margin-top:auto;}
+  #bucketStats{margin-bottom:auto;}
   #bucketProfile::-webkit-scrollbar{width:0; height:0;}
-  #bucketEditBtn{position:absolute; top:0; right:2px; color:var(--faint); font-size:14px; font-weight:600; letter-spacing:-.01em; min-height:40px; padding:8px 10px; border-radius:10px; transition:color .15s ease;}
-  #bucketEditBtn:active{color:var(--blue);}
-  #bucketProfile.editing #bucketEditBtn{color:var(--blue);}
+  #bucketEditBtn{margin-top:16px; background:var(--fill); color:var(--sub); font-size:13.5px; font-weight:600; letter-spacing:-.01em; min-height:36px; padding:7px 18px; border-radius:999px; transition:background .15s ease,color .15s ease,transform .15s ease;}
+  #bucketEditBtn:active{transform:scale(.96);}
+  @media (hover:hover){ #bucketEditBtn:hover{background:var(--fill-strong);} }
+  #bucketProfile.editing #bucketEditBtn{color:var(--blue); background:var(--blue-soft);}
   #bucketAvatarWrap{display:inline-block; position:relative; border-radius:50%; flex:0 0 auto; cursor:default; transition:transform .16s ease;}
   #bucketProfile.editing #bucketAvatarWrap{cursor:pointer;}
   #bucketProfile.editing #bucketAvatarWrap:active{transform:scale(.975);}
@@ -298,9 +307,9 @@
   #bucketAvatarWrap .cam-badge svg{width:19px; height:19px;}
   #bucketPhotoBtn{margin-top:14px; color:var(--blue); font-size:14px; font-weight:600; min-height:36px; padding:6px 14px; border-radius:999px; background:var(--blue-soft); transition:opacity .15s ease,transform .15s ease;}
   #bucketPhotoBtn:active{opacity:.75; transform:scale(.97);}
-  #bucketProfileView{width:100%; margin-top:24px;}
+  #bucketProfileView{width:100%; margin-top:20px;}
   #bucketNameText{font-size:34px; font-weight:700; letter-spacing:-.032em; line-height:1.18; word-break:break-word;}
-  #bucketMottoText{margin:10px auto 0; max-width:92%; font-size:16.5px; font-weight:500; line-height:1.5; color:var(--sub); word-break:break-word;}
+  #bucketMottoText{margin:8px auto 0; max-width:92%; font-size:16.5px; font-weight:500; line-height:1.5; color:var(--sub); word-break:break-word;}
   #bucketProfileEdit{width:100%;}
   .bucket-field{width:100%; margin-top:20px; text-align:left;}
   .bucket-field label{display:block; font-size:12px; font-weight:600; color:var(--faint); letter-spacing:.01em; margin:0 0 6px 4px;}
@@ -309,10 +318,12 @@
   #bucketMotto{width:100%; display:block; text-align:center; font-size:16px; font-weight:500; line-height:1.45; color:var(--ink); background:var(--fill); border:1.5px solid transparent; border-radius:16px; padding:12px 16px; min-height:52px; transition:border-color .15s ease,background .15s ease;}
   #bucketMotto::placeholder{color:var(--faint);}
   #bucketMotto:focus{outline:none; border-color:var(--blue); background:var(--card);}
-  #bucketStats{width:100%; margin-top:auto; padding-top:26px;}
-  #bucketPercent{font-size:44px; font-weight:700; letter-spacing:-.045em; line-height:1; font-variant-numeric:tabular-nums;}
-  #bucketCount{font-size:14.5px; font-weight:600; color:var(--sub); margin-top:8px; line-height:1.45; font-variant-numeric:tabular-nums;}
-  #bucketStats .progress{width:100%; margin:14px 0 0; height:7px;}
+  /* stats stay quiet under the edit pill: percent and count on one
+     small line, a thin short bar beneath */
+  #bucketStats{width:100%; max-width:300px; margin-top:30px; display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; gap:0 8px;}
+  #bucketPercent{font-size:24px; font-weight:700; letter-spacing:-.035em; line-height:1.1; font-variant-numeric:tabular-nums;}
+  #bucketCount{font-size:13px; font-weight:500; color:var(--sub); line-height:1.4; font-variant-numeric:tabular-nums;}
+  #bucketStats .progress{flex:0 0 100%; margin:10px 0 0; height:4px;}
 
   /* right : checklist */
   #bucketCard{min-height:0; display:flex; flex-direction:column; padding:22px 26px 20px;}
@@ -398,23 +409,24 @@
     .member-count{font-size:12px; margin-top:2px;}
     .member-progress{margin-top:6px;}
     #bucketView{padding:calc(12px + env(safe-area-inset-top,0px)) 18px 16px;}
-    #bucketTop{min-height:44px;}
-    #bucketLayout{gap:14px; margin-top:6px; grid-template-columns:minmax(290px,37%) minmax(0,1fr);}
-    #bucketProfile{padding:20px 26px 16px;}
+    #bucketTop{min-height:40px;}
+    #bucketLayout{gap:14px; margin-top:4px; grid-template-columns:minmax(290px,37%) minmax(0,1fr);}
+    #bucketProfile{padding:16px 26px;}
     #bucketAvatar,#bucketAvatarFallback{width:164px; height:164px;}
     #bucketAvatarFallback svg{width:70px; height:70px;}
     #bucketAvatarWrap .cam-badge{width:38px; height:38px; right:4px; bottom:4px;}
     #bucketPhotoBtn{margin-top:10px; min-height:34px;}
-    #bucketProfileView{margin-top:18px;}
+    #bucketProfileView{margin-top:16px;}
     #bucketNameText{font-size:29px;}
-    #bucketMottoText{font-size:15px; margin-top:7px;}
+    #bucketMottoText{font-size:15px; margin-top:6px;}
+    #bucketEditBtn{margin-top:13px; min-height:34px; padding:6px 16px;}
     .bucket-field{margin-top:14px;}
     #bucketName{font-size:28px; min-height:52px; padding:7px 12px;}
     #bucketMotto{font-size:15px; min-height:48px; padding:10px 14px;}
-    #bucketStats{padding-top:16px;}
-    #bucketPercent{font-size:36px;}
-    #bucketCount{margin-top:6px; font-size:13.5px;}
-    #bucketStats .progress{margin-top:10px;}
+    #bucketStats{max-width:270px; margin-top:24px;}
+    #bucketPercent{font-size:22px;}
+    #bucketCount{font-size:12.5px;}
+    #bucketStats .progress{margin-top:8px;}
     #bucketCard{padding:18px 22px 16px;}
     #bucketCardHead{padding-bottom:8px;}
     #bucketCardHead h2{font-size:19px;}
@@ -439,7 +451,9 @@
     .cal-day{height:42px;}
     #bucketView{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 16px;}
     #bucketLayout{grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); gap:12px; margin-top:4px;}
-    #bucketProfile{padding:16px 20px 12px; overflow:visible;}
+    #bucketProfile{padding:14px 20px 10px; overflow:visible;}
+    #bucketAvatarWrap{margin-top:0;}
+    #bucketStats{margin-bottom:0;}
     #bucketAvatar,#bucketAvatarFallback{width:104px; height:104px;}
     #bucketAvatarFallback svg{width:46px; height:46px;}
     #bucketAvatarWrap .cam-badge{width:32px; height:32px; right:1px; bottom:1px;}
@@ -451,10 +465,11 @@
     .bucket-field{margin-top:12px;}
     #bucketName{font-size:24px; min-height:48px;}
     #bucketMotto{font-size:14.5px; min-height:46px;}
-    #bucketStats{padding-top:14px; display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; text-align:left;}
-    #bucketPercent{font-size:30px; flex:0 0 auto;}
-    #bucketCount{margin-top:0; flex:1; min-width:0;}
-    #bucketStats .progress{flex:0 0 100%; margin-top:2px;}
+    #bucketEditBtn{margin-top:12px;}
+    #bucketStats{max-width:260px; margin-top:20px;}
+    #bucketPercent{font-size:21px;}
+    #bucketCount{font-size:12.5px;}
+    #bucketStats .progress{margin-top:8px;}
     #bucketCard{padding:16px 18px 14px;}
     #bucketMicBtn{right:10px; bottom:19px;}
     #bucketList .check-text{font-size:15.5px;}
@@ -462,7 +477,7 @@
     .sheet h2{font-size:24px;}
   }
   @media (prefers-reduced-motion:reduce){
-    #photoCard .slide,.progress i,.member-progress i,#toast,.icon-btn,.member-card,.pill-btn,.ghost-btn,.glass-btn,.nav-arrow,#photoBar,.check-circle{transition:none;}
+    #photoCard .slide,.progress i,.member-progress i,#toast,.icon-btn,.member-card,.pill-btn,.ghost-btn,.glass-btn,.nav-arrow,#photoBar,.check-circle,#backBtn,#bucketEditBtn,.cal-nav{transition:none;}
     #photoCard .slide{transform:none;}
     #weatherRefresh.spinning svg{animation:none;}
     .mic-btn.recording::after{animation:none; opacity:0;}
@@ -561,15 +576,10 @@
 <!-- ================= BUCKET PAGE ================= -->
 <section id="bucketView" class="hidden" aria-label="버킷리스트">
   <div id="bucketTop">
-    <button id="backBtn" type="button">
-      <svg viewBox="0 0 13 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2L3 11l8 9"/></svg>
-      뒤로
-    </button>
-    <div id="bucketTitle">버킷리스트</div>
+    <button id="backBtn" type="button" aria-label="뒤로" title="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5L8 12l6.5 7"/></svg></button>
   </div>
   <div id="bucketLayout">
     <div id="bucketProfile" aria-label="프로필">
-      <button id="bucketEditBtn" type="button" aria-pressed="false">편집</button>
       <button id="bucketAvatarWrap" type="button" aria-label="프로필 사진" disabled></button>
       <button id="bucketPhotoBtn" class="hidden" type="button">사진 변경</button>
       <div id="bucketProfileView">
@@ -586,6 +596,7 @@
           <input id="bucketMotto" type="text" maxlength="60" placeholder="슬로건을 적어 보세요" aria-label="슬로건" autocomplete="off">
         </div>
       </div>
+      <button id="bucketEditBtn" type="button" aria-pressed="false">편집</button>
       <div id="bucketStats">
         <div id="bucketPercent">0%</div>
         <div id="bucketCount"></div>
@@ -939,8 +950,9 @@
   var bucketIdx = 0;
   var bucketEditing = false;
   /* Profile view vs edit: normally only photo, name, slogan, count and
-     progress show. Edit mode (편집, top-right) swaps the name/slogan
-     text for inputs and reveals photo change; 완료 returns to view. */
+     progress show. Edit mode (편집, under the slogan) swaps the
+     name/slogan text for inputs and reveals photo change; 완료
+     returns to view. */
   function setBucketEditing(editing){
     bucketEditing = editing;
     var profile = $("bucketProfile");
@@ -981,7 +993,6 @@
   $("backBtn").addEventListener("click", closeBucket);
   function renderBucket(){
     var m = state.members[bucketIdx], st = memberStats(m);
-    $("bucketTitle").textContent = m.name+"의 버킷리스트";
     $("bucketAvatarWrap").innerHTML = avatarHTML(m,true)+'<span class="cam-badge">'+CAM_SVG+'</span>';
     $("bucketNameText").textContent = m.name;
     var mottoText = $("bucketMottoText");
@@ -1008,7 +1019,6 @@
     var v = this.value.trim();
     if(v){
       state.members[bucketIdx].name = v;
-      $("bucketTitle").textContent = v+"의 버킷리스트";
       $("bucketNameText").textContent = v;
       save();
     }
