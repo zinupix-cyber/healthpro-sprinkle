@@ -4,8 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" id="themeColor" content="#f5f5f7">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+  /* Paint the Safari status-bar strip in the theme colour before first
+     render, so a dark dashboard never shows a white band on top. */
+  (function(){
+    var theme = "auto";
+    try {
+      var saved = JSON.parse(window.localStorage.getItem("family-dashboard-shell-v1") || "null");
+      if(saved && (saved.theme==="light" || saved.theme==="dark")) theme = saved.theme;
+    } catch(e){}
+    var dark = theme==="dark" ||
+      (theme==="auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if(theme!=="auto") document.documentElement.setAttribute("data-theme", theme);
+    var bg = dark ? "#000000" : "#f5f5f7";
+    document.getElementById("themeColor").setAttribute("content", bg);
+    document.documentElement.style.background = bg;
+  })();
+</script>
 <link rel="icon" href="data:,">
 <title>가족 대시보드</title>
 <style>
@@ -28,7 +47,7 @@
     --green:#30d158; --red:#ff6961; --fill:#2c2c2e; --shadow:none; --scrim:rgba(0,0,0,.6);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  html,body{height:100%;}
+  html,body{height:100%; background:var(--bg);}
   body{
     margin:0; background:var(--bg); color:var(--ink);
     font-family:-apple-system,"SF Pro Display","SF Pro Text","Helvetica Neue","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -45,7 +64,7 @@
     height:100vh; height:-webkit-fill-available;
     height:calc(100dvh - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     max-width:1500px; margin:0 auto;
-    padding:22px 34px; display:grid; gap:16px;
+    padding:calc(22px + env(safe-area-inset-top,0px)) 34px 22px; display:grid; gap:16px;
     grid-template-columns:repeat(12,1fr);
     grid-template-rows:178px minmax(0,1fr) 184px;
   }
@@ -164,7 +183,7 @@
   .member-count{font-size:13.5px; font-weight:600; color:var(--sub); margin-top:3px; font-variant-numeric:tabular-nums;}
 
   /* ---------- bucket page ---------- */
-  #bucketView{height:100vh; height:-webkit-fill-available; height:calc(100dvh - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); display:flex; flex-direction:column; max-width:820px; margin:0 auto; padding:18px 34px 26px;}
+  #bucketView{height:100vh; height:-webkit-fill-available; height:calc(100dvh - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); display:flex; flex-direction:column; max-width:820px; margin:0 auto; padding:calc(18px + env(safe-area-inset-top,0px)) 34px 26px;}
   #bucketTop{display:flex; align-items:center; gap:14px; min-height:48px;}
   #backBtn{display:flex; align-items:center; gap:3px; color:var(--blue); font-size:17px; font-weight:600; min-height:44px; padding:8px 10px 8px 2px; border-radius:12px;}
   #backBtn svg{width:13px; height:22px;}
@@ -210,7 +229,7 @@
      one screen, no page scroll; inner lists scroll on their own */
   @media (max-width:1100px) and (orientation:landscape){
     body{overflow:hidden;}
-    #dashboard{padding:16px 20px; gap:14px; grid-template-rows:168px minmax(0,1fr) 172px;}
+    #dashboard{padding:calc(16px + env(safe-area-inset-top,0px)) 20px 16px; gap:14px; grid-template-rows:168px minmax(0,1fr) 172px;}
     .card{padding:16px 20px; border-radius:22px;}
     #photoCard{padding:0;}
     #members{gap:14px;}
@@ -234,7 +253,7 @@
     .avatar-fallback svg{width:40px; height:40px;}
     .member-card{padding:10px 14px;}
     .member-name{font-size:18px; margin-top:8px;}
-    #bucketView{padding:14px 34px 20px;}
+    #bucketView{padding:calc(14px + env(safe-area-inset-top,0px)) 34px 20px;}
     #bucketHead{padding:8px 0 4px;}
     #bucketAvatar,#bucketAvatarFallback{width:104px; height:104px;}
     #bucketAvatarFallback svg{width:48px; height:48px;}
@@ -244,7 +263,7 @@
 
   /* portrait / phone : stack and scroll */
   @media (max-width:900px), (orientation:portrait) and (max-width:1100px){
-    #dashboard{height:auto; min-height:100vh; padding:18px 18px 30px; grid-template-columns:1fr; grid-template-rows:none; gap:14px;}
+    #dashboard{height:auto; min-height:100vh; padding:calc(18px + env(safe-area-inset-top,0px)) 18px 30px; grid-template-columns:1fr; grid-template-rows:none; gap:14px;}
     #clockCard,#weatherCard,#vacationCard,#photoCard,#members{grid-column:1; grid-row:auto;}
     #clock{font-size:72px;}
     #photoCard{height:280px;}
@@ -253,7 +272,7 @@
     .member-info{flex:1; min-width:0;}
     .member-name{margin-top:0;}
     .avatar,.avatar-fallback{width:72px; height:72px;}
-    #bucketView{padding:14px 18px 22px;}
+    #bucketView{padding:calc(14px + env(safe-area-inset-top,0px)) 18px 22px;}
     .sheet{padding:28px 24px 24px;}
     .sheet h2{font-size:25px;}
   }
@@ -510,10 +529,23 @@
   }
 
   /* ---------- theme ---------- */
+  var darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   function applyTheme(){
     if(state.theme==="auto") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", state.theme);
     $("themeBtn").textContent = "테마: " + (state.theme==="auto"?"자동":state.theme==="light"?"라이트":"다크");
+    /* Safari tints its top status-bar strip from theme-color; keep it in
+       step with the dashboard so the battery/time band matches the theme. */
+    var dark = state.theme==="dark" || (state.theme==="auto" && darkQuery && darkQuery.matches);
+    var bg = dark ? "#000000" : "#f5f5f7";
+    var meta = $("themeColor");
+    if(meta) meta.setAttribute("content", bg);
+    document.documentElement.style.background = bg;
+    if(document.body) document.body.style.background = bg;
+  }
+  if(darkQuery){
+    if(darkQuery.addEventListener) darkQuery.addEventListener("change", applyTheme);
+    else if(darkQuery.addListener) darkQuery.addListener(applyTheme);
   }
   $("themeBtn").addEventListener("click", function(){
     state.theme = state.theme==="auto" ? "light" : state.theme==="light" ? "dark" : "auto";
