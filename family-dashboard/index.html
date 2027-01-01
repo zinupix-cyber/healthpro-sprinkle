@@ -196,8 +196,9 @@
   @media (hover:hover){ .mic-btn:hover{color:var(--sub);} }
 
   /* ---------- voice dictation : icon only, tap to record/stop ----------
-     iOS 받아쓰기 / 음성 메모 style: the mic icon in the input's
-     bottom-right corner is the only control. While recording it becomes
+     iOS 받아쓰기 / 음성 메모 style: a bare mic icon is the only control
+     (the vacation widget's sits alone in its bottom-right corner).
+     While recording it becomes
      a red stop button with a pulsing ring and recognised words appear
      live as temporary text in the field; tapping again stops, and the
      existing 추가 button registers the text. */
@@ -242,6 +243,13 @@
   .cal-day.today .cal-num{background:var(--red); color:#fff; font-weight:600; opacity:1;}
   .cal-day .dot{width:5px; height:5px; border-radius:50%; background:var(--faint); margin-top:2.5px; flex:0 0 auto;}
   #dayTitle{font-size:13.5px; font-weight:700; letter-spacing:-.015em; margin-top:15px; font-variant-numeric:tabular-nums;}
+  /* vacation voice: the mic icon stands alone in the widget's own
+     bottom-right corner — never inside or overlapping the input field.
+     The add row stops short of it (only when voice is available) so
+     input, 추가 and the bare corner icon share one clean baseline. */
+  #dayMicBtn{right:13px; bottom:19px; z-index:3;}
+  #dayAddForm.voice-ready{margin-right:40px;}
+  #dayAddInput{padding-right:14px;}
 
   /* members — slim row: circular avatar on the left; name, done count
      and the progress bar stacked beside it, left-aligned. The height
@@ -366,6 +374,7 @@
     .cal-num{width:29px; height:29px; line-height:29px; font-size:15px;}
     .cal-dow{padding-bottom:4px;}
     #dayTitle{margin-top:12px;}
+    #dayMicBtn{right:11px; bottom:17px;}
     .check-row{padding:7px 0;}
     .avatar,.avatar-fallback{width:60px; height:60px;}
     .avatar-fallback svg{width:27px; height:27px;}
@@ -504,10 +513,10 @@
     <form class="add-row" id="dayAddForm">
       <div class="add-field">
         <input id="dayAddInput" type="text" maxlength="80" placeholder="이 날 일정 추가" autocomplete="off">
-        <button class="mic-btn hidden" id="dayMicBtn" type="button" aria-label="음성으로 일정 추가" aria-pressed="false" title="음성으로 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
       </div>
       <button class="pill-btn" type="submit">추가</button>
     </form>
+    <button class="mic-btn hidden" id="dayMicBtn" type="button" aria-label="음성으로 일정 추가" aria-pressed="false" title="음성으로 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
   </section>
 
   <section class="card" id="photoCard" tabindex="0" aria-label="사진 슬라이드. 눌러서 사진 버튼 보이기">
@@ -1387,8 +1396,9 @@
 
 
   /* ---------- voice input (Web Speech API, ko-KR) ----------
-     Icon only, dictation-style: tap the mic in the input's bottom-right
-     corner to start recording, tap it again to stop. Recognised words
+     Icon only, dictation-style: tap the mic icon (alone in the vacation
+     widget's bottom-right corner) to start recording, tap it again to
+     stop. Recognised words
      show live as temporary text in the field; nothing is registered
      until the 추가 button is tapped (tapping 추가 while recording stops
      and registers the text as heard). After stopping, the text stays
@@ -1417,7 +1427,7 @@
     s.btn.setAttribute("aria-label", recording
       ? "녹음 멈추기" : (s.btn.getAttribute("data-label") || "음성으로 추가"));
     s.btn.title = recording ? "녹음 멈추기" : "음성으로 추가";
-    var field = s.btn.parentNode;
+    var field = s.form ? s.form.querySelector(".add-field") : null;
     if(field) field.classList[recording ? "add" : "remove"]("recording");
   }
   /* Tear the session down without touching the field's text. */
@@ -1541,6 +1551,7 @@
     if(!SpeechRecognitionCtor || !form || !input || !btn) return;
     btn.setAttribute("data-label", btn.getAttribute("aria-label") || "음성으로 추가");
     btn.classList.remove("hidden");
+    form.classList.add("voice-ready");
     btn.addEventListener("click", function(){ startVoice(form, input, btn); });
     /* 추가 while recording: the submit handler has already registered
        the temporary text as heard; just end the recording quietly and
