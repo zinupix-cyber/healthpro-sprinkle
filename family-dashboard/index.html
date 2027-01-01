@@ -91,8 +91,10 @@
   #ampm{font-size:20px; font-weight:700; color:var(--sub);}
   #clock{font-size:82px; font-weight:700; letter-spacing:-.045em; font-variant-numeric:tabular-nums; line-height:.95;}
   #seconds{font-size:22px; font-weight:600; color:var(--faint); font-variant-numeric:tabular-nums;}
-  #clockTools{display:flex; gap:16px; align-items:center;}
-  #clockTools .text-btn{margin:0; padding:8px 2px; min-height:38px; flex:0 0 auto;}
+  #clockTools{display:flex; gap:10px; align-items:center;}
+  .icon-btn{flex:0 0 auto; width:40px; height:40px; border-radius:50%; background:var(--fill); border:1px solid var(--line); color:var(--sub); display:flex; align-items:center; justify-content:center; transition:background .15s ease, color .15s ease;}
+  .icon-btn svg{width:21px; height:21px; display:block;}
+  .icon-btn:active{background:var(--blue-soft); color:var(--blue);}
   #localNote{margin-left:auto; font-size:12px; color:var(--faint); text-align:right; line-height:1.35;}
   @media (max-width:1180px){ #localNote{display:none;} }
 
@@ -292,8 +294,8 @@
     </div>
     <div id="clockRow"><span id="ampm"></span><span id="clock">--:--</span><span id="seconds"></span></div>
     <div id="clockTools">
-      <button class="text-btn" id="openSettings" type="button">설정 · 데이터</button>
-      <button class="text-btn" id="themeBtn" type="button">테마: 자동</button>
+      <button class="icon-btn" id="openSettings" type="button" aria-label="설정 · 데이터 열기" title="설정 · 데이터"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="테마: 자동. 눌러서 바꾸기" title="테마: 자동"></button>
       <span id="localNote">내용은 이 기기에만 저장돼요</span>
     </div>
   </section>
@@ -533,7 +535,16 @@
   function applyTheme(){
     if(state.theme==="auto") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", state.theme);
-    $("themeBtn").textContent = "테마: " + (state.theme==="auto"?"자동":state.theme==="light"?"라이트":"다크");
+    var themeLabel = state.theme==="auto"?"자동":state.theme==="light"?"라이트":"다크";
+    var themeIcons = {
+      auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>',
+      light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>',
+      dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+    };
+    var themeBtn = $("themeBtn");
+    themeBtn.innerHTML = themeIcons[state.theme] || themeIcons.auto;
+    themeBtn.setAttribute("aria-label", "테마: " + themeLabel + ". 눌러서 바꾸기");
+    themeBtn.setAttribute("title", "테마: " + themeLabel);
     /* Safari tints its top status-bar strip from theme-color; keep it in
        step with the dashboard so the battery/time band matches the theme. */
     var dark = state.theme==="dark" || (state.theme==="auto" && darkQuery && darkQuery.matches);
