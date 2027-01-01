@@ -122,19 +122,24 @@
   .icon-btn:active{color:var(--blue); transform:scale(.9);}
   @media (hover:hover){ .icon-btn:hover{color:var(--sub);} .text-btn:hover{color:var(--sub);} }
 
-  /* weather */
+  /* weather — refresh is a bare icon in the top-right corner, same
+     placement and style as the clock card tools */
   #weatherCard{display:flex; flex-direction:column; padding:19px 21px 17px;}
+  #weatherCard .card-title{padding-right:42px;}
+  #weatherRefresh{position:absolute; top:9px; right:11px; z-index:2;}
+  @keyframes wx-spin{to{transform:rotate(360deg);}}
+  #weatherRefresh.spinning svg{animation:wx-spin .8s linear infinite;}
   #weatherBody{display:flex; flex-direction:column; flex:1; min-height:0;}
-  #weatherMain{display:flex; align-items:center; gap:13px; margin-top:9px;}
-  #weatherIcon{width:45px; height:45px; flex:0 0 45px; color:var(--blue);}
+  #weatherMain{display:flex; align-items:center; gap:14px; margin-top:10px;}
+  #weatherIcon{width:46px; height:46px; flex:0 0 46px; color:var(--blue);}
   #weatherIcon svg{width:100%; height:100%; display:block;}
-  #temp{font-size:47px; font-weight:700; letter-spacing:-.045em; line-height:1; font-variant-numeric:tabular-nums;}
-  #condition{font-size:13.5px; font-weight:500; color:var(--sub); margin-top:4px; white-space:nowrap; font-variant-numeric:tabular-nums;}
-  #weatherStats{display:flex; margin-top:auto; border-top:1px solid var(--line); padding-top:11px;}
-  .wstat{flex:1; min-width:0; display:flex; flex-direction:column-reverse; align-items:flex-start; gap:2px;}
-  .wstat+.wstat{border-left:1px solid var(--line); padding-left:15px;}
-  .wstat b{display:block; font-size:15px; font-weight:650; line-height:1.2; white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:-.015em;}
+  #temp{font-size:48px; font-weight:700; letter-spacing:-.045em; line-height:.95; font-variant-numeric:tabular-nums;}
+  #condition{font-size:13.5px; font-weight:500; color:var(--sub); margin-top:5px; line-height:1.3; white-space:nowrap; font-variant-numeric:tabular-nums;}
+  #weatherStats{display:flex; margin-top:auto; border-top:1px solid var(--line); padding-top:12px;}
+  .wstat{flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:3px;}
+  .wstat+.wstat{border-left:1px solid var(--line); padding-left:16px;}
   .wstat span{display:block; font-size:11px; line-height:1.2; white-space:nowrap; color:var(--faint); font-weight:600; letter-spacing:.01em;}
+  .wstat b{display:block; font-size:15px; font-weight:650; line-height:1.2; white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:-.015em;}
   #weatherMsg{color:var(--sub); font-size:14.5px; line-height:1.55; margin-top:14px;}
 
   /* photo slideshow */
@@ -270,20 +275,22 @@
     #members{gap:14px;}
     #clockCard{padding:16px 19px 15px;}
     #clockTools{top:7px; right:9px;}
+    #weatherRefresh{top:7px; right:9px;}
     #greeting{font-size:16px;}
     #dateLine{font-size:13.5px;}
     #clock{font-size:66px;}
     #ampm{font-size:15px;}
     #seconds{font-size:17px; min-width:24px;}
     #weatherCard{padding:16px 19px 15px;}
-    #weatherMain{margin-top:7px;}
-    #weatherIcon{width:43px; height:43px; flex-basis:43px;}
-    #temp{font-size:43px;}
-    #condition{font-size:13px;}
+    #weatherMain{margin-top:8px; gap:12px;}
+    #weatherIcon{width:44px; height:44px; flex-basis:44px;}
+    #temp{font-size:44px;}
+    #condition{font-size:13px; margin-top:4px;}
     #weatherStats{padding-top:10px;}
+    .wstat{gap:2px;}
     .wstat b{font-size:14px;}
     .wstat span{font-size:10.5px;}
-    .wstat+.wstat{padding-left:12px;}
+    .wstat+.wstat{padding-left:13px;}
     #vacationCard{padding:16px 19px 15px;}
     #countBig{font-size:45px;}
     #countSub{font-size:13px;}
@@ -329,6 +336,7 @@
   @media (prefers-reduced-motion:reduce){
     #photoCard .slide,.progress i,.member-progress i,#toast,.icon-btn,.member-card,.pill-btn,.ghost-btn,.glass-btn,.nav-arrow,.check-circle{transition:none;}
     #photoCard .slide{transform:none;}
+    #weatherRefresh.spinning svg{animation:none;}
   }
 </style>
 </head>
@@ -349,16 +357,17 @@
   </section>
 
   <section class="card" id="weatherCard" aria-label="날씨">
-    <div class="card-title"><span>용인 수지 날씨</span><button class="text-btn" id="weatherRefresh" type="button">새로고침</button></div>
+    <div class="card-title"><span>용인 수지 날씨</span></div>
+    <button class="icon-btn" id="weatherRefresh" type="button" aria-label="날씨 새로고침" title="날씨 새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
     <div id="weatherBody">
       <div id="weatherMain">
         <div id="weatherIcon" aria-hidden="true"></div>
         <div><div id="temp">--°</div><div id="condition">날씨를 불러오는 중…</div></div>
       </div>
       <div id="weatherStats">
-        <div class="wstat"><b id="wHighLow">- / -</b><span>최고 / 최저</span></div>
-        <div class="wstat"><b id="wHumidity">-</b><span>습도</span></div>
-        <div class="wstat"><b id="wRain">-</b><span>강수 확률</span></div>
+        <div class="wstat"><span>최고 / 최저</span><b id="wHighLow">- / -</b></div>
+        <div class="wstat"><span>습도</span><b id="wHumidity">-</b></div>
+        <div class="wstat"><span>강수 확률</span><b id="wRain">-</b></div>
       </div>
     </div>
     <p id="weatherMsg" class="hidden">날씨를 가져오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침을 눌러 주세요.</p>
@@ -649,6 +658,8 @@
     return ["날씨 정보","cloud"];
   }
   function loadWeather(){
+    var refreshBtn = $("weatherRefresh");
+    if(refreshBtn) refreshBtn.classList.add("spinning");
     $("weatherMsg").className = "hidden";
     $("weatherBody").className = "";
     var url = "https://api.open-meteo.com/v1/forecast?latitude=37.322&longitude=127.098"
@@ -660,6 +671,7 @@
     xhr.timeout = 9000;
     xhr.onreadystatechange = function(){
       if(xhr.readyState!==4) return;
+      if(refreshBtn) refreshBtn.classList.remove("spinning");
       if(xhr.status>=200 && xhr.status<300){
         try{
           var d = JSON.parse(xhr.responseText), cur = d.current, daily = d.daily;
@@ -678,6 +690,7 @@
       $("weatherMsg").className = "";
     };
     xhr.ontimeout = xhr.onerror = function(){
+      if(refreshBtn) refreshBtn.classList.remove("spinning");
       $("weatherBody").className = "hidden";
       $("weatherMsg").className = "";
     };
