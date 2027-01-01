@@ -29,7 +29,7 @@
 <title>가족 대시보드</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&display=swap" rel="stylesheet">
 <style>
   :root{
     --card-radius:26px;
@@ -360,20 +360,21 @@
   #sleepAmpm{font-size:23px; font-weight:300; letter-spacing:.52em; padding-left:.52em;
     color:rgba(168,182,224,.78); line-height:1;}
   #sleepTime{line-height:1; margin-top:14px;}
-  /* Amatic SC numerals: tall, narrow hand-drawn digits. The face runs
-     small and slim for its point size, so it is set larger than a
-     conventional clock face to keep the same presence; bold weight
-     keeps the thin strokes legible across a dark room. Amatic has no
-     tabular figures, so hour and minute each get a fixed slot to stop
-     the colon drifting as the digits change. */
-  #sleepClock{font-family:"Amatic SC","SF Pro Display",-apple-system,"Helvetica Neue","Apple SD Gothic Neo",sans-serif;
-    font-size:min(336px,40vw); font-weight:700; letter-spacing:.01em; line-height:.98;
+  /* Cherry Bomb One numerals: fat, rounded bubble digits, single
+     weight (400 only — a heavier weight would synthesize faux bold
+     and smear the curves). The face runs wide for its point size, so
+     it is set smaller than a conventional clock face to keep the
+     whole time inside the screen. No tabular figures, so hour and
+     minute each get a fixed slot to stop the colon drifting as the
+     digits change. */
+  #sleepClock{font-family:"Cherry Bomb One","SF Pro Display",-apple-system,"Helvetica Neue","Apple SD Gothic Neo",sans-serif;
+    font-size:min(280px,32vw); font-weight:400; letter-spacing:.02em; line-height:1;
     -webkit-font-smoothing:antialiased; color:#eef1fa;
     background:linear-gradient(180deg,#ffffff 0%,#e9edf8 54%,#a9b4d2 100%);
     -webkit-background-clip:text; background-clip:text;
     -webkit-text-fill-color:transparent;}
-  #sleepHour,#sleepMinute{display:inline-block; min-width:.74em; text-align:center;}
-  #sleepColon{display:inline-block; font-size:.8em; padding:0 .01em; transform:translateY(-.09em);
+  #sleepHour,#sleepMinute{display:inline-block; min-width:1.22em; text-align:center;}
+  #sleepColon{display:inline-block; font-size:.7em; padding:0 .02em; transform:translateY(-.06em);
     color:#aebadd; -webkit-text-fill-color:#aebadd;
     animation:sleep-colon 2.4s ease-in-out infinite;}
   @keyframes sleep-colon{0%,100%{opacity:.3;}50%{opacity:.85;}}
@@ -424,7 +425,7 @@
     body{overflow:hidden;}
     :root{--card-radius:24px;}
     #dashboard{padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px; gap:14px; grid-template-rows:166px minmax(0,1fr) 88px;}
-    #sleepClock{font-size:300px;}
+    #sleepClock{font-size:250px;}
     #sleepAmpm{font-size:20px;}
     #sleepTime{margin-top:10px;}
     #sleepDate{font-size:18px; margin-top:16px;}
@@ -504,7 +505,7 @@
     #clockCard{min-height:158px;}
     #clock{font-size:64px;}
     #photoCard{height:378px;}
-    #sleepClock{font-size:min(320px,42vw);}
+    #sleepClock{font-size:min(260px,34vw);}
     #sleepAmpm{font-size:15px;}
     #sleepTime{margin-top:8px;}
     #sleepDate{font-size:15px; margin-top:14px;}
