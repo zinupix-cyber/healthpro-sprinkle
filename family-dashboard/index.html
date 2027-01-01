@@ -85,7 +85,7 @@
     max-width:1440px; margin:0 auto;
     padding:calc(24px + env(safe-area-inset-top,0px)) 30px 24px; display:grid; gap:18px;
     grid-template-columns:repeat(12,1fr);
-    grid-template-rows:182px minmax(0,1fr) 96px;
+    grid-template-rows:182px minmax(0,1fr) 78px 96px;
   }
   .card{
     background-color:var(--card); background-image:var(--card-sheen);
@@ -95,9 +95,10 @@
   }
   #clockCard{grid-column:1/5; grid-row:1;}
   #weatherCard{grid-column:5/9; grid-row:1;}
-  #vacationCard{grid-column:9/13; grid-row:1/4; display:flex; flex-direction:column;}
+  #vacationCard{grid-column:9/13; grid-row:1/5; display:flex; flex-direction:column;}
   #photoCard{grid-column:1/9; grid-row:2; padding:0; background-image:none; border-radius:var(--card-radius); overflow:hidden; isolation:isolate;}
-  #members{grid-column:1/9; grid-row:3; display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; min-height:0;}
+  #musicCard{grid-column:1/9; grid-row:3;}
+  #members{grid-column:1/9; grid-row:4; display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; min-height:0;}
 
   .card-title{font-size:13.5px; font-weight:600; letter-spacing:-.01em; color:var(--sub); display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:22px;}
   .card-title .hint{font-size:12.5px; font-weight:500; color:var(--faint);}
@@ -110,7 +111,7 @@
 
   /* clock — tools are bare icons in the top-right corner, no ring, no fill */
   #clockCard{display:flex; flex-direction:column; padding:19px 21px 17px;}
-  #clockCard>div:first-child{padding-right:86px;}
+  #clockCard>div:first-child{padding-right:124px;}
   #greeting{font-size:17px; font-weight:700; letter-spacing:-.022em; line-height:1.25;}
   #dateLine{font-size:14px; font-weight:500; color:var(--sub); margin-top:3px; line-height:1.3; font-variant-numeric:tabular-nums;}
   #clockRow{display:flex; align-items:baseline; gap:9px; line-height:1; margin-top:auto;}
@@ -341,6 +342,63 @@
   #bucketVoiceBar{margin-top:12px;}
   #bucketMicBtn{right:18px; bottom:25px; z-index:3;}
 
+  /* ---------- music : now-playing strip under the photo ---------- */
+  #musicCard{display:flex; align-items:center; gap:15px; padding:12px 19px;}
+  #musicArt{width:54px; height:54px; border-radius:11px; object-fit:cover; display:block; background:var(--fill); flex:0 0 auto; box-shadow:0 0 0 1px var(--line),0 8px 20px rgba(0,0,0,.16);}
+  #musicArtFallback{width:54px; height:54px; border-radius:11px; background:var(--fill); color:var(--faint); display:flex; align-items:center; justify-content:center; flex:0 0 auto; box-shadow:inset 0 0 0 1px var(--line);}
+  #musicArtFallback svg{width:25px; height:25px;}
+  #musicInfo{flex:1; min-width:0;}
+  #musicTitle{font-size:16.5px; font-weight:700; letter-spacing:-.02em; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  #musicArtist{font-size:13px; font-weight:500; color:var(--sub); line-height:1.35; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  #musicProgressWrap{flex:0 1 230px; min-width:120px;}
+  #musicProgress{height:5px; border-radius:99px; background:var(--track); overflow:hidden;}
+  #musicProgress i{display:block; height:100%; width:0; border-radius:99px; background:var(--green);}
+  #musicTimes{display:flex; justify-content:space-between; font-size:11.5px; font-weight:500; color:var(--faint); margin-top:5px; font-variant-numeric:tabular-nums;}
+  #musicStatus{display:flex; align-items:center; gap:8px; flex:0 0 auto; color:var(--sub); font-size:12.5px; font-weight:600; white-space:nowrap;}
+  .eq{display:flex; align-items:flex-end; gap:2.5px; height:15px;}
+  .eq i{display:block; width:3px; border-radius:2px; background:var(--green); height:5px;}
+  #musicCard.playing .eq i{animation:eq-bounce 1s ease-in-out infinite;}
+  #musicCard.playing .eq i:nth-child(2){animation-delay:.22s;}
+  #musicCard.playing .eq i:nth-child(3){animation-delay:.44s;}
+  @keyframes eq-bounce{0%,100%{height:5px;}50%{height:15px;}}
+  #musicConnectBtn{flex:0 0 auto; min-height:38px; padding:8px 17px; font-size:13.5px;}
+
+  /* ---------- sleep mode : black screen, one big dim clock ----------
+     Tap to peek at the dashboard for a few seconds; it fades back on
+     its own. The clock drifts a few pixels each minute so a fixed
+     bright shape never sits on the same pixels all night. */
+  #sleepOverlay{position:fixed; top:0; left:0; right:0; bottom:0; background:#000; z-index:90;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    opacity:0; transition:opacity .7s ease; cursor:pointer;}
+  #sleepOverlay.on{opacity:1;}
+  #sleepOverlay.peek{opacity:0; pointer-events:none;}
+  #sleepClockWrap{padding:24px; transition:transform 1.2s ease;}
+  #sleepDate{font-size:19px; font-weight:600; color:rgba(255,255,255,.34); letter-spacing:-.01em;}
+  #sleepTime{display:flex; align-items:baseline; justify-content:center; gap:14px; line-height:1; margin-top:10px;}
+  #sleepAmpm{font-size:24px; font-weight:600; color:rgba(255,255,255,.34);}
+  #sleepClock{font-size:168px; font-weight:700; letter-spacing:-.05em; line-height:.95;
+    color:rgba(255,255,255,.52); font-variant-numeric:tabular-nums;}
+  #sleepHint{margin-top:26px; font-size:13.5px; font-weight:500; color:rgba(255,255,255,.22); line-height:1.5; word-break:keep-all;}
+  #sleepBtn.active{color:var(--blue);}
+
+  /* settings rows for sleep / spotify */
+  .setting-row{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:11px 0; border-bottom:1px solid var(--line);}
+  .setting-row:last-of-type{border-bottom:0;}
+  .setting-label{font-size:15px; font-weight:600; letter-spacing:-.015em;}
+  .setting-label small{display:block; font-size:12.5px; font-weight:500; color:var(--faint); margin-top:2px; line-height:1.45;}
+  .switch{position:relative; flex:0 0 auto; width:52px; height:32px;}
+  .switch input{position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer;}
+  .switch .track{position:absolute; top:0; left:0; right:0; bottom:0; border-radius:999px; background:var(--track); transition:background .2s ease; pointer-events:none;}
+  .switch .track::after{content:""; position:absolute; top:2px; left:2px; width:28px; height:28px; border-radius:50%; background:#fff; box-shadow:0 2px 7px rgba(0,0,0,.25); transition:transform .2s ease;}
+  .switch input:checked + .track{background:var(--green);}
+  .switch input:checked + .track::after{transform:translateX(20px);}
+  .time-input{font-size:15px; background:var(--fill); border:1px solid transparent; border-radius:10px; padding:8px 10px; min-height:42px; font-variant-numeric:tabular-nums;}
+  .text-input{width:100%; font-size:14.5px; background:var(--fill); border:1px solid transparent; border-radius:12px; padding:11px 13px; min-height:46px; margin-top:8px;}
+  .text-input:focus{outline:none; border-color:var(--blue); background:var(--card);}
+  .mono-input{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px;}
+  .sheet ol{margin:0 0 12px; padding-left:20px; color:var(--sub); font-size:14.5px; line-height:1.65;}
+  .sheet ol b{color:var(--ink);}
+
   /* ---------- modals ---------- */
   .overlay{position:fixed; top:0; left:0; right:0; bottom:0; background:var(--scrim); z-index:50; display:flex; align-items:center; justify-content:center; padding:22px; -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3);}
   .sheet{background-color:var(--card); background-image:var(--card-sheen); border:1px solid var(--line); border-radius:30px; max-width:620px; width:100%; max-height:92vh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:36px 38px 32px; box-shadow:var(--card-edge),0 30px 80px rgba(0,0,0,.32); scrollbar-width:none;}
@@ -365,7 +423,12 @@
   @media (max-width:1100px) and (orientation:landscape){
     body{overflow:hidden;}
     :root{--card-radius:24px;}
-    #dashboard{padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px; gap:14px; grid-template-rows:166px minmax(0,1fr) 88px;}
+    #dashboard{padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px; gap:14px; grid-template-rows:166px minmax(0,1fr) 72px 88px;}
+    #musicCard{padding:10px 17px; gap:13px;}
+    #musicArt,#musicArtFallback{width:50px; height:50px;}
+    #musicTitle{font-size:16px;}
+    #sleepClock{font-size:138px;}
+    #sleepDate{font-size:17px;}
     .card{padding:16px 19px; border-radius:var(--card-radius);}
     #photoCard{padding:0;}
     #members{gap:14px;}
@@ -438,10 +501,16 @@
   /* portrait / phone : stack and scroll */
   @media (max-width:900px), (orientation:portrait) and (max-width:1100px){
     #dashboard{height:auto; min-height:100vh; padding:calc(18px + env(safe-area-inset-top,0px)) 18px 30px; grid-template-columns:1fr; grid-template-rows:none; gap:14px;}
-    #clockCard,#weatherCard,#vacationCard,#photoCard,#members{grid-column:1; grid-row:auto;}
+    #clockCard,#weatherCard,#vacationCard,#photoCard,#musicCard,#members{grid-column:1; grid-row:auto;}
     #clockCard{min-height:158px;}
     #clock{font-size:64px;}
     #photoCard{height:300px;}
+    #musicCard{flex-wrap:wrap; padding:14px 17px;}
+    #musicArtist{white-space:normal;}
+    #musicProgressWrap{flex:1 1 100%; order:4;}
+    #sleepClock{font-size:96px;}
+    #sleepAmpm{font-size:18px;}
+    #sleepDate{font-size:16px;}
     #members{grid-template-columns:1fr; gap:14px;}
     .member-card{gap:13px; padding:10px 16px;}
     .member-name{font-size:16.5px;}
@@ -477,8 +546,9 @@
     .sheet h2{font-size:24px;}
   }
   @media (prefers-reduced-motion:reduce){
-    #photoCard .slide,.progress i,.member-progress i,#toast,.icon-btn,.member-card,.pill-btn,.ghost-btn,.glass-btn,.nav-arrow,#photoBar,.check-circle,#backBtn,#bucketEditBtn,.cal-nav{transition:none;}
+    #photoCard .slide,.progress i,.member-progress i,#toast,.icon-btn,.member-card,.pill-btn,.ghost-btn,.glass-btn,.nav-arrow,#photoBar,.check-circle,#backBtn,#bucketEditBtn,.cal-nav,#sleepOverlay,#sleepClockWrap{transition:none;}
     #photoCard .slide{transform:none;}
+    #musicCard.playing .eq i{animation:none; height:10px;}
     #weatherRefresh.spinning svg{animation:none;}
     .mic-btn.recording::after{animation:none; opacity:0;}
   }
@@ -495,6 +565,7 @@
     </div>
     <div id="clockRow"><span id="ampm"></span><span id="clock">--:--</span><span id="seconds"></span></div>
     <div id="clockTools">
+      <button class="icon-btn" id="sleepBtn" type="button" aria-label="슬립 모드 켜기" aria-pressed="false" title="슬립 모드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
       <button class="icon-btn" id="openSettings" type="button" aria-label="설정 · 데이터 열기" title="설정 · 데이터"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <button class="icon-btn" id="themeBtn" type="button" aria-label="테마: 자동. 눌러서 바꾸기" title="테마: 자동"></button>
     </div>
@@ -570,8 +641,32 @@
     </div>
   </section>
 
+  <section class="card" id="musicCard" aria-label="음악 재생">
+    <img id="musicArt" class="hidden" alt="">
+    <span id="musicArtFallback" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+    <div id="musicInfo">
+      <div id="musicTitle">음악</div>
+      <div id="musicArtist">Spotify를 연결하면 지금 재생 중인 곡이 여기 보여요.</div>
+    </div>
+    <div id="musicProgressWrap" class="hidden">
+      <div id="musicProgress"><i id="musicProgressBar"></i></div>
+      <div id="musicTimes"><span id="musicElapsed">0:00</span><span id="musicDuration">0:00</span></div>
+    </div>
+    <div id="musicStatus" class="hidden"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="musicStatusText"></span></div>
+    <button class="pill-btn" id="musicConnectBtn" type="button">Spotify 연결</button>
+  </section>
+
   <div id="members"></div>
 </main>
+
+<!-- ================= SLEEP MODE ================= -->
+<div id="sleepOverlay" class="hidden" role="button" tabindex="0" aria-label="슬립 모드. 눌러서 잠깐 보기">
+  <div id="sleepClockWrap">
+    <div id="sleepDate"></div>
+    <div id="sleepTime"><span id="sleepAmpm"></span><span id="sleepClock">--:--</span></div>
+    <div id="sleepHint">터치하면 잠깐 밝아져요 · 완전히 끄려면 달 아이콘을 다시 누르세요</div>
+  </div>
+</div>
 
 <!-- ================= BUCKET PAGE ================= -->
 <section id="bucketView" class="hidden" aria-label="버킷리스트">
@@ -640,6 +735,46 @@
     <h2 id="settingsTitle">설정 · 데이터</h2>
     <p>모든 내용은 이 기기 브라우저에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 아래에서 내보내기로 백업해 두세요.</p>
 
+    <h3>슬립 모드</h3>
+    <p>밤에는 화면을 검게 하고 큰 시계만 어둡게 보여줘요. 슬립 화면을 터치하면 잠깐 밝아졌다가 10초 뒤 다시 어두워지고, 시계 위 달 아이콘으로 언제든 켜고 끌 수 있어요.</p>
+    <div class="setting-row">
+      <span class="setting-label">자동으로 켜기<small>아래 시간대가 되면 저절로 슬립 모드가 돼요.</small></span>
+      <label class="switch"><input type="checkbox" id="sleepAuto" aria-label="슬립 모드 자동 켜기"><span class="track"></span></label>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">시작 시간</span>
+      <input class="time-input" id="sleepStart" type="time" value="23:00" aria-label="슬립 모드 시작 시간">
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">종료 시간</span>
+      <input class="time-input" id="sleepEnd" type="time" value="06:00" aria-label="슬립 모드 종료 시간">
+    </div>
+    <div class="btn-row">
+      <button class="ghost-btn" id="sleepNowBtn" type="button">지금 슬립 모드 켜기</button>
+    </div>
+
+    <h3 id="spotifySection">음악 · Spotify 연결</h3>
+    <p id="spotifyStatus">아직 연결되지 않았어요.</p>
+    <ol>
+      <li>아이패드 브라우저에서 <b>developer.spotify.com</b>에 로그인해 앱을 하나 만들어요.</li>
+      <li>앱 설정의 <b>Redirect URI</b>에 아래 주소를 그대로 등록해요.</li>
+      <li>앱의 <b>Client ID</b>를 아래에 붙여넣고 연결하기를 눌러요.</li>
+    </ol>
+    <input class="text-input mono-input" id="spotifyRedirect" type="text" readonly aria-label="Spotify Redirect URI">
+    <div class="btn-row">
+      <button class="ghost-btn" id="spotifyRedirectCopy" type="button">Redirect URI 복사</button>
+    </div>
+    <input class="text-input" id="spotifyClientId" type="text" placeholder="Spotify Client ID" autocomplete="off" spellcheck="false" aria-label="Spotify Client ID">
+    <div class="btn-row">
+      <button class="pill-btn" id="spotifyConnect" type="button">Spotify 연결하기</button>
+      <button class="ghost-btn hidden" id="spotifyDisconnect" type="button">연결 해제</button>
+    </div>
+    <p>Client ID 대신 액세스 토큰을 직접 붙여넣어도 돼요. 다만 토큰은 약 1시간이면 만료돼서, 계속 쓰려면 위 연결 방식을 권해요. 연결 정보는 이 기기에만 저장되고 내보내기 파일에는 포함되지 않아요.</p>
+    <input class="text-input" id="spotifyToken" type="password" placeholder="액세스 토큰 직접 입력" autocomplete="off" spellcheck="false" aria-label="Spotify 액세스 토큰">
+    <div class="btn-row">
+      <button class="ghost-btn" id="spotifyTokenSave" type="button">토큰으로 연결</button>
+    </div>
+
     <h3>가져오기</h3>
     <p>JSON 파일을 고르거나, 아래 칸에 데이터 텍스트를 붙여넣고 적용하세요. 지금 내용은 가져온 내용으로 바뀝니다.</p>
     <div class="btn-row">
@@ -695,6 +830,7 @@
   function blankState(){
     return {
       version:1, started:false, theme:"auto",
+      sleep:{ auto:false, start:"23:00", end:"06:00" },
       members:[blankMember(1),blankMember(2),blankMember(3)],
       shopping:[], photos:[],
       vacation:{ title:"방학", start:"", end:"", days:{} }
@@ -713,6 +849,12 @@
     if(!raw || typeof raw!=="object") return s;
     s.started = !!raw.started;
     if(["auto","light","dark"].indexOf(raw.theme)>=0) s.theme = raw.theme;
+    if(raw.sleep && typeof raw.sleep==="object"){
+      var validTime = function(v){ return typeof v==="string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v); };
+      s.sleep.auto = !!raw.sleep.auto;
+      if(validTime(raw.sleep.start)) s.sleep.start = raw.sleep.start;
+      if(validTime(raw.sleep.end)) s.sleep.end = raw.sleep.end;
+    }
     if(Array.isArray(raw.members)){
       s.members = raw.members.slice(0,3).map(function(m,i){
         m = (m && typeof m==="object") ? m : {};
@@ -746,6 +888,10 @@
     var saved = window.localStorage.getItem(STORE_KEY);
     state = saved ? sanitize(JSON.parse(saved)) : blankState();
   } catch(e){ state = blankState(); }
+
+  /* sleep-mode runtime state (declared early: the clock tick reads it) */
+  var sleepActive = false, sleepManual = false, sleepPeeking = false;
+  var peekTimer = null, sleepFadeTimer = null, autoSleepSuppressed = false;
 
   var toastTimer = null;
   function toast(msg){
@@ -781,7 +927,7 @@
     var dark = state.theme==="dark" || (state.theme==="auto" && darkQuery && darkQuery.matches);
     var bg = dark ? "#000000" : "#f2f2f7";
     var meta = $("themeColor");
-    if(meta) meta.setAttribute("content", bg);
+    if(meta) meta.setAttribute("content", sleepActive ? "#000000" : bg);
     document.documentElement.style.background = bg;
     if(document.body) document.body.style.background = bg;
   }
@@ -806,6 +952,15 @@
     var h12 = h%12; if(h12===0) h12=12;
     $("clock").textContent = h12+":"+pad(now.getMinutes());
     $("seconds").textContent = pad(now.getSeconds());
+    /* sleep clock mirrors the main clock; it drifts a few pixels each
+       minute so nothing bright sits on the same spot all night */
+    $("sleepDate").textContent = (now.getMonth()+1)+"월 "+now.getDate()+"일 "+DOW[now.getDay()];
+    $("sleepAmpm").textContent = h<12 ? "오전" : "오후";
+    $("sleepClock").textContent = h12+":"+pad(now.getMinutes());
+    var driftX = ((now.getMinutes()%5)-2)*4, driftY = ((now.getHours()%3)-1)*5;
+    $("sleepClockWrap").style.transform = "translate("+driftX+"px,"+driftY+"px)";
+    checkSleepSchedule(now);
+    tickMusicProgress();
   }
   tickClock(); setInterval(tickClock, 1000);
 
@@ -1341,7 +1496,7 @@
   });
 
   /* ---------- settings : import / export / reset ---------- */
-  function openSettings(){ $("settingsOverlay").className = "overlay"; }
+  function openSettings(){ syncSettingsControls(); $("settingsOverlay").className = "overlay"; }
   function closeSettings(){ $("settingsOverlay").className = "overlay hidden"; }
   $("openSettings").addEventListener("click", openSettings);
   $("settingsClose").addEventListener("click", closeSettings);
@@ -1437,6 +1592,11 @@
     this.textContent = "모든 데이터 지우기";
     state = blankState();
     try{ window.localStorage.removeItem(STORE_KEY); }catch(e){}
+    try{ window.localStorage.removeItem(SPOTIFY_KEY); }catch(e){}
+    spotify = { clientId:"", accessToken:"", refreshToken:"", expiresAt:0, verifier:"", authState:"" };
+    musicState.mode = "disconnected";
+    musicState.art = "";
+    renderMusic();
     slideIdx = 0;
     renderAll(); closeSettings();
     $("welcomeOverlay").className = "overlay";
@@ -1695,6 +1855,497 @@
     onChange:function(){ renderBucket(); }
   });
 
+  /* ---------- sleep mode ----------
+     Manual: the moon icon in the clock card. Automatic: the time
+     window in settings (default 23:00-06:00, off until enabled).
+     Tapping the black screen peeks at the dashboard for 10 seconds,
+     then it fades back; tapping the moon again during a peek turns
+     sleep off for real (and suppresses auto re-entry until the
+     window ends, so it never fights the user). */
+  function minutesOf(hhmm){
+    var p = String(hhmm||"").split(":");
+    return (+p[0])*60 + (+p[1]||0);
+  }
+  function inSleepWindow(now){
+    var start = minutesOf(state.sleep.start), end = minutesOf(state.sleep.end);
+    if(start === end) return false;
+    var cur = now.getHours()*60 + now.getMinutes();
+    return start < end ? (cur >= start && cur < end) : (cur >= start || cur < end);
+  }
+  function anyOverlayOpen(){
+    return !$("settingsOverlay").className.match(/hidden/)
+      || !$("welcomeOverlay").className.match(/hidden/)
+      || !!(typeof voiceSession !== "undefined" && voiceSession && voiceSession.phase === "recording");
+  }
+  function checkSleepSchedule(now){
+    var inside = inSleepWindow(now);
+    if(!inside) autoSleepSuppressed = false;
+    if(sleepActive && !sleepManual && !inside){ exitSleep(false); return; }
+    if(!sleepActive && state.sleep.auto && inside && !autoSleepSuppressed && !anyOverlayOpen())
+      enterSleep(false);
+  }
+  function enterSleep(manual){
+    sleepActive = true;
+    sleepManual = !!manual;
+    sleepPeeking = false;
+    if(peekTimer){ clearTimeout(peekTimer); peekTimer = null; }
+    if(sleepFadeTimer){ clearTimeout(sleepFadeTimer); sleepFadeTimer = null; }
+    var overlay = $("sleepOverlay");
+    overlay.className = "";
+    void overlay.offsetWidth; /* restart the fade from transparent */
+    overlay.className = "on";
+    var btn = $("sleepBtn");
+    btn.classList.add("active");
+    btn.setAttribute("aria-pressed", "true");
+    btn.setAttribute("aria-label", "슬립 모드 끄기");
+    var meta = $("themeColor");
+    if(meta) meta.setAttribute("content", "#000000");
+    stopSpotifyPolling();
+  }
+  function exitSleep(byUser){
+    if(!sleepActive) return;
+    if(byUser && state.sleep.auto && inSleepWindow(new Date())) autoSleepSuppressed = true;
+    sleepActive = false;
+    sleepManual = false;
+    sleepPeeking = false;
+    if(peekTimer){ clearTimeout(peekTimer); peekTimer = null; }
+    var overlay = $("sleepOverlay");
+    overlay.className = "";
+    if(sleepFadeTimer) clearTimeout(sleepFadeTimer);
+    sleepFadeTimer = setTimeout(function(){
+      sleepFadeTimer = null;
+      if(!sleepActive) overlay.className = "hidden";
+    }, 750);
+    var btn = $("sleepBtn");
+    btn.classList.remove("active");
+    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-label", "슬립 모드 켜기");
+    applyTheme();
+    startSpotifyPolling(true);
+  }
+  function extendPeek(){
+    if(peekTimer) clearTimeout(peekTimer);
+    peekTimer = setTimeout(function(){
+      peekTimer = null;
+      if(sleepActive && sleepPeeking){
+        sleepPeeking = false;
+        $("sleepOverlay").className = "on";
+      }
+    }, 10000);
+  }
+  function peekSleep(){
+    if(!sleepActive) return;
+    sleepPeeking = true;
+    $("sleepOverlay").className = "on peek";
+    extendPeek();
+  }
+  $("sleepBtn").addEventListener("click", function(){
+    if(sleepActive) exitSleep(true);
+    else enterSleep(true);
+  });
+  $("sleepOverlay").addEventListener("click", peekSleep);
+  $("sleepOverlay").addEventListener("keydown", function(ev){
+    if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); peekSleep(); }
+  });
+  /* any tap during a peek buys another 10 seconds of light */
+  document.addEventListener("click", function(){
+    if(sleepActive && sleepPeeking) extendPeek();
+  }, true);
+  $("sleepNowBtn").addEventListener("click", function(){
+    closeSettings();
+    enterSleep(true);
+  });
+  function onSleepSettingChange(){
+    var start = $("sleepStart").value, end = $("sleepEnd").value;
+    state.sleep.auto = $("sleepAuto").checked;
+    if(/^([01]\d|2[0-3]):[0-5]\d$/.test(start)) state.sleep.start = start;
+    if(/^([01]\d|2[0-3]):[0-5]\d$/.test(end)) state.sleep.end = end;
+    autoSleepSuppressed = false;
+    save();
+    checkSleepSchedule(new Date());
+  }
+  $("sleepAuto").addEventListener("change", onSleepSettingChange);
+  $("sleepStart").addEventListener("change", onSleepSettingChange);
+  $("sleepEnd").addEventListener("change", onSleepSettingChange);
+
+  /* ---------- music : Spotify now playing ----------
+     Shell rule: no credentials in code. The user connects on the
+     iPad itself (Authorization Code + PKCE with their own Spotify
+     app Client ID, or a pasted access token). Everything lives in a
+     separate localStorage key, so the export file never carries it. */
+  var SPOTIFY_KEY = "family-dashboard-spotify-v1";
+  var spotify = { clientId:"", accessToken:"", refreshToken:"", expiresAt:0, verifier:"", authState:"" };
+  try {
+    var savedSpotify = JSON.parse(window.localStorage.getItem(SPOTIFY_KEY) || "null");
+    if(savedSpotify && typeof savedSpotify === "object"){
+      ["clientId","accessToken","refreshToken","verifier","authState"].forEach(function(k){
+        if(typeof savedSpotify[k] === "string") spotify[k] = savedSpotify[k];
+      });
+      if(typeof savedSpotify.expiresAt === "number") spotify.expiresAt = savedSpotify.expiresAt;
+    }
+  } catch(e){}
+  function saveSpotify(){
+    try { window.localStorage.setItem(SPOTIFY_KEY, JSON.stringify(spotify)); } catch(e){}
+  }
+  var musicState = {
+    mode: spotify.accessToken ? "loading" : "disconnected",
+    title:"", artist:"", art:"", playing:false,
+    progressMs:0, durationMs:0, fetchedAt:0
+  };
+  var spotifyTimer = null, spotifyRefreshing = false, spotifyRefreshWaiters = [];
+
+  function spotifyRedirectUri(){
+    /* the address Spotify sends the browser back to after sign-in;
+       the user registers this exact value in their Spotify app */
+    return location.origin + location.pathname;
+  }
+  function formatMs(ms){
+    var total = Math.max(0, Math.round(ms/1000));
+    return Math.floor(total/60) + ":" + pad(total%60);
+  }
+  function updateSpotifyStatus(){
+    var el = $("spotifyStatus"), disc = $("spotifyDisconnect");
+    if(!el) return;
+    if(spotify.accessToken){
+      el.textContent = "연결돼 있어요. 지금 재생 중인 곡이 음악 타일에 보여요.";
+      if(disc) disc.className = "ghost-btn";
+    } else {
+      el.textContent = "아직 연결되지 않았어요.";
+      if(disc) disc.className = "ghost-btn hidden";
+    }
+  }
+  function renderMusic(){
+    var card = $("musicCard");
+    card.className = "card" + (musicState.mode === "playing" ? " playing" : "");
+    var showArt = !!musicState.art && (musicState.mode === "playing" || musicState.mode === "paused");
+    var art = $("musicArt");
+    if(showArt){ if(art.getAttribute("src") !== musicState.art) art.src = musicState.art; art.className = ""; }
+    else art.className = "hidden";
+    $("musicArtFallback").className = showArt ? "hidden" : "";
+    $("musicArtFallback").id = "musicArtFallback";
+    var title = $("musicTitle"), artist = $("musicArtist");
+    var connectBtn = $("musicConnectBtn");
+    if(musicState.mode === "disconnected"){
+      title.textContent = "음악";
+      artist.textContent = "Spotify를 연결하면 지금 재생 중인 곡이 여기 보여요.";
+      connectBtn.textContent = "Spotify 연결";
+      connectBtn.className = "pill-btn";
+    } else if(musicState.mode === "error"){
+      title.textContent = "음악";
+      artist.textContent = musicState.artist || "Spotify 연결이 만료됐어요. 다시 연결해 주세요.";
+      connectBtn.textContent = "다시 연결";
+      connectBtn.className = "pill-btn";
+    } else if(musicState.mode === "loading"){
+      title.textContent = "음악";
+      artist.textContent = "지금 재생 중인 곡을 불러오는 중…";
+      connectBtn.className = "pill-btn hidden";
+    } else if(musicState.mode === "none"){
+      title.textContent = "재생 중인 곡이 없어요";
+      artist.textContent = "Spotify에서 음악을 틀면 여기 보여요.";
+      connectBtn.className = "pill-btn hidden";
+    } else {
+      title.textContent = musicState.title;
+      artist.textContent = musicState.artist;
+      connectBtn.className = "pill-btn hidden";
+    }
+    var hasTrack = musicState.mode === "playing" || musicState.mode === "paused";
+    $("musicProgressWrap").className = hasTrack ? "" : "hidden";
+    $("musicStatus").className = hasTrack ? "" : "hidden";
+    $("musicStatus").id = "musicStatus";
+    if(hasTrack){
+      $("musicStatusText").textContent = musicState.mode === "playing" ? "재생 중" : "일시정지";
+      $("musicDuration").textContent = formatMs(musicState.durationMs);
+      tickMusicProgress();
+    }
+    updateSpotifyStatus();
+  }
+  function tickMusicProgress(){
+    if(!musicState || !musicState.durationMs) return;
+    if(musicState.mode !== "playing" && musicState.mode !== "paused") return;
+    var elapsed = musicState.progressMs
+      + (musicState.mode === "playing" ? Date.now() - musicState.fetchedAt : 0);
+    if(elapsed > musicState.durationMs) elapsed = musicState.durationMs;
+    if(elapsed < 0) elapsed = 0;
+    $("musicProgressBar").style.width = (elapsed / musicState.durationMs * 100) + "%";
+    $("musicElapsed").textContent = formatMs(elapsed);
+  }
+  function spotifyRequest(method, url, headers, body, cb){
+    var xhr = new XMLHttpRequest();
+    xhr.open(method, url, true);
+    xhr.timeout = 10000;
+    Object.keys(headers || {}).forEach(function(k){ xhr.setRequestHeader(k, headers[k]); });
+    var finished = false;
+    function done(status, data){
+      if(finished) return;
+      finished = true;
+      cb(status, data);
+    }
+    xhr.onreadystatechange = function(){
+      if(xhr.readyState !== 4) return;
+      var data = null;
+      try { data = xhr.responseText ? JSON.parse(xhr.responseText) : null; } catch(e){}
+      done(xhr.status, data);
+    };
+    xhr.ontimeout = xhr.onerror = function(){ done(0, null); };
+    xhr.send(body || null);
+  }
+  function formEncode(obj){
+    return Object.keys(obj).map(function(k){
+      return encodeURIComponent(k) + "=" + encodeURIComponent(obj[k]);
+    }).join("&");
+  }
+  function refreshSpotifyToken(cb){
+    if(!spotify.refreshToken || !spotify.clientId){ cb(false); return; }
+    spotifyRefreshWaiters.push(cb);
+    if(spotifyRefreshing) return;
+    spotifyRefreshing = true;
+    spotifyRequest("POST", "https://accounts.spotify.com/api/token",
+      { "Content-Type":"application/x-www-form-urlencoded" },
+      formEncode({
+        grant_type:"refresh_token",
+        refresh_token:spotify.refreshToken,
+        client_id:spotify.clientId
+      }),
+      function(status, data){
+        spotifyRefreshing = false;
+        var ok = status >= 200 && status < 300 && data && data.access_token;
+        if(ok){
+          spotify.accessToken = data.access_token;
+          if(data.refresh_token) spotify.refreshToken = data.refresh_token;
+          spotify.expiresAt = Date.now() + (data.expires_in || 3600) * 1000;
+          saveSpotify();
+        }
+        var waiters = spotifyRefreshWaiters;
+        spotifyRefreshWaiters = [];
+        waiters.forEach(function(fn){ fn(!!ok); });
+      });
+  }
+  function fetchNowPlaying(allowRetry){
+    if(!spotify.accessToken){
+      musicState.mode = "disconnected";
+      renderMusic();
+      return;
+    }
+    if(spotify.expiresAt && Date.now() > spotify.expiresAt - 30000 && spotify.refreshToken){
+      refreshSpotifyToken(function(ok){
+        if(ok) fetchNowPlaying(false);
+        else { musicState.mode = "error"; musicState.artist = ""; renderMusic(); }
+      });
+      return;
+    }
+    spotifyRequest("GET", "https://api.spotify.com/v1/me/player/currently-playing",
+      { "Authorization":"Bearer " + spotify.accessToken }, null,
+      function(status, data){
+        if(status === 401 && allowRetry !== false && spotify.refreshToken){
+          refreshSpotifyToken(function(ok){
+            if(ok) fetchNowPlaying(false);
+            else { musicState.mode = "error"; musicState.artist = ""; renderMusic(); }
+          });
+          return;
+        }
+        if(status === 204 || (status === 200 && (!data || !data.item))){
+          musicState.mode = "none";
+          musicState.title = ""; musicState.artist = ""; musicState.art = "";
+          renderMusic();
+          return;
+        }
+        if(status === 200 && data && data.item){
+          var item = data.item;
+          var artists = "";
+          if(item.artists && item.artists.length)
+            artists = item.artists.map(function(a){ return a.name; }).join(", ");
+          else if(item.show && item.show.name) artists = item.show.name;
+          var images = (item.album && item.album.images) || item.images || [];
+          musicState.mode = data.is_playing ? "playing" : "paused";
+          musicState.title = item.name || "제목 없음";
+          musicState.artist = artists + (item.album && item.album.name ? " · " + item.album.name : "");
+          musicState.art = images.length ? (images[1] || images[0]).url : "";
+          musicState.progressMs = data.progress_ms || 0;
+          musicState.durationMs = item.duration_ms || 0;
+          musicState.fetchedAt = Date.now();
+          renderMusic();
+          return;
+        }
+        if(status === 401 || status === 403){
+          musicState.mode = "error";
+          musicState.artist = "";
+          renderMusic();
+          return;
+        }
+        /* network hiccup: keep the last track on screen if there is one */
+        if(musicState.mode === "loading"){
+          musicState.mode = "error";
+          musicState.artist = "Spotify에 연결하지 못했어요. 인터넷을 확인해 주세요.";
+          renderMusic();
+        }
+      });
+  }
+  function startSpotifyPolling(fetchNow){
+    if(spotifyTimer) clearInterval(spotifyTimer);
+    spotifyTimer = setInterval(function(){
+      if(!sleepActive && !document.hidden) fetchNowPlaying(true);
+    }, 15000);
+    if(fetchNow && !sleepActive) fetchNowPlaying(true);
+  }
+  function stopSpotifyPolling(){
+    if(spotifyTimer){ clearInterval(spotifyTimer); spotifyTimer = null; }
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden && !sleepActive) fetchNowPlaying(true);
+  });
+
+  function randomString(len){
+    var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+    var out = "";
+    if(window.crypto && crypto.getRandomValues){
+      var buf = new Uint8Array(len);
+      crypto.getRandomValues(buf);
+      for(var i = 0; i < len; i++) out += chars[buf[i] % chars.length];
+    } else {
+      for(var j = 0; j < len; j++) out += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return out;
+  }
+  function base64Url(buffer){
+    var bytes = new Uint8Array(buffer), binary = "";
+    for(var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  $("spotifyConnect").addEventListener("click", function(){
+    var clientId = $("spotifyClientId").value.trim();
+    if(!clientId){ toast("Client ID를 먼저 붙여넣어 주세요."); return; }
+    if(!(window.crypto && crypto.subtle && crypto.subtle.digest)){
+      toast("이 브라우저에서는 연결 방식을 쓸 수 없어요. 토큰을 직접 입력해 주세요.");
+      return;
+    }
+    spotify.clientId = clientId;
+    spotify.verifier = randomString(64);
+    spotify.authState = randomString(16);
+    saveSpotify();
+    var bytes = [];
+    for(var i = 0; i < spotify.verifier.length; i++) bytes.push(spotify.verifier.charCodeAt(i));
+    crypto.subtle.digest("SHA-256", new Uint8Array(bytes)).then(function(hash){
+      var params = formEncode({
+        client_id: spotify.clientId,
+        response_type: "code",
+        redirect_uri: spotifyRedirectUri(),
+        scope: "user-read-currently-playing",
+        state: spotify.authState,
+        code_challenge_method: "S256",
+        code_challenge: base64Url(hash)
+      });
+      location.href = "https://accounts.spotify.com/authorize?" + params;
+    }, function(){
+      toast("연결을 시작하지 못했어요. 토큰을 직접 입력해 주세요.");
+    });
+  });
+  $("spotifyTokenSave").addEventListener("click", function(){
+    var token = $("spotifyToken").value.trim();
+    if(!token){ toast("토큰을 먼저 붙여넣어 주세요."); return; }
+    spotify.accessToken = token;
+    spotify.refreshToken = "";
+    spotify.expiresAt = Date.now() + 50 * 60 * 1000;
+    saveSpotify();
+    $("spotifyToken").value = "";
+    musicState.mode = "loading";
+    renderMusic();
+    fetchNowPlaying(true);
+    toast("토큰으로 연결했어요.");
+  });
+  $("spotifyDisconnect").addEventListener("click", function(){
+    spotify.accessToken = "";
+    spotify.refreshToken = "";
+    spotify.expiresAt = 0;
+    saveSpotify();
+    musicState.mode = "disconnected";
+    musicState.art = "";
+    renderMusic();
+    toast("Spotify 연결을 해제했어요.");
+  });
+  $("spotifyRedirectCopy").addEventListener("click", function(){
+    var input = $("spotifyRedirect");
+    input.focus(); input.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch(e){}
+    if(!ok && navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(input.value).then(
+        function(){ toast("복사했어요."); },
+        function(){ toast("복사가 안 되면 길게 눌러 직접 복사해 주세요."); }
+      );
+      return;
+    }
+    toast(ok ? "복사했어요." : "복사가 안 되면 길게 눌러 직접 복사해 주세요.");
+  });
+  $("musicConnectBtn").addEventListener("click", function(){
+    openSettings();
+    var sheet = $("settingsOverlay").querySelector(".sheet");
+    var section = $("spotifySection");
+    if(sheet && section)
+      sheet.scrollTop += section.getBoundingClientRect().top - sheet.getBoundingClientRect().top - 18;
+  });
+  /* returning from Spotify's authorize page: ?code=... (or ?error=...) */
+  function handleSpotifyCallback(){
+    var query = {};
+    location.search.replace(/^\?/, "").split("&").forEach(function(pair){
+      if(!pair) return;
+      var idx = pair.indexOf("=");
+      var k = idx >= 0 ? pair.slice(0, idx) : pair;
+      var v = idx >= 0 ? pair.slice(idx + 1) : "";
+      try { query[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, " ")); }
+      catch(e){ query[k] = v; }
+    });
+    if(!query.code && !query.error) return;
+    if(window.history && history.replaceState)
+      history.replaceState(null, "", location.pathname);
+    if(query.error){
+      toast("Spotify 연결이 취소됐어요.");
+      return;
+    }
+    if(!spotify.clientId || !spotify.verifier
+       || (spotify.authState && query.state !== spotify.authState)){
+      toast("연결 정보가 맞지 않아요. 설정에서 다시 연결해 주세요.");
+      return;
+    }
+    musicState.mode = "loading";
+    renderMusic();
+    spotifyRequest("POST", "https://accounts.spotify.com/api/token",
+      { "Content-Type":"application/x-www-form-urlencoded" },
+      formEncode({
+        grant_type: "authorization_code",
+        code: query.code,
+        redirect_uri: spotifyRedirectUri(),
+        client_id: spotify.clientId,
+        code_verifier: spotify.verifier
+      }),
+      function(status, data){
+        spotify.verifier = "";
+        spotify.authState = "";
+        if(status >= 200 && status < 300 && data && data.access_token){
+          spotify.accessToken = data.access_token;
+          spotify.refreshToken = data.refresh_token || "";
+          spotify.expiresAt = Date.now() + (data.expires_in || 3600) * 1000;
+          saveSpotify();
+          toast("Spotify에 연결됐어요.");
+          fetchNowPlaying(true);
+        } else {
+          saveSpotify();
+          musicState.mode = "error";
+          musicState.artist = "";
+          renderMusic();
+          toast("Spotify 연결에 실패했어요. Redirect URI와 Client ID를 확인해 주세요.");
+        }
+      });
+  }
+  function syncSettingsControls(){
+    $("sleepAuto").checked = !!state.sleep.auto;
+    $("sleepStart").value = state.sleep.start;
+    $("sleepEnd").value = state.sleep.end;
+    $("spotifyRedirect").value = spotifyRedirectUri();
+    if(document.activeElement !== $("spotifyClientId"))
+      $("spotifyClientId").value = spotify.clientId || "";
+    updateSpotifyStatus();
+  }
+
   /* ---------- boot ---------- */
   function renderAll(){
     applyTheme();
@@ -1704,7 +2355,11 @@
     if(!$("bucketView").className.match(/hidden/)) renderBucket();
   }
   renderAll();
+  renderMusic();
+  handleSpotifyCallback();
+  startSpotifyPolling(true);
   if(!state.started) $("welcomeOverlay").className = "overlay";
+  checkSleepSchedule(new Date());
 })();
 </script>
 </body>
