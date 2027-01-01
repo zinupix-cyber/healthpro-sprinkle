@@ -341,33 +341,22 @@
   #bucketVoiceBar{margin-top:12px;}
   #bucketMicBtn{right:18px; bottom:25px; z-index:3;}
 
-  /* ---------- sleep mode : StandBy-style night clock ----------
-     Pure black, one huge moonlit clock, date + weather on a single
-     quiet line, a hairline for the passing minute. A dim indigo glow
-     breathes behind the numerals and the whole block glides a few
-     pixels each minute, so nothing bright sits on the same pixels
-     all night. Tap to peek at the dashboard; it fades back alone. */
+  /* ---------- sleep mode : minimal night clock ----------
+     Pure black, three centred lines only: 오전/오후, the time,
+     then date and weekday. Nothing else. The whole block glides
+     a few pixels each minute so nothing bright sits on the same
+     pixels all night. Tap to peek at the dashboard; it fades
+     back alone. */
   #sleepOverlay{position:fixed; top:0; left:0; right:0; bottom:0; background:#000; z-index:90;
     display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden;
     opacity:0; transition:opacity .9s ease; cursor:pointer;}
   #sleepOverlay.on{opacity:1;}
   #sleepOverlay.peek{opacity:0; pointer-events:none;}
-  /* ambient glow: two dim pools of light, slowly drifting against
-     the clock's own drift so the screen never looks frozen */
-  #sleepGlow{position:absolute; top:-25%; left:-25%; right:-25%; bottom:-25%; pointer-events:none;
-    background:
-      radial-gradient(ellipse 46% 34% at 50% 46%, rgba(92,110,205,.20), rgba(92,110,205,0) 70%),
-      radial-gradient(ellipse 34% 26% at 78% 82%, rgba(124,92,205,.10), rgba(124,92,205,0) 70%),
-      radial-gradient(ellipse 30% 22% at 18% 14%, rgba(70,120,205,.08), rgba(70,120,205,0) 70%);
-    animation:sleep-glow 52s ease-in-out infinite alternate;}
-  @keyframes sleep-glow{
-    from{transform:translate3d(-1.6%,-1%,0) scale(1); opacity:.82;}
-    to{transform:translate3d(1.6%,1.2%,0) scale(1.06); opacity:1;}
-  }
-  #sleepClockWrap{position:relative; padding:24px; transition:transform 9s ease-in-out;}
-  #sleepTime{display:flex; align-items:flex-start; justify-content:center; gap:16px; line-height:1;}
-  #sleepAmpm{font-size:25px; font-weight:600; letter-spacing:.02em; color:rgba(147,165,221,.78);
-    padding-top:34px;}
+  #sleepClockWrap{position:relative; padding:24px; display:flex; flex-direction:column;
+    align-items:center; transition:transform 9s ease-in-out;}
+  #sleepAmpm{font-size:24px; font-weight:600; letter-spacing:.42em; padding-left:.42em;
+    color:rgba(147,165,221,.72); line-height:1;}
+  #sleepTime{line-height:1; margin-top:22px;}
   #sleepClock{font-size:258px; font-weight:700; letter-spacing:-.045em; line-height:.96;
     font-variant-numeric:tabular-nums; color:#dfe6f7;
     background:linear-gradient(180deg,#f4f7ff 0%,#ccd6f2 52%,#8d9cc9 100%);
@@ -376,33 +365,13 @@
   #sleepColon{color:#93a5dd; -webkit-text-fill-color:#93a5dd;
     animation:sleep-colon 2.4s ease-in-out infinite;}
   @keyframes sleep-colon{0%,100%{opacity:.38;}50%{opacity:.95;}}
-  /* date and weather share one line under the clock */
-  #sleepMeta{margin-top:26px; font-size:20px; font-weight:550; letter-spacing:-.01em;
-    color:rgba(235,240,255,.44); font-variant-numeric:tabular-nums; white-space:nowrap;}
-  #sleepMetaDot{margin:0 10px; color:rgba(147,165,221,.5);}
-  #sleepWeather{color:rgba(235,240,255,.62);}
-  #sleepMeta:not(.has-weather) #sleepMetaDot,
-  #sleepMeta:not(.has-weather) #sleepWeather{display:none;}
-  /* hairline that fills as the minute passes */
-  #sleepMinuteBar{width:230px; height:3px; border-radius:99px; margin:30px auto 0;
-    background:rgba(255,255,255,.09); overflow:hidden;}
-  #sleepMinuteFill{display:block; height:100%; width:0; border-radius:99px;
-    background:linear-gradient(90deg,rgba(147,165,221,.45),rgba(190,203,245,.9));}
-  #sleepHint{margin-top:34px; font-size:13px; font-weight:500; letter-spacing:.01em;
-    color:rgba(235,240,255,.34); line-height:1.5; word-break:keep-all;}
-  /* entrance: contents rise in a soft stagger; the hint then
-     settles back so the night screen stays almost empty */
-  #sleepOverlay.on #sleepTime{animation:sleep-rise 1.15s cubic-bezier(.22,1,.36,1) both;}
-  #sleepOverlay.on #sleepMeta{animation:sleep-rise 1.15s cubic-bezier(.22,1,.36,1) .14s both;}
-  #sleepOverlay.on #sleepMinuteBar{animation:sleep-rise 1.15s cubic-bezier(.22,1,.36,1) .26s both;}
-  #sleepOverlay.on #sleepHint{animation:sleep-hint 10s ease .5s both;}
+  #sleepDate{margin-top:30px; font-size:21px; font-weight:550; letter-spacing:.01em;
+    color:rgba(235,240,255,.46); font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1.3;}
+  /* entrance: the three lines rise in a soft stagger */
+  #sleepOverlay.on #sleepAmpm{animation:sleep-rise 1.15s cubic-bezier(.22,1,.36,1) both;}
+  #sleepOverlay.on #sleepTime{animation:sleep-rise 1.15s cubic-bezier(.22,1,.36,1) .12s both;}
+  #sleepOverlay.on #sleepDate{animation:sleep-rise 1.15s cubic-bezier(.22,1,.36,1) .24s both;}
   @keyframes sleep-rise{from{opacity:0; transform:translateY(16px);}to{opacity:1; transform:translateY(0);}}
-  @keyframes sleep-hint{
-    0%{opacity:0; transform:translateY(8px);}
-    10%{opacity:1; transform:translateY(0);}
-    72%{opacity:1;}
-    100%{opacity:.34; transform:translateY(0);}
-  }
   #sleepBtn.active{color:var(--blue);}
 
   /* settings rows for sleep mode */
@@ -444,10 +413,9 @@
     :root{--card-radius:24px;}
     #dashboard{padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px; gap:14px; grid-template-rows:166px minmax(0,1fr) 88px;}
     #sleepClock{font-size:222px;}
-    #sleepAmpm{font-size:22px; padding-top:29px;}
-    #sleepMeta{font-size:18px; margin-top:21px;}
-    #sleepMinuteBar{margin-top:25px;}
-    #sleepHint{margin-top:28px;}
+    #sleepAmpm{font-size:21px;}
+    #sleepTime{margin-top:18px;}
+    #sleepDate{font-size:19px; margin-top:25px;}
     .card{padding:16px 19px; border-radius:var(--card-radius);}
     #photoCard{padding:0;}
     #members{gap:14px;}
@@ -525,11 +493,9 @@
     #clock{font-size:64px;}
     #photoCard{height:378px;}
     #sleepClock{font-size:112px;}
-    #sleepTime{gap:10px;}
-    #sleepAmpm{font-size:16px; padding-top:15px;}
-    #sleepMeta{font-size:15px; margin-top:18px; white-space:normal; line-height:1.5; padding:0 8px;}
-    #sleepMinuteBar{width:180px; margin-top:22px;}
-    #sleepHint{margin-top:26px; padding:0 18px;}
+    #sleepAmpm{font-size:15px;}
+    #sleepTime{margin-top:14px;}
+    #sleepDate{font-size:15px; margin-top:20px;}
     #members{grid-template-columns:1fr; gap:14px;}
     .member-card{gap:13px; padding:10px 16px;}
     .member-name{font-size:16.5px;}
@@ -568,9 +534,9 @@
     #photoCard .slide,.progress i,.member-progress i,#toast,.icon-btn,.member-card,.pill-btn,.ghost-btn,.glass-btn,.nav-arrow,#photoBar,.check-circle,#backBtn,#bucketEditBtn,.cal-nav,#sleepOverlay,#sleepClockWrap{transition:none;}
     #photoCard .slide{transform:none;}
     #weatherRefresh.spinning svg{animation:none;}
-    #sleepGlow,#sleepColon{animation:none;}
-    #sleepOverlay.on #sleepTime,#sleepOverlay.on #sleepMeta,
-    #sleepOverlay.on #sleepMinuteBar,#sleepOverlay.on #sleepHint{animation:none;}
+    #sleepColon{animation:none;}
+    #sleepOverlay.on #sleepAmpm,#sleepOverlay.on #sleepTime,
+    #sleepOverlay.on #sleepDate{animation:none;}
     .mic-btn.recording::after{animation:none; opacity:0;}
   }
 </style>
@@ -667,12 +633,10 @@
 
 <!-- ================= SLEEP MODE ================= -->
 <div id="sleepOverlay" class="hidden" role="button" tabindex="0" aria-label="슬립 모드. 눌러서 잠깐 보기">
-  <div id="sleepGlow" aria-hidden="true"></div>
   <div id="sleepClockWrap">
-    <div id="sleepTime"><span id="sleepAmpm"></span><span id="sleepClock"><span id="sleepHour">--</span><span id="sleepColon" aria-hidden="true">:</span><span id="sleepMinute">--</span></span></div>
-    <div id="sleepMeta"><span id="sleepDate"></span><span id="sleepMetaDot" aria-hidden="true">·</span><span id="sleepWeather"></span></div>
-    <div id="sleepMinuteBar" aria-hidden="true"><i id="sleepMinuteFill"></i></div>
-    <div id="sleepHint">터치하면 잠깐 밝아져요 · 완전히 끄려면 달 아이콘을 다시 누르세요</div>
+    <div id="sleepAmpm"></div>
+    <div id="sleepTime"><span id="sleepClock"><span id="sleepHour">--</span><span id="sleepColon" aria-hidden="true">:</span><span id="sleepMinute">--</span></span></div>
+    <div id="sleepDate"></div>
   </div>
 </div>
 
@@ -744,7 +708,7 @@
     <p>모든 내용은 이 기기 브라우저에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 아래에서 내보내기로 백업해 두세요.</p>
 
     <h3>슬립 모드</h3>
-    <p>밤에는 검은 화면에 큰 시계와 날짜·날씨만 은은하게 보여줘요. 슬립 화면을 터치하면 잠깐 밝아졌다가 10초 뒤 다시 어두워지고, 시계 위 달 아이콘으로 언제든 켜고 끌 수 있어요.</p>
+    <p>밤에는 검은 화면에 오전/오후, 큰 시계, 날짜·요일만 은은하게 보여줘요. 슬립 화면을 터치하면 잠깐 밝아졌다가 10초 뒤 다시 어두워지고, 시계 위 달 아이콘으로 언제든 켜고 끌 수 있어요.</p>
     <div class="setting-row">
       <span class="setting-label">자동으로 켜기<small>아래 시간대가 되면 저절로 슬립 모드가 돼요.</small></span>
       <label class="switch"><input type="checkbox" id="sleepAuto" aria-label="슬립 모드 자동 켜기"><span class="track"></span></label>
@@ -927,7 +891,6 @@
   });
 
   /* ---------- clock ---------- */
-  var sleepWeatherText = ""; /* filled by loadWeather, shown on the sleep screen */
   var DOW = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
   function tickClock(){
     var now = new Date(), h = now.getHours();
@@ -939,19 +902,14 @@
     var h12 = h%12; if(h12===0) h12=12;
     $("clock").textContent = h12+":"+pad(now.getMinutes());
     $("seconds").textContent = pad(now.getSeconds());
-    /* sleep screen mirrors the main clock: date and weather share
-       one line, a hairline fills through the minute, and the whole
+    /* sleep screen: 오전/오후, time, date and weekday only. The
        block glides on a slow ellipse (a few pixels a minute, eased
        over seconds) so nothing bright sits still all night */
-    $("sleepDate").textContent = (now.getMonth()+1)+"월 "+now.getDate()+"일 "+DOW[now.getDay()];
-    $("sleepWeather").textContent = sleepWeatherText;
-    $("sleepMeta").className = sleepWeatherText ? "has-weather" : "";
     $("sleepAmpm").textContent = h<12 ? "오전" : "오후";
     $("sleepHour").textContent = h12;
     $("sleepMinute").textContent = pad(now.getMinutes());
-    var minuteFill = $("sleepMinuteFill"), sec = now.getSeconds();
-    minuteFill.style.transition = sec === 0 ? "none" : "width 1s linear";
-    minuteFill.style.width = (sec/60*100)+"%";
+    $("sleepDate").textContent = (now.getMonth()+1)+"월 "+now.getDate()+"일 "+DOW[now.getDay()];
+    var sec = now.getSeconds();
     var driftAngle = (now.getMinutes() + sec/60)/60 * Math.PI * 2;
     var driftX = Math.sin(driftAngle)*11, driftY = Math.cos(driftAngle)*8;
     $("sleepClockWrap").style.transform =
@@ -1009,9 +967,6 @@
           $("wHumidity").textContent = Math.round(cur.relative_humidity_2m)+"%";
           var rain = daily.precipitation_probability_max && daily.precipitation_probability_max[0];
           $("wRain").textContent = (rain==null ? "-" : Math.round(rain)+"%");
-          sleepWeatherText = info[0]+" "+Math.round(cur.temperature_2m)+"°"
-            +" · 최고 "+Math.round(daily.temperature_2m_max[0])+"°"
-            +" 최저 "+Math.round(daily.temperature_2m_min[0])+"°";
           return;
         }catch(e){}
       }
