@@ -358,13 +358,13 @@
   #sleepClockWrap{position:relative; line-height:0; transition:transform 9s ease-in-out;}
   #sleepFace{display:block; width:98vmin; height:98vmin;}
   .sleep-num{font-family:-apple-system,"SF Pro Display","Helvetica Neue","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-    font-size:540px; font-weight:500; letter-spacing:-.045em; fill:#6c6c70;}
+    font-size:540px; font-weight:500; letter-spacing:-.045em; fill:#3a3a3c;}
   #sleepDate{font-family:-apple-system,"SF Pro Display","Helvetica Neue","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
     font-size:46px; font-weight:700; letter-spacing:.04em; fill:#8e8e93;}
-  /* hour and minute hands share one weight and rounded caps, like the
-     reference face; length alone tells them apart */
-  #sleepHourHand,#sleepMinuteHand{stroke:#fff; stroke-width:33; stroke-linecap:round;}
-  #sleepSecondHand{stroke:rgba(255,255,255,.78); stroke-width:5; stroke-linecap:round;}
+  /* hour and minute hands share one slim weight and rounded caps;
+     length alone tells them apart */
+  #sleepHourHand,#sleepMinuteHand{stroke:#f5f5f7; stroke-width:17; stroke-linecap:round;}
+  #sleepSecondHand{stroke:rgba(255,255,255,.72); stroke-width:3; stroke-linecap:round;}
   /* entrance: the face settles in with a soft scale */
   #sleepOverlay.on #sleepFace{animation:sleep-in 1.15s cubic-bezier(.22,1,.36,1) both;}
   @keyframes sleep-in{from{opacity:0; transform:scale(.965);}to{opacity:1; transform:scale(1);}}
@@ -630,8 +630,8 @@
       <line id="sleepHourHand" x1="500" y1="532" x2="500" y2="258"/>
       <line id="sleepMinuteHand" x1="500" y1="532" x2="500" y2="124"/>
       <line id="sleepSecondHand" x1="500" y1="592" x2="500" y2="86"/>
-      <circle cx="500" cy="500" r="20" fill="#000" stroke="#fff" stroke-width="6.5"/>
-      <circle cx="500" cy="500" r="6" fill="#aeaeb2"/>
+      <circle cx="500" cy="500" r="13" fill="#000" stroke="#f5f5f7" stroke-width="4.5"/>
+      <circle cx="500" cy="500" r="4" fill="#aeaeb2"/>
     </svg>
   </div>
 </div>
