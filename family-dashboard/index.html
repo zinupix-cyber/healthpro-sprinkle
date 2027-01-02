@@ -327,8 +327,7 @@
 
   /* right : checklist */
   #bucketCard{min-height:0; display:flex; flex-direction:column; padding:22px 26px 20px;}
-  #bucketCardHead{display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding-bottom:10px; border-bottom:1px solid var(--line);}
-  #bucketCardHead h2{margin:0; font-size:21px; font-weight:700; letter-spacing:-.025em;}
+  #bucketCardHead{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:12px; border-bottom:1px solid var(--line);}
   #bucketListCount{font-size:13.5px; font-weight:600; color:var(--sub); white-space:nowrap; font-variant-numeric:tabular-nums;}
   #bucketList{margin-top:2px;}
   #bucketList .check-row{padding:13px 0;}
@@ -340,6 +339,71 @@
      bar stops short of it. */
   #bucketVoiceBar{margin-top:12px;}
   #bucketMicBtn{right:18px; bottom:25px; z-index:3;}
+
+  /* right card tabs : 체크리스트 / 생활계획표 segmented control */
+  .seg-tabs{display:flex; background:var(--fill); border-radius:999px; padding:3px; gap:2px;}
+  .seg-tab{font-size:14.5px; font-weight:600; letter-spacing:-.01em; color:var(--sub);
+    border-radius:999px; padding:7px 18px; min-height:36px; white-space:nowrap;
+    transition:background .18s ease,color .18s ease,box-shadow .18s ease;}
+  .seg-tab[aria-selected="true"]{background:var(--card); color:var(--ink);
+    box-shadow:0 2px 8px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.6);}
+  .seg-tab:active{opacity:.75;}
+
+  /* 생활계획표 : 24-hour strip on top, editable rows under it.
+     The segment containing the current time is highlighted and
+     carries a 지금 pill; a red marker on the strip shows now. */
+  #scheduleView{flex:1; min-height:0; display:flex; flex-direction:column;}
+  #dayBarWrap{padding:16px 2px 2px; flex:0 0 auto;}
+  #dayBar{position:relative; height:34px; border-radius:12px; background:var(--fill); overflow:hidden;}
+  .day-seg{position:absolute; top:0; bottom:0; box-shadow:inset -2px 0 0 var(--card);}
+  .day-seg.now-seg{filter:saturate(1.25) brightness(1.06);}
+  #nowMarker{position:absolute; top:0; bottom:0; width:2.5px; margin-left:-1.25px;
+    background:var(--red); border-radius:2px; z-index:2;}
+  #nowMarker::after{content:""; position:absolute; top:-1px; left:50%; width:9px; height:9px;
+    margin-left:-4.5px; border-radius:50%; background:var(--red);
+    box-shadow:0 0 0 2.5px var(--card);}
+  #dayBarHours{position:relative; height:18px; margin-top:5px;}
+  #dayBarHours span{position:absolute; transform:translateX(-50%); font-size:11px; font-weight:600;
+    color:var(--faint); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  #dayBarHours span:first-child{transform:none;}
+  #dayBarHours span:last-child{transform:translateX(-100%);}
+  #scheduleList{overflow-y:auto; -webkit-overflow-scrolling:touch; margin:4px -4px 0;
+    padding:0 4px 6px; flex:1; min-height:0; scrollbar-width:none;}
+  #scheduleList::-webkit-scrollbar{width:0; height:0;}
+  .sched-row{display:flex; align-items:center; gap:13px; width:100%; text-align:left;
+    padding:13px 14px; border-radius:18px; transition:background .18s ease;}
+  .sched-row:active{background:var(--fill);}
+  .sched-row.now{background:var(--blue-soft);}
+  .sched-dot{flex:0 0 11px; width:11px; height:11px; border-radius:50%;}
+  .sched-time{flex:0 0 auto; min-width:118px;}
+  .sched-range{display:block; font-size:15.5px; font-weight:650; letter-spacing:-.01em;
+    font-variant-numeric:tabular-nums; line-height:1.3; white-space:nowrap;}
+  .sched-dur{display:block; font-size:12.5px; font-weight:500; color:var(--sub);
+    margin-top:2px; line-height:1.3; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .sched-label{flex:1; min-width:0; font-size:17px; font-weight:550; letter-spacing:-.015em;
+    line-height:1.35; word-break:break-word;}
+  .sched-row.now .sched-label{font-weight:700;}
+  .now-pill{flex:0 0 auto; background:var(--blue); color:#fff; font-size:12px; font-weight:700;
+    letter-spacing:-.01em; border-radius:999px; padding:4px 11px; line-height:1.3; white-space:nowrap;}
+  .sched-chev{flex:0 0 auto; color:var(--faint); font-size:19px; font-weight:300; line-height:1;}
+  .sched-form{background:var(--fill); border-radius:18px; padding:15px 16px; margin:6px 0;}
+  .sched-form .time-row{display:flex; align-items:center; gap:9px;}
+  .sched-form .time-row span{color:var(--faint); font-weight:600;}
+  .sched-form input[type="time"]{flex:1; min-width:0; font-size:16px; font-weight:600;
+    background:var(--card); border:1px solid var(--line); border-radius:11px;
+    padding:9px 11px; min-height:46px; font-variant-numeric:tabular-nums;}
+  .sched-form input[type="text"]{width:100%; font-size:16.5px; font-weight:550; margin-top:10px;
+    background:var(--card); border:1px solid var(--line); border-radius:11px;
+    padding:10px 13px; min-height:48px;}
+  .sched-form input:focus{outline:none; border-color:var(--blue);}
+  .sched-form .btn-row{margin-top:13px; align-items:center;}
+  .sched-form .btn-row .pill-btn,.sched-form .btn-row .ghost-btn{min-height:44px; padding:9px 17px; font-size:14.5px;}
+  .sched-form .del-text-btn{color:var(--red); font-size:14.5px; font-weight:600;
+    min-height:44px; padding:9px 10px; margin-right:auto; white-space:nowrap;}
+  #scheduleAddBtn{flex:0 0 auto; width:100%; color:var(--blue); font-size:15.5px; font-weight:650;
+    letter-spacing:-.01em; min-height:48px; margin-top:8px; border-radius:16px;
+    background:var(--blue-soft); transition:opacity .15s ease,transform .15s ease;}
+  #scheduleAddBtn:active{opacity:.75; transform:scale(.99);}
 
   /* ---------- sleep mode : minimal night clock ----------
      Pure black, three centred lines only: 오전/오후, the time,
@@ -490,6 +554,13 @@
     #bucketList .check-row{padding:11px 0;}
     #bucketList .check-text{font-size:16px;}
     #bucketMicBtn{right:14px; bottom:19px;}
+    .seg-tab{font-size:14px; padding:6px 15px; min-height:34px;}
+    #dayBarWrap{padding-top:13px;}
+    #dayBar{height:30px;}
+    .sched-row{padding:11px 13px;}
+    .sched-label{font-size:16px;}
+    .sched-range{font-size:15px;}
+    #scheduleAddBtn{min-height:44px; margin-top:6px;}
   }
 
   /* portrait / phone : stack and scroll */
@@ -534,6 +605,12 @@
     #bucketCard{padding:16px 18px 14px;}
     #bucketMicBtn{right:10px; bottom:19px;}
     #bucketList .check-text{font-size:15.5px;}
+    .seg-tab{font-size:13.5px; padding:6px 13px;}
+    #bucketListCount{font-size:12.5px;}
+    .sched-row{gap:10px; padding:12px 10px;}
+    .sched-time{min-width:104px;}
+    .sched-range{font-size:14.5px;}
+    .sched-label{font-size:15.5px;}
     .sheet{padding:29px 24px 25px; border-radius:26px;}
     .sheet h2{font-size:24px;}
   }
@@ -679,10 +756,21 @@
     </div>
     <div class="card" id="bucketCard" aria-label="체크리스트">
       <div id="bucketCardHead">
-        <h2>체크리스트</h2>
+        <div class="seg-tabs" role="tablist" aria-label="체크리스트와 생활계획표 전환">
+          <button class="seg-tab" id="tabChecklist" type="button" role="tab" aria-selected="true">체크리스트</button>
+          <button class="seg-tab" id="tabSchedule" type="button" role="tab" aria-selected="false">생활계획표</button>
+        </div>
         <span id="bucketListCount"></span>
       </div>
       <div class="check-list" id="bucketList"></div>
+      <div id="scheduleView" class="hidden">
+        <div id="dayBarWrap">
+          <div id="dayBar" aria-hidden="true"></div>
+          <div id="dayBarHours" aria-hidden="true"><span style="left:0">0시</span><span style="left:25%">6시</span><span style="left:50%">12시</span><span style="left:75%">18시</span><span style="left:100%">24시</span></div>
+        </div>
+        <div id="scheduleList"></div>
+        <button id="scheduleAddBtn" type="button">+ 구간 추가</button>
+      </div>
       <div class="voice-bar hidden" id="bucketVoiceBar">
         <p class="voice-text" id="bucketVoiceText" aria-live="polite"></p>
         <div class="voice-actions hidden" id="bucketVoiceActions">
@@ -783,7 +871,24 @@
   function parseKey(k){ var p=String(k||"").split("-"); if(p.length!==3) return null; var d=new Date(+p[0],+p[1]-1,+p[2]); return isNaN(d.getTime())?null:d; }
 
   /* ---------- state ---------- */
-  function blankMember(n){ return { id:uid(), name:"멤버 "+n, motto:"", photo:"", items:[] }; }
+  /* Daily timetable (생활계획표) per member: [{start,end,label}] with
+     24h "HH:MM" times; a segment whose end is earlier than its start
+     crosses midnight. Only the first member starts with a default
+     day; the rest start empty and fill their own in. No personal
+     names in code — members are whoever the device data says. */
+  function defaultSchedule(){
+    return [
+      { id:uid(), start:"22:00", end:"06:00", label:"수면" },
+      { id:uid(), start:"06:00", end:"06:40", label:"출근 준비" },
+      { id:uid(), start:"06:40", end:"07:25", label:"출근" },
+      { id:uid(), start:"07:25", end:"18:30", label:"회사일" },
+      { id:uid(), start:"18:30", end:"22:00", label:"휴식" }
+    ];
+  }
+  function blankMember(n){
+    return { id:uid(), name:"멤버 "+n, motto:"", photo:"", items:[],
+             schedule:(n===1 ? defaultSchedule() : []) };
+  }
   function blankState(){
     return {
       version:1, started:false, theme:"auto",
@@ -792,6 +897,22 @@
       shopping:[], photos:[],
       vacation:{ title:"방학", start:"", end:"", days:{} }
     };
+  }
+  function validHHMM(v){ return typeof v==="string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v); }
+  function cleanSchedule(arr, memberIdx){
+    /* Missing field (older saved/imported data): first member gets
+       the default day, others start empty. An explicitly saved
+       empty array stays empty — deleting every segment sticks. */
+    if(!Array.isArray(arr)) return memberIdx===0 ? defaultSchedule() : [];
+    return arr.filter(function(s){
+        return s && validHHMM(s.start) && validHHMM(s.end) && s.start!==s.end
+          && typeof s.label==="string" && s.label.trim();
+      })
+      .slice(0,24)
+      .map(function(s){
+        return { id:s.id||uid(), start:s.start, end:s.end,
+                 label:s.label.trim().slice(0,40) };
+      });
   }
   function cleanItems(arr){
     if(!Array.isArray(arr)) return [];
@@ -820,7 +941,8 @@
           name:(typeof m.name==="string" && m.name.trim()) ? m.name.trim().slice(0,20) : "멤버 "+(i+1),
           motto:typeof m.motto==="string" ? m.motto.slice(0,60) : "",
           photo:cleanPhoto(m.photo),
-          items:cleanItems(m.items)
+          items:cleanItems(m.items),
+          schedule:cleanSchedule(m.schedule, i)
         };
       });
       while(s.members.length<3) s.members.push(blankMember(s.members.length+1));
@@ -1065,6 +1187,10 @@
   /* ---------- bucket page ---------- */
   var bucketIdx = 0;
   var bucketEditing = false;
+  /* right card tab: "checklist" | "schedule" — kept while moving
+     between members so the two views can be flipped back and forth */
+  var bucketTab = "checklist";
+  var scheduleEditingId = null; /* segment id, "new", or null */
   /* Profile view vs edit: normally only photo, name, slogan, count and
      progress show. Edit mode (편집, under the slogan) swaps the
      name/slogan text for inputs and reveals photo change; 완료
@@ -1094,9 +1220,11 @@
   });
   function openBucket(idx){
     bucketIdx = idx;
+    scheduleEditingId = null;
     setBucketEditing(false);
     $("dashboard").className = "hidden";
     $("bucketView").className = "";
+    applyBucketTab();
     renderBucket();
     window.scrollTo(0,0);
   }
@@ -1120,10 +1248,267 @@
     $("bucketCount").textContent = st.total
       ? st.done+" / "+st.total+" 완료"
       : "아직 항목이 없어요.";
-    $("bucketListCount").textContent = st.total ? st.done+" / "+st.total+" 완료" : "항목 없음";
     $("bucketProgressBar").style.width = st.pct+"%";
     renderChecklist($("bucketList"), m.items, "버킷리스트가 비어 있어요.", function(){ renderBucket(); });
+    if(bucketTab==="schedule"){
+      var nowSeg = currentSegment(m);
+      $("bucketListCount").textContent = nowSeg
+        ? "지금 · "+nowSeg.label
+        : (m.schedule.length ? m.schedule.length+"개 구간" : "구간 없음");
+      renderSchedule();
+    } else {
+      $("bucketListCount").textContent = st.total ? st.done+" / "+st.total+" 완료" : "항목 없음";
+    }
   }
+
+  /* ---------- 생활계획표 (daily timetable) ----------
+     Segments live on the member (state.members[i].schedule) and
+     save to localStorage with everything else, so export/import
+     and reset cover them too. Rows sort by start time; a segment
+     ending earlier than it starts crosses midnight (e.g. sleep).
+     Tap a row to edit its times/label or delete it; 구간 추가
+     appends a new one. The segment containing the current time
+     is highlighted, with a marker on the 24-hour strip. */
+  var SCHED_COLORS = ["#0a84ff","#30d158","#ff9f0a","#bf5af2",
+                      "#ff375f","#64d2ff","#ffd60a","#ac8e68"];
+  function schedMinutes(hhmm){
+    var p = String(hhmm||"0:0").split(":");
+    return (+p[0])*60 + (+p[1]||0);
+  }
+  function schedDuration(seg){
+    var d = schedMinutes(seg.end) - schedMinutes(seg.start);
+    if(d<=0) d += 1440;
+    return d;
+  }
+  function formatDuration(mins){
+    var h = Math.floor(mins/60), m = mins%60;
+    if(h && m) return h+"시간 "+m+"분";
+    if(h) return h+"시간";
+    return m+"분";
+  }
+  function sortedSchedule(m){
+    return m.schedule.slice().sort(function(a,b){
+      return schedMinutes(a.start) - schedMinutes(b.start);
+    });
+  }
+  function segmentContains(seg, nowMins){
+    var s = schedMinutes(seg.start), e = schedMinutes(seg.end);
+    return s < e ? (nowMins>=s && nowMins<e) : (nowMins>=s || nowMins<e);
+  }
+  function currentSegment(m){
+    var now = new Date();
+    var nowMins = now.getHours()*60 + now.getMinutes();
+    var found = null;
+    m.schedule.forEach(function(seg){
+      if(!found && segmentContains(seg, nowMins)) found = seg;
+    });
+    return found;
+  }
+  function applyBucketTab(){
+    var schedule = bucketTab==="schedule";
+    $("tabChecklist").setAttribute("aria-selected", schedule ? "false" : "true");
+    $("tabSchedule").setAttribute("aria-selected", schedule ? "true" : "false");
+    $("bucketList").className = schedule ? "check-list hidden" : "check-list";
+    $("scheduleView").className = schedule ? "" : "hidden";
+    $("bucketCard").setAttribute("aria-label", schedule ? "생활계획표" : "체크리스트");
+    /* the voice mic belongs to the checklist only */
+    var mic = $("bucketMicBtn");
+    if(schedule) mic.classList.add("hidden");
+    else if(mic.getAttribute("data-voice")==="1") mic.classList.remove("hidden");
+    if(schedule && typeof cancelVoice==="function" &&
+       typeof voiceSession!=="undefined" && voiceSession &&
+       voiceSession.cfg && voiceSession.cfg.btn===mic)
+      cancelVoice(voiceSession);
+  }
+  function setBucketTab(tab){
+    if(bucketTab===tab) return;
+    bucketTab = tab;
+    scheduleEditingId = null;
+    applyBucketTab();
+    renderBucket();
+  }
+  $("tabChecklist").addEventListener("click", function(){ setBucketTab("checklist"); });
+  $("tabSchedule").addEventListener("click", function(){ setBucketTab("schedule"); });
+
+  function renderSchedule(){
+    var m = state.members[bucketIdx];
+    var list = $("scheduleList");
+    /* while a segment form is open, leave it (and the typed draft)
+       alone — re-renders from elsewhere must not wipe it. Tapping a
+       different row still switches the form to that segment. */
+    var openForm = list.querySelector(".sched-form");
+    if(scheduleEditingId!==null && openForm &&
+       openForm.getAttribute("data-seg")===String(scheduleEditingId)) return;
+    var segs = sortedSchedule(m);
+    var now = new Date();
+    var nowMins = now.getHours()*60 + now.getMinutes();
+
+    /* 24-hour strip */
+    var bar = $("dayBar");
+    bar.innerHTML = "";
+    $("dayBarWrap").className = segs.length ? "" : "hidden";
+    segs.forEach(function(seg, i){
+      var s = schedMinutes(seg.start), e = schedMinutes(seg.end);
+      var pieces = s<e ? [[s,e]] : [[s,1440],[0,e]];
+      pieces.forEach(function(piece){
+        var el = document.createElement("div");
+        el.className = "day-seg" + (segmentContains(seg, nowMins) ? " now-seg" : "");
+        el.style.left = (piece[0]/1440*100)+"%";
+        el.style.width = ((piece[1]-piece[0])/1440*100)+"%";
+        el.style.background = SCHED_COLORS[i % SCHED_COLORS.length];
+        bar.appendChild(el);
+      });
+    });
+    if(segs.length){
+      var marker = document.createElement("div");
+      marker.id = "nowMarker";
+      marker.style.left = ((nowMins + now.getSeconds()/60)/1440*100)+"%";
+      bar.appendChild(marker);
+    }
+
+    /* rows */
+    list.innerHTML = "";
+    if(!segs.length && scheduleEditingId!=="new"){
+      var empty = document.createElement("div");
+      empty.className = "empty-msg";
+      empty.textContent = "생활계획표가 비어 있어요. 아래 구간 추가를 눌러 하루를 채워 보세요.";
+      list.appendChild(empty);
+    }
+    segs.forEach(function(seg, i){
+      if(scheduleEditingId===seg.id){
+        list.appendChild(scheduleForm(seg));
+        return;
+      }
+      var isNow = segmentContains(seg, nowMins);
+      var row = document.createElement("button");
+      row.type = "button";
+      row.className = "sched-row" + (isNow ? " now" : "");
+      row.setAttribute("aria-label",
+        seg.start+"부터 "+seg.end+"까지 "+seg.label+(isNow?", 지금 이 구간":"")+". 눌러서 편집");
+      var remain = "";
+      if(isNow){
+        var left = schedMinutes(seg.end) - nowMins;
+        if(left<=0) left += 1440;
+        remain = " · "+formatDuration(left)+" 남음";
+      }
+      row.innerHTML =
+        '<span class="sched-dot" style="background:'+SCHED_COLORS[i % SCHED_COLORS.length]+'"></span>'+
+        '<span class="sched-time"><span class="sched-range">'+esc(seg.start)+" – "+esc(seg.end)+'</span>'+
+        '<span class="sched-dur">'+formatDuration(schedDuration(seg))+remain+'</span></span>'+
+        '<span class="sched-label">'+esc(seg.label)+'</span>'+
+        (isNow ? '<span class="now-pill">지금</span>' : '<span class="sched-chev" aria-hidden="true">›</span>');
+      row.addEventListener("click", function(){
+        scheduleEditingId = seg.id;
+        renderSchedule();
+      });
+      list.appendChild(row);
+    });
+    if(scheduleEditingId==="new") list.appendChild(scheduleForm(null));
+  }
+
+  function scheduleForm(seg){
+    var form = document.createElement("div");
+    form.className = "sched-form";
+    form.setAttribute("data-seg", seg ? seg.id : "new");
+    var startVal = seg ? seg.start : "09:00";
+    var endVal = seg ? seg.end : "10:00";
+    if(!seg){
+      /* new segment starts where the day currently ends */
+      var segs = sortedSchedule(state.members[bucketIdx]);
+      if(segs.length){
+        startVal = segs[segs.length-1].end;
+        var endMins = (schedMinutes(startVal) + 60) % 1440;
+        endVal = pad(Math.floor(endMins/60))+":"+pad(endMins%60);
+      }
+    }
+    form.innerHTML =
+      '<div class="time-row">'+
+        '<input type="time" class="sched-start" value="'+esc(startVal)+'" aria-label="시작 시간">'+
+        '<span aria-hidden="true">–</span>'+
+        '<input type="time" class="sched-end" value="'+esc(endVal)+'" aria-label="종료 시간">'+
+      '</div>'+
+      '<input type="text" class="sched-label-input" maxlength="40" '+
+        'placeholder="무엇을 하는 시간인가요? 예: 운동" aria-label="구간 이름" '+
+        'value="'+esc(seg ? seg.label : "")+'">'+
+      '<div class="btn-row">'+
+        (seg ? '<button type="button" class="del-text-btn">삭제</button>' : '')+
+        '<button type="button" class="ghost-btn sched-cancel">취소</button>'+
+        '<button type="button" class="pill-btn sched-save">저장</button>'+
+      '</div>';
+    var labelInput = form.querySelector(".sched-label-input");
+    form.querySelector(".sched-cancel").addEventListener("click", function(){
+      scheduleEditingId = null;
+      renderSchedule();
+    });
+    form.querySelector(".sched-save").addEventListener("click", function(){
+      var start = form.querySelector(".sched-start").value;
+      var end = form.querySelector(".sched-end").value;
+      var label = labelInput.value.trim().slice(0,40);
+      if(!validHHMM(start) || !validHHMM(end)){
+        toast("시작과 종료 시간을 정해 주세요."); return;
+      }
+      if(start===end){
+        toast("시작과 종료 시간이 같아요. 다르게 정해 주세요."); return;
+      }
+      if(!label){
+        toast("구간 이름을 적어 주세요.");
+        labelInput.focus();
+        return;
+      }
+      var member = state.members[bucketIdx];
+      if(seg){
+        seg.start = start; seg.end = end; seg.label = label;
+      } else {
+        if(member.schedule.length>=24){
+          toast("구간은 24개까지 만들 수 있어요."); return;
+        }
+        member.schedule.push({ id:uid(), start:start, end:end, label:label });
+      }
+      member.schedule.sort(function(a,b){
+        return schedMinutes(a.start) - schedMinutes(b.start);
+      });
+      scheduleEditingId = null;
+      save();
+      renderBucket();
+      toast("생활계획표를 저장했어요.");
+    });
+    var delBtn = form.querySelector(".del-text-btn");
+    if(delBtn) delBtn.addEventListener("click", function(){
+      var member = state.members[bucketIdx];
+      var idx = member.schedule.indexOf(seg);
+      if(idx>=0) member.schedule.splice(idx,1);
+      scheduleEditingId = null;
+      save();
+      renderBucket();
+      toast("구간을 삭제했어요.");
+    });
+    labelInput.addEventListener("keydown", function(ev){
+      if(ev.key==="Enter"){ ev.preventDefault(); form.querySelector(".sched-save").click(); }
+      if(ev.key==="Escape"){ scheduleEditingId = null; renderSchedule(); }
+    });
+    return form;
+  }
+  $("scheduleAddBtn").addEventListener("click", function(){
+    scheduleEditingId = "new";
+    renderSchedule();
+    var form = $("scheduleList").querySelector(".sched-form");
+    if(form){
+      form.scrollIntoView();
+      var input = form.querySelector(".sched-label-input");
+      if(input) input.focus();
+    }
+  });
+  /* keep the 지금 highlight honest as time passes */
+  var scheduleRenderedMinute = -1;
+  setInterval(function(){
+    if(bucketTab!=="schedule" || scheduleEditingId!==null) return;
+    if($("bucketView").className.match(/hidden/)) return;
+    var now = new Date();
+    var minute = now.getHours()*60 + now.getMinutes();
+    if(minute===scheduleRenderedMinute) return;
+    scheduleRenderedMinute = minute;
+    renderBucket();
+  }, 15000);
   function pickProfilePhoto(){
     if(!bucketEditing) return;
     profileTarget = bucketIdx;
@@ -1498,9 +1883,16 @@
   $("importExample").addEventListener("click", function(){
     var example = {
       members:[
-        { name:"멤버 1", motto:"모토를 적어 보세요", photo:"", items:[{text:"버킷리스트 항목 예시", done:false}] },
-        { name:"멤버 2", motto:"", photo:"", items:[] },
-        { name:"멤버 3", motto:"", photo:"", items:[] }
+        { name:"멤버 1", motto:"모토를 적어 보세요", photo:"", items:[{text:"버킷리스트 항목 예시", done:false}],
+          schedule:[
+            {start:"22:00", end:"06:00", label:"수면"},
+            {start:"06:00", end:"06:40", label:"출근 준비"},
+            {start:"06:40", end:"07:25", label:"출근"},
+            {start:"07:25", end:"18:30", label:"회사일"},
+            {start:"18:30", end:"22:00", label:"휴식"}
+          ] },
+        { name:"멤버 2", motto:"", photo:"", items:[], schedule:[] },
+        { name:"멤버 3", motto:"", photo:"", items:[], schedule:[] }
       ],
       photos:[],
       vacation:{ title:"방학", start:"", end:"", days:{} }
@@ -1825,7 +2217,10 @@
   function setupVoice(cfg){
     if(!SpeechRecognitionCtor) return;
     cfg.btn.setAttribute("data-label", cfg.btn.getAttribute("aria-label") || "음성으로 추가");
-    cfg.btn.classList.remove("hidden");
+    cfg.btn.setAttribute("data-voice", "1");
+    /* bucket mic shows on the checklist tab only */
+    if(!(cfg.btn.id==="bucketMicBtn" && bucketTab==="schedule"))
+      cfg.btn.classList.remove("hidden");
     cfg.btn.addEventListener("click", function(){ startVoice(cfg); });
     cfg.addBtn.addEventListener("click", function(){
       if(voiceSession && voiceSession.cfg === cfg) confirmVoice(voiceSession);
