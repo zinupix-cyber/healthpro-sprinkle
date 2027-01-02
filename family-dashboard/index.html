@@ -328,6 +328,7 @@
   /* right : checklist */
   #bucketCard{min-height:0; display:flex; flex-direction:column; padding:22px 26px 20px;}
   #bucketCardHead{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:12px; border-bottom:1px solid var(--line);}
+  #bucketCardHead h2{font-size:20px; font-weight:700; letter-spacing:-.025em; line-height:1.2; margin:0;}
   #bucketListCount{font-size:13.5px; font-weight:600; color:var(--sub); white-space:nowrap; font-variant-numeric:tabular-nums;}
   #bucketList{margin-top:2px;}
   #bucketList .check-row{padding:13px 0;}
@@ -339,97 +340,6 @@
      bar stops short of it. */
   #bucketVoiceBar{margin-top:12px;}
   #bucketMicBtn{right:18px; bottom:25px; z-index:3;}
-
-  /* right card tabs : 체크리스트 / 생활계획표 segmented control */
-  .seg-tabs{display:flex; background:var(--fill); border-radius:999px; padding:3px; gap:2px;}
-  .seg-tab{font-size:14.5px; font-weight:600; letter-spacing:-.01em; color:var(--sub);
-    border-radius:999px; padding:7px 18px; min-height:36px; white-space:nowrap;
-    transition:background .18s ease,color .18s ease,box-shadow .18s ease;}
-  .seg-tab[aria-selected="true"]{background:var(--card); color:var(--ink);
-    box-shadow:0 2px 8px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.6);}
-  .seg-tab:active{opacity:.75;}
-
-  /* 생활계획표 : hand-drawn timetable style — a white paper disc
-     divided into pie slices by thin lines (0시 at the top, clockwise),
-     the segment name written inside its slice, hour numbers every
-     2 hours outside, and only a pale colour along each slice's rim.
-     The current slice gets a faint warm wash and a thin red now-hand;
-     a one-line caption under the disc names the current segment.
-     Editable rows sit beside it (below it in portrait); tapping a
-     slice edits that segment. The disc stays white in dark mode too,
-     like a sheet of paper on the card. */
-  #scheduleView{flex:1; min-height:0; display:flex; flex-direction:column;}
-  #dayCircleWrap{position:relative; flex:0 0 auto; align-self:center;
-    width:min(78vw,340px); margin-top:6px;}
-  #dayCircle svg{display:block; width:100%; height:auto;}
-  .day-paper{fill:#ffffff;}
-  .day-slice{fill:#ffffff; stroke:#3a3a3c; stroke-width:1.1; cursor:pointer;
-    transition:fill .15s ease;}
-  @media (hover:hover){ .day-slice:hover{fill:#f6f6f8;} .day-slice.now-slice:hover{fill:#fbe9d4;} }
-  .day-slice.now-slice{fill:#fdf0e0;}
-  .day-rim{fill:none; pointer-events:none;}
-  .day-outline{fill:none; stroke:rgba(58,58,60,.4); stroke-width:1; pointer-events:none;}
-  .day-tick{stroke:var(--faint); stroke-linecap:round;}
-  .day-hour{fill:var(--sub); font-size:15px; font-weight:500;
-    font-variant-numeric:tabular-nums; text-anchor:middle; dominant-baseline:central;}
-  .day-arc-label{fill:#2c2c2e; font-weight:600; letter-spacing:-.01em;
-    text-anchor:middle; dominant-baseline:central; pointer-events:none;}
-  .day-arc-range{fill:#8a8a8e; font-weight:500; text-anchor:middle;
-    dominant-baseline:central; pointer-events:none; font-variant-numeric:tabular-nums;}
-  .now-hand{stroke:var(--red); stroke-linecap:round;}
-  .now-dot{fill:var(--red); stroke:#ffffff; stroke-width:2px;}
-  .day-center{fill:#ffffff; stroke:#3a3a3c; stroke-width:1.1;}
-  .day-center-dot{fill:#3a3a3c;}
-  #circleCenter{margin-top:4px; text-align:center; pointer-events:none;
-    display:flex; justify-content:center; align-items:baseline; flex-wrap:wrap; gap:2px 8px;}
-  #circleNowTime{font-size:13px; font-weight:500; color:var(--faint);
-    font-variant-numeric:tabular-nums; line-height:1.35; white-space:nowrap;}
-  #circleNowLabel{font-size:16.5px; font-weight:700; letter-spacing:-.02em;
-    line-height:1.35; word-break:keep-all;}
-  #circleNowSub{font-size:12.5px; font-weight:500; color:var(--sub);
-    font-variant-numeric:tabular-nums; line-height:1.35; word-break:keep-all;}
-  #scheduleSide{flex:1; min-height:0; min-width:0; display:flex; flex-direction:column;}
-  @media (min-width:901px) and (orientation:landscape){
-    #scheduleView{flex-direction:row; align-items:stretch; gap:14px;}
-    #dayCircleWrap{align-self:center; width:min(47%,440px); margin-top:0;}
-    .sched-time{min-width:102px;}
-  }
-  #scheduleList{overflow-y:auto; -webkit-overflow-scrolling:touch; margin:4px -4px 0;
-    padding:0 4px 6px; flex:1; min-height:0; scrollbar-width:none;}
-  #scheduleList::-webkit-scrollbar{width:0; height:0;}
-  .sched-row{display:flex; align-items:center; gap:12px; width:100%; text-align:left;
-    padding:12px 8px; border-bottom:1px solid var(--line); transition:background .18s ease;}
-  .sched-row:active{background:var(--fill);}
-  .sched-dot{flex:0 0 9px; width:9px; height:9px; border-radius:50%;}
-  .sched-time{flex:0 0 auto; min-width:118px;}
-  .sched-range{display:block; font-size:15.5px; font-weight:650; letter-spacing:-.01em;
-    font-variant-numeric:tabular-nums; line-height:1.3; white-space:nowrap;}
-  .sched-dur{display:block; font-size:12.5px; font-weight:500; color:var(--sub);
-    margin-top:2px; line-height:1.3; font-variant-numeric:tabular-nums; white-space:nowrap;}
-  .sched-label{flex:1; min-width:0; font-size:17px; font-weight:550; letter-spacing:-.015em;
-    line-height:1.35; word-break:break-word;}
-  .sched-row.now .sched-label{font-weight:700;}
-  .now-pill{flex:0 0 auto; color:var(--red); font-size:12.5px; font-weight:700;
-    letter-spacing:-.01em; line-height:1.3; white-space:nowrap;}
-  .sched-chev{flex:0 0 auto; color:var(--faint); font-size:19px; font-weight:300; line-height:1;}
-  .sched-form{background:var(--fill); border-radius:18px; padding:15px 16px; margin:6px 0;}
-  .sched-form .time-row{display:flex; align-items:center; gap:9px;}
-  .sched-form .time-row span{color:var(--faint); font-weight:600;}
-  .sched-form input[type="time"]{flex:1; min-width:0; font-size:16px; font-weight:600;
-    background:var(--card); border:1px solid var(--line); border-radius:11px;
-    padding:9px 11px; min-height:46px; font-variant-numeric:tabular-nums;}
-  .sched-form input[type="text"]{width:100%; font-size:16.5px; font-weight:550; margin-top:10px;
-    background:var(--card); border:1px solid var(--line); border-radius:11px;
-    padding:10px 13px; min-height:48px;}
-  .sched-form input:focus{outline:none; border-color:var(--blue);}
-  .sched-form .btn-row{margin-top:13px; align-items:center;}
-  .sched-form .btn-row .pill-btn,.sched-form .btn-row .ghost-btn{min-height:44px; padding:9px 17px; font-size:14.5px;}
-  .sched-form .del-text-btn{color:var(--red); font-size:14.5px; font-weight:600;
-    min-height:44px; padding:9px 10px; margin-right:auto; white-space:nowrap;}
-  #scheduleAddBtn{flex:0 0 auto; width:100%; color:var(--blue); font-size:15px; font-weight:600;
-    letter-spacing:-.01em; min-height:46px; margin-top:4px;
-    transition:opacity .15s ease,transform .15s ease;}
-  #scheduleAddBtn:active{opacity:.6; transform:scale(.99);}
 
   /* ---------- sleep mode : minimal night clock ----------
      Pure black, three centred lines only: 오전/오후, the time,
@@ -580,12 +490,6 @@
     #bucketList .check-row{padding:11px 0;}
     #bucketList .check-text{font-size:16px;}
     #bucketMicBtn{right:14px; bottom:19px;}
-    .seg-tab{font-size:14px; padding:6px 15px; min-height:34px;}
-    #dayCircleWrap{width:min(43%,352px);}
-    .sched-row{padding:11px 8px;}
-    .sched-label{font-size:16px;}
-    .sched-range{font-size:15px;}
-    #scheduleAddBtn{min-height:44px; margin-top:6px;}
   }
 
   /* portrait / phone : stack and scroll */
@@ -630,20 +534,7 @@
     #bucketCard{padding:16px 18px 14px;}
     #bucketMicBtn{right:10px; bottom:19px;}
     #bucketList .check-text{font-size:15.5px;}
-    .seg-tab{font-size:13.5px; padding:6px 13px;}
-    #dayCircleWrap{width:min(78vw,322px); margin-top:4px;}
-    #circleNowLabel{font-size:16px;}
-    /* stacked portrait: disc + rows outgrow the card, so the whole
-       schedule area scrolls instead of squeezing the rows away */
-    #scheduleView{overflow-y:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
-    #scheduleView::-webkit-scrollbar{width:0; height:0;}
-    #scheduleSide{flex:0 0 auto;}
-    #scheduleList{flex:0 0 auto; overflow:visible;}
     #bucketListCount{font-size:12.5px;}
-    .sched-row{gap:10px; padding:12px 10px;}
-    .sched-time{min-width:104px;}
-    .sched-range{font-size:14.5px;}
-    .sched-label{font-size:15.5px;}
     .sheet{padding:29px 24px 25px; border-radius:26px;}
     .sheet h2{font-size:24px;}
   }
@@ -789,27 +680,10 @@
     </div>
     <div class="card" id="bucketCard" aria-label="체크리스트">
       <div id="bucketCardHead">
-        <div class="seg-tabs" role="tablist" aria-label="체크리스트와 생활계획표 전환">
-          <button class="seg-tab" id="tabChecklist" type="button" role="tab" aria-selected="true">체크리스트</button>
-          <button class="seg-tab" id="tabSchedule" type="button" role="tab" aria-selected="false">생활계획표</button>
-        </div>
+        <h2>체크리스트</h2>
         <span id="bucketListCount"></span>
       </div>
       <div class="check-list" id="bucketList"></div>
-      <div id="scheduleView" class="hidden">
-        <div id="dayCircleWrap">
-          <div id="dayCircle"></div>
-          <div id="circleCenter">
-            <div id="circleNowTime"></div>
-            <div id="circleNowLabel"></div>
-            <div id="circleNowSub"></div>
-          </div>
-        </div>
-        <div id="scheduleSide">
-          <div id="scheduleList"></div>
-          <button id="scheduleAddBtn" type="button">+ 구간 추가</button>
-        </div>
-      </div>
       <div class="voice-bar hidden" id="bucketVoiceBar">
         <p class="voice-text" id="bucketVoiceText" aria-live="polite"></p>
         <div class="voice-actions hidden" id="bucketVoiceActions">
@@ -910,23 +784,8 @@
   function parseKey(k){ var p=String(k||"").split("-"); if(p.length!==3) return null; var d=new Date(+p[0],+p[1]-1,+p[2]); return isNaN(d.getTime())?null:d; }
 
   /* ---------- state ---------- */
-  /* Daily timetable (생활계획표) per member: [{start,end,label}] with
-     24h "HH:MM" times; a segment whose end is earlier than its start
-     crosses midnight. Only the first member starts with a default
-     day; the rest start empty and fill their own in. No personal
-     names in code — members are whoever the device data says. */
-  function defaultSchedule(){
-    return [
-      { id:uid(), start:"22:00", end:"06:00", label:"수면" },
-      { id:uid(), start:"06:00", end:"06:40", label:"출근 준비" },
-      { id:uid(), start:"06:40", end:"07:25", label:"출근" },
-      { id:uid(), start:"07:25", end:"18:30", label:"회사일" },
-      { id:uid(), start:"18:30", end:"22:00", label:"휴식" }
-    ];
-  }
   function blankMember(n){
-    return { id:uid(), name:"멤버 "+n, motto:"", photo:"", items:[],
-             schedule:(n===1 ? defaultSchedule() : []) };
+    return { id:uid(), name:"멤버 "+n, motto:"", photo:"", items:[] };
   }
   function blankState(){
     return {
@@ -936,22 +795,6 @@
       shopping:[], photos:[],
       vacation:{ title:"방학", start:"", end:"", days:{} }
     };
-  }
-  function validHHMM(v){ return typeof v==="string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v); }
-  function cleanSchedule(arr, memberIdx){
-    /* Missing field (older saved/imported data): first member gets
-       the default day, others start empty. An explicitly saved
-       empty array stays empty — deleting every segment sticks. */
-    if(!Array.isArray(arr)) return memberIdx===0 ? defaultSchedule() : [];
-    return arr.filter(function(s){
-        return s && validHHMM(s.start) && validHHMM(s.end) && s.start!==s.end
-          && typeof s.label==="string" && s.label.trim();
-      })
-      .slice(0,24)
-      .map(function(s){
-        return { id:s.id||uid(), start:s.start, end:s.end,
-                 label:s.label.trim().slice(0,40) };
-      });
   }
   function cleanItems(arr){
     if(!Array.isArray(arr)) return [];
@@ -980,8 +823,7 @@
           name:(typeof m.name==="string" && m.name.trim()) ? m.name.trim().slice(0,20) : "멤버 "+(i+1),
           motto:typeof m.motto==="string" ? m.motto.slice(0,60) : "",
           photo:cleanPhoto(m.photo),
-          items:cleanItems(m.items),
-          schedule:cleanSchedule(m.schedule, i)
+          items:cleanItems(m.items)
         };
       });
       while(s.members.length<3) s.members.push(blankMember(s.members.length+1));
@@ -1226,10 +1068,6 @@
   /* ---------- bucket page ---------- */
   var bucketIdx = 0;
   var bucketEditing = false;
-  /* right card tab: "checklist" | "schedule" — kept while moving
-     between members so the two views can be flipped back and forth */
-  var bucketTab = "checklist";
-  var scheduleEditingId = null; /* segment id, "new", or null */
   /* Profile view vs edit: normally only photo, name, slogan, count and
      progress show. Edit mode (편집, under the slogan) swaps the
      name/slogan text for inputs and reveals photo change; 완료
@@ -1259,11 +1097,9 @@
   });
   function openBucket(idx){
     bucketIdx = idx;
-    scheduleEditingId = null;
     setBucketEditing(false);
     $("dashboard").className = "hidden";
     $("bucketView").className = "";
-    applyBucketTab();
     renderBucket();
     window.scrollTo(0,0);
   }
@@ -1289,382 +1125,9 @@
       : "아직 항목이 없어요.";
     $("bucketProgressBar").style.width = st.pct+"%";
     renderChecklist($("bucketList"), m.items, "버킷리스트가 비어 있어요.", function(){ renderBucket(); });
-    if(bucketTab==="schedule"){
-      var nowSeg = currentSegment(m);
-      $("bucketListCount").textContent = nowSeg
-        ? "지금 · "+nowSeg.label
-        : (m.schedule.length ? m.schedule.length+"개 구간" : "구간 없음");
-      renderSchedule();
-    } else {
-      $("bucketListCount").textContent = st.total ? st.done+" / "+st.total+" 완료" : "항목 없음";
-    }
+    $("bucketListCount").textContent = st.total ? st.done+" / "+st.total+" 완료" : "항목 없음";
   }
 
-  /* ---------- 생활계획표 (daily timetable) ----------
-     Segments live on the member (state.members[i].schedule) and
-     save to localStorage with everything else, so export/import
-     and reset cover them too. Rows sort by start time; a segment
-     ending earlier than it starts crosses midnight (e.g. sleep).
-     Tap a row (or its slice) to edit its times/label or delete it;
-     구간 추가 appends a new one. The day is drawn like a hand-drawn
-     생활계획표 — a white disc of thin-lined pie slices, 0시 at the
-     top, clockwise, names inside the slices, numbers every 2 hours
-     outside, colour kept pale and only along each slice's rim. */
-  var SCHED_COLORS = ["#8f96c9","#eda873","#aeb4bc","#d29bb8"];
-  function schedMinutes(hhmm){
-    var p = String(hhmm||"0:0").split(":");
-    return (+p[0])*60 + (+p[1]||0);
-  }
-  function schedDuration(seg){
-    var d = schedMinutes(seg.end) - schedMinutes(seg.start);
-    if(d<=0) d += 1440;
-    return d;
-  }
-  function formatDuration(mins){
-    var h = Math.floor(mins/60), m = mins%60;
-    if(h && m) return h+"시간 "+m+"분";
-    if(h) return h+"시간";
-    return m+"분";
-  }
-  function sortedSchedule(m){
-    return m.schedule.slice().sort(function(a,b){
-      return schedMinutes(a.start) - schedMinutes(b.start);
-    });
-  }
-  function segmentContains(seg, nowMins){
-    var s = schedMinutes(seg.start), e = schedMinutes(seg.end);
-    return s < e ? (nowMins>=s && nowMins<e) : (nowMins>=s || nowMins<e);
-  }
-  function currentSegment(m){
-    var now = new Date();
-    var nowMins = now.getHours()*60 + now.getMinutes();
-    var found = null;
-    m.schedule.forEach(function(seg){
-      if(!found && segmentContains(seg, nowMins)) found = seg;
-    });
-    return found;
-  }
-  function applyBucketTab(){
-    var schedule = bucketTab==="schedule";
-    $("tabChecklist").setAttribute("aria-selected", schedule ? "false" : "true");
-    $("tabSchedule").setAttribute("aria-selected", schedule ? "true" : "false");
-    $("bucketList").className = schedule ? "check-list hidden" : "check-list";
-    $("scheduleView").className = schedule ? "" : "hidden";
-    $("bucketCard").setAttribute("aria-label", schedule ? "생활계획표" : "체크리스트");
-    /* the voice mic belongs to the checklist only */
-    var mic = $("bucketMicBtn");
-    if(schedule) mic.classList.add("hidden");
-    else if(mic.getAttribute("data-voice")==="1") mic.classList.remove("hidden");
-    if(schedule && typeof cancelVoice==="function" &&
-       typeof voiceSession!=="undefined" && voiceSession &&
-       voiceSession.cfg && voiceSession.cfg.btn===mic)
-      cancelVoice(voiceSession);
-  }
-  function setBucketTab(tab){
-    if(bucketTab===tab) return;
-    bucketTab = tab;
-    scheduleEditingId = null;
-    applyBucketTab();
-    renderBucket();
-  }
-  $("tabChecklist").addEventListener("click", function(){ setBucketTab("checklist"); });
-  $("tabSchedule").addEventListener("click", function(){ setBucketTab("schedule"); });
-
-  /* --- pie geometry: minutes -> angle, 0시 at top, clockwise --- */
-  var CIRC = { c:200, r:164 }; /* viewBox 400, disc radius; numbers sit outside */
-  function circPoint(mins, radius){
-    var a = (mins/1440)*Math.PI*2 - Math.PI/2;
-    return [CIRC.c + radius*Math.cos(a), CIRC.c + radius*Math.sin(a)];
-  }
-  function circArcPath(startMins, durMins, radius){
-    var p1 = circPoint(startMins, radius);
-    var p2 = circPoint(startMins + durMins, radius);
-    var large = durMins > 720 ? 1 : 0;
-    return "M"+p1[0].toFixed(2)+" "+p1[1].toFixed(2)+
-      " A"+radius+" "+radius+" 0 "+large+" 1 "+p2[0].toFixed(2)+" "+p2[1].toFixed(2);
-  }
-  function circSlicePath(startMins, durMins){
-    var p1 = circPoint(startMins, CIRC.r);
-    var p2 = circPoint(startMins + durMins, CIRC.r);
-    var large = durMins > 720 ? 1 : 0;
-    return "M"+CIRC.c+" "+CIRC.c+" L"+p1[0].toFixed(2)+" "+p1[1].toFixed(2)+
-      " A"+CIRC.r+" "+CIRC.r+" 0 "+large+" 1 "+p2[0].toFixed(2)+" "+p2[1].toFixed(2)+" Z";
-  }
-  function renderDayCircle(segs, now, nowMins){
-    var parts = [];
-    parts.push('<svg viewBox="0 0 400 400" role="img" aria-label="24시간 원형 생활계획표">');
-    /* white paper disc; uncovered hours simply stay blank */
-    parts.push('<circle class="day-paper" cx="'+CIRC.c+'" cy="'+CIRC.c+'" r="'+CIRC.r+'"/>');
-    /* pie slices divided by thin lines */
-    var nowSeg = null;
-    segs.forEach(function(seg, i){
-      var isNow = segmentContains(seg, nowMins);
-      if(isNow && !nowSeg) nowSeg = seg;
-      var title = '<title>'+esc(seg.label)+" "+esc(seg.start)+" – "+esc(seg.end)+'</title>';
-      if(schedDuration(seg) >= 1440){
-        parts.push('<circle class="day-slice'+(isNow ? " now-slice" : "")+'" data-seg="'+
-          esc(String(seg.id))+'" cx="'+CIRC.c+'" cy="'+CIRC.c+'" r="'+CIRC.r+'">'+title+'</circle>');
-      } else {
-        parts.push('<path class="day-slice'+(isNow ? " now-slice" : "")+'" data-seg="'+
-          esc(String(seg.id))+'" d="'+circSlicePath(schedMinutes(seg.start), schedDuration(seg))+
-          '">'+title+'</path>');
-      }
-    });
-    /* pale colour only along each slice's rim, like marker on paper */
-    segs.forEach(function(seg, i){
-      if(schedDuration(seg) >= 1440) return;
-      parts.push('<path class="day-rim" d="'+
-        circArcPath(schedMinutes(seg.start), schedDuration(seg), CIRC.r - 3.5)+
-        '" stroke="'+SCHED_COLORS[i % SCHED_COLORS.length]+'" stroke-width="7"/>');
-    });
-    parts.push('<circle class="day-outline" cx="'+CIRC.c+'" cy="'+CIRC.c+'" r="'+CIRC.r+'"/>');
-    /* small tick + number every 2 hours, 12 at top and bottom */
-    for(var h=0; h<24; h+=2){
-      var t1 = circPoint(h*60, CIRC.r + 4);
-      var t2 = circPoint(h*60, CIRC.r + 10);
-      parts.push('<line class="day-tick" x1="'+t1[0].toFixed(1)+
-        '" y1="'+t1[1].toFixed(1)+'" x2="'+t2[0].toFixed(1)+'" y2="'+t2[1].toFixed(1)+
-        '" stroke-width="1.4"/>');
-      var np = circPoint(h*60, CIRC.r + 23);
-      parts.push('<text class="day-hour" x="'+np[0].toFixed(1)+'" y="'+np[1].toFixed(1)+'">'+
-        ((h % 12) || 12)+'</text>');
-    }
-    /* segment name inside its slice; narrow slices read along the
-       radius (flipped on the left half so the text stays upright),
-       wide slices stay horizontal and also show their time range */
-    segs.forEach(function(seg){
-      var dur = schedDuration(seg);
-      if(dur < 20) return;
-      var mid = schedMinutes(seg.start) + dur/2;
-      var dist = dur >= 300 ? CIRC.r*0.55 : dur >= 150 ? CIRC.r*0.62 : CIRC.r*0.70;
-      var lp = circPoint(mid, dist);
-      var size = dur >= 300 ? 17 : dur >= 180 ? 16 : dur >= 110 ? 15 : dur >= 60 ? 13.5 : 12;
-      if(seg.label.length > 9) size = Math.min(size, 13.5);
-      var x = lp[0].toFixed(1), y = lp[1].toFixed(1);
-      if(dur < 170){
-        var deg = (mid/1440)*360 - 90;
-        if(Math.cos(deg*Math.PI/180) < 0) deg += 180;
-        parts.push('<text class="day-arc-label" font-size="'+size+'" x="'+x+'" y="'+y+
-          '" transform="rotate('+deg.toFixed(1)+" "+x+" "+y+')">'+esc(seg.label)+'</text>');
-        return;
-      }
-      var words = seg.label.split(" ");
-      var twoLines = seg.label.length > 7 && words.length > 1;
-      if(twoLines){
-        var half = Math.ceil(words.length/2);
-        parts.push('<text class="day-arc-label" font-size="'+size+'" x="'+x+'" y="'+y+'">'+
-          '<tspan x="'+x+'" dy="-0.62em">'+esc(words.slice(0,half).join(" "))+'</tspan>'+
-          '<tspan x="'+x+'" dy="1.24em">'+esc(words.slice(half).join(" "))+'</tspan></text>');
-      } else {
-        var labelY = dur >= 240 ? lp[1] - 11 : lp[1];
-        parts.push('<text class="day-arc-label" font-size="'+size+'" x="'+x+
-          '" y="'+labelY.toFixed(1)+'">'+esc(seg.label)+'</text>');
-        if(dur >= 240){
-          parts.push('<text class="day-arc-range" font-size="12" x="'+x+
-            '" y="'+(lp[1]+12).toFixed(1)+'">'+esc(seg.start)+" – "+esc(seg.end)+'</text>');
-        }
-      }
-    });
-    /* now marker: a thin red hand from the centre to the rim */
-    var nowExact = nowMins + now.getSeconds()/60;
-    var hp2 = circPoint(nowExact, CIRC.r - 1);
-    var dp = circPoint(nowExact, CIRC.r - 8);
-    parts.push('<line class="now-hand" x1="'+CIRC.c+'" y1="'+CIRC.c+
-      '" x2="'+hp2[0].toFixed(1)+'" y2="'+hp2[1].toFixed(1)+'" stroke-width="2"/>');
-    parts.push('<circle class="now-dot" cx="'+dp[0].toFixed(1)+'" cy="'+dp[1].toFixed(1)+'" r="4.5"/>');
-    parts.push('<circle class="day-center" cx="'+CIRC.c+'" cy="'+CIRC.c+'" r="9"/>');
-    parts.push('<circle class="day-center-dot" cx="'+CIRC.c+'" cy="'+CIRC.c+'" r="2.2"/>');
-    parts.push('</svg>');
-    $("dayCircle").innerHTML = parts.join("");
-    /* tapping a slice opens that segment's editor, same as its row */
-    var slices = $("dayCircle").querySelectorAll(".day-slice");
-    for(var k=0; k<slices.length; k++){
-      slices[k].addEventListener("click", function(){
-        var id = this.getAttribute("data-seg");
-        var m = state.members[bucketIdx];
-        for(var j=0; j<m.schedule.length; j++){
-          if(String(m.schedule[j].id) === id){ scheduleEditingId = m.schedule[j].id; break; }
-        }
-        renderSchedule();
-      });
-    }
-    /* caption under the disc: current time + current segment */
-    var hh = now.getHours();
-    $("circleNowTime").textContent =
-      (hh < 12 ? "오전 " : "오후 ") + ((hh % 12) || 12) + ":" + pad(now.getMinutes());
-    if(nowSeg){
-      var left = schedMinutes(nowSeg.end) - nowMins;
-      if(left <= 0) left += 1440;
-      $("circleNowLabel").textContent = nowSeg.label;
-      $("circleNowSub").textContent =
-        nowSeg.start + " – " + nowSeg.end + " · " + formatDuration(left) + " 남음";
-    } else {
-      $("circleNowLabel").textContent = segs.length ? "빈 시간" : "생활계획표";
-      $("circleNowSub").textContent = segs.length
-        ? "지금은 정해진 구간이 없어요"
-        : "구간을 추가해 하루를 채워 보세요";
-    }
-  }
-
-  function renderSchedule(){
-    var m = state.members[bucketIdx];
-    var list = $("scheduleList");
-    /* while a segment form is open, leave it (and the typed draft)
-       alone — re-renders from elsewhere must not wipe it. Tapping a
-       different row still switches the form to that segment. */
-    var openForm = list.querySelector(".sched-form");
-    if(scheduleEditingId!==null && openForm &&
-       openForm.getAttribute("data-seg")===String(scheduleEditingId)) return;
-    var segs = sortedSchedule(m);
-    var now = new Date();
-    var nowMins = now.getHours()*60 + now.getMinutes();
-
-    /* 24-hour circular chart */
-    renderDayCircle(segs, now, nowMins);
-
-    /* rows */
-    list.innerHTML = "";
-    if(!segs.length && scheduleEditingId!=="new"){
-      var empty = document.createElement("div");
-      empty.className = "empty-msg";
-      empty.textContent = "생활계획표가 비어 있어요. 아래 구간 추가를 눌러 하루를 채워 보세요.";
-      list.appendChild(empty);
-    }
-    segs.forEach(function(seg, i){
-      if(scheduleEditingId===seg.id){
-        list.appendChild(scheduleForm(seg));
-        return;
-      }
-      var isNow = segmentContains(seg, nowMins);
-      var row = document.createElement("button");
-      row.type = "button";
-      row.className = "sched-row" + (isNow ? " now" : "");
-      row.setAttribute("aria-label",
-        seg.start+"부터 "+seg.end+"까지 "+seg.label+(isNow?", 지금 이 구간":"")+". 눌러서 편집");
-      var remain = "";
-      if(isNow){
-        var left = schedMinutes(seg.end) - nowMins;
-        if(left<=0) left += 1440;
-        remain = " · "+formatDuration(left)+" 남음";
-      }
-      row.innerHTML =
-        '<span class="sched-dot" style="background:'+SCHED_COLORS[i % SCHED_COLORS.length]+'"></span>'+
-        '<span class="sched-time"><span class="sched-range">'+esc(seg.start)+" – "+esc(seg.end)+'</span>'+
-        '<span class="sched-dur">'+formatDuration(schedDuration(seg))+remain+'</span></span>'+
-        '<span class="sched-label">'+esc(seg.label)+'</span>'+
-        (isNow ? '<span class="now-pill">지금</span>' : '<span class="sched-chev" aria-hidden="true">›</span>');
-      row.addEventListener("click", function(){
-        scheduleEditingId = seg.id;
-        renderSchedule();
-      });
-      list.appendChild(row);
-    });
-    if(scheduleEditingId==="new") list.appendChild(scheduleForm(null));
-  }
-
-  function scheduleForm(seg){
-    var form = document.createElement("div");
-    form.className = "sched-form";
-    form.setAttribute("data-seg", seg ? seg.id : "new");
-    var startVal = seg ? seg.start : "09:00";
-    var endVal = seg ? seg.end : "10:00";
-    if(!seg){
-      /* new segment starts where the day currently ends */
-      var segs = sortedSchedule(state.members[bucketIdx]);
-      if(segs.length){
-        startVal = segs[segs.length-1].end;
-        var endMins = (schedMinutes(startVal) + 60) % 1440;
-        endVal = pad(Math.floor(endMins/60))+":"+pad(endMins%60);
-      }
-    }
-    form.innerHTML =
-      '<div class="time-row">'+
-        '<input type="time" class="sched-start" value="'+esc(startVal)+'" aria-label="시작 시간">'+
-        '<span aria-hidden="true">–</span>'+
-        '<input type="time" class="sched-end" value="'+esc(endVal)+'" aria-label="종료 시간">'+
-      '</div>'+
-      '<input type="text" class="sched-label-input" maxlength="40" '+
-        'placeholder="무엇을 하는 시간인가요? 예: 운동" aria-label="구간 이름" '+
-        'value="'+esc(seg ? seg.label : "")+'">'+
-      '<div class="btn-row">'+
-        (seg ? '<button type="button" class="del-text-btn">삭제</button>' : '')+
-        '<button type="button" class="ghost-btn sched-cancel">취소</button>'+
-        '<button type="button" class="pill-btn sched-save">저장</button>'+
-      '</div>';
-    var labelInput = form.querySelector(".sched-label-input");
-    form.querySelector(".sched-cancel").addEventListener("click", function(){
-      scheduleEditingId = null;
-      renderSchedule();
-    });
-    form.querySelector(".sched-save").addEventListener("click", function(){
-      var start = form.querySelector(".sched-start").value;
-      var end = form.querySelector(".sched-end").value;
-      var label = labelInput.value.trim().slice(0,40);
-      if(!validHHMM(start) || !validHHMM(end)){
-        toast("시작과 종료 시간을 정해 주세요."); return;
-      }
-      if(start===end){
-        toast("시작과 종료 시간이 같아요. 다르게 정해 주세요."); return;
-      }
-      if(!label){
-        toast("구간 이름을 적어 주세요.");
-        labelInput.focus();
-        return;
-      }
-      var member = state.members[bucketIdx];
-      if(seg){
-        seg.start = start; seg.end = end; seg.label = label;
-      } else {
-        if(member.schedule.length>=24){
-          toast("구간은 24개까지 만들 수 있어요."); return;
-        }
-        member.schedule.push({ id:uid(), start:start, end:end, label:label });
-      }
-      member.schedule.sort(function(a,b){
-        return schedMinutes(a.start) - schedMinutes(b.start);
-      });
-      scheduleEditingId = null;
-      save();
-      renderBucket();
-      toast("생활계획표를 저장했어요.");
-    });
-    var delBtn = form.querySelector(".del-text-btn");
-    if(delBtn) delBtn.addEventListener("click", function(){
-      var member = state.members[bucketIdx];
-      var idx = member.schedule.indexOf(seg);
-      if(idx>=0) member.schedule.splice(idx,1);
-      scheduleEditingId = null;
-      save();
-      renderBucket();
-      toast("구간을 삭제했어요.");
-    });
-    labelInput.addEventListener("keydown", function(ev){
-      if(ev.key==="Enter"){ ev.preventDefault(); form.querySelector(".sched-save").click(); }
-      if(ev.key==="Escape"){ scheduleEditingId = null; renderSchedule(); }
-    });
-    return form;
-  }
-  $("scheduleAddBtn").addEventListener("click", function(){
-    scheduleEditingId = "new";
-    renderSchedule();
-    var form = $("scheduleList").querySelector(".sched-form");
-    if(form){
-      form.scrollIntoView();
-      var input = form.querySelector(".sched-label-input");
-      if(input) input.focus();
-    }
-  });
-  /* keep the 지금 highlight honest as time passes */
-  var scheduleRenderedMinute = -1;
-  setInterval(function(){
-    if(bucketTab!=="schedule" || scheduleEditingId!==null) return;
-    if($("bucketView").className.match(/hidden/)) return;
-    var now = new Date();
-    var minute = now.getHours()*60 + now.getMinutes();
-    if(minute===scheduleRenderedMinute) return;
-    scheduleRenderedMinute = minute;
-    renderBucket();
-  }, 15000);
   function pickProfilePhoto(){
     if(!bucketEditing) return;
     profileTarget = bucketIdx;
@@ -2039,16 +1502,9 @@
   $("importExample").addEventListener("click", function(){
     var example = {
       members:[
-        { name:"멤버 1", motto:"모토를 적어 보세요", photo:"", items:[{text:"버킷리스트 항목 예시", done:false}],
-          schedule:[
-            {start:"22:00", end:"06:00", label:"수면"},
-            {start:"06:00", end:"06:40", label:"출근 준비"},
-            {start:"06:40", end:"07:25", label:"출근"},
-            {start:"07:25", end:"18:30", label:"회사일"},
-            {start:"18:30", end:"22:00", label:"휴식"}
-          ] },
-        { name:"멤버 2", motto:"", photo:"", items:[], schedule:[] },
-        { name:"멤버 3", motto:"", photo:"", items:[], schedule:[] }
+        { name:"멤버 1", motto:"모토를 적어 보세요", photo:"", items:[{text:"버킷리스트 항목 예시", done:false}] },
+        { name:"멤버 2", motto:"", photo:"", items:[] },
+        { name:"멤버 3", motto:"", photo:"", items:[] }
       ],
       photos:[],
       vacation:{ title:"방학", start:"", end:"", days:{} }
@@ -2374,9 +1830,7 @@
     if(!SpeechRecognitionCtor) return;
     cfg.btn.setAttribute("data-label", cfg.btn.getAttribute("aria-label") || "음성으로 추가");
     cfg.btn.setAttribute("data-voice", "1");
-    /* bucket mic shows on the checklist tab only */
-    if(!(cfg.btn.id==="bucketMicBtn" && bucketTab==="schedule"))
-      cfg.btn.classList.remove("hidden");
+    cfg.btn.classList.remove("hidden");
     cfg.btn.addEventListener("click", function(){ startVoice(cfg); });
     cfg.addBtn.addEventListener("click", function(){
       if(voiceSession && voiceSession.cfg === cfg) confirmVoice(voiceSession);
