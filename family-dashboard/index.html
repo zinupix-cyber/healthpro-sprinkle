@@ -344,8 +344,9 @@
   /* ---------- sleep mode : ultra-simple analog face ----------
      Black background, nothing but twelve short tick marks, thin
      white hour/minute hands of one equal weight (only their lengths
-     differ) and a small centre dot — no numerals, no second hand,
-     no date. Tap to peek at the dashboard; it fades back alone. */
+     differ), a hairline second hand sweeping smoothly, and a small
+     centre dot — no numerals, no date. Tap to peek at the
+     dashboard; it fades back alone. */
   #sleepOverlay{position:fixed; top:0; left:0; right:0; bottom:0; background:#000; z-index:90;
     display:flex; align-items:center; justify-content:center; overflow:hidden;
     opacity:0; transition:opacity .9s ease; cursor:pointer;}
@@ -357,6 +358,9 @@
   /* hour and minute hands share one slim weight and rounded caps;
      length alone tells them apart */
   #sleepHourHand,#sleepMinuteHand{stroke:#f5f5f7; stroke-width:8; stroke-linecap:round;}
+  /* second hand: a quiet hairline, longer than the minute hand with a
+     short counter-tail, sweeping continuously via the rAF loop */
+  #sleepSecondHand{stroke:#aeaeb2; stroke-width:3; stroke-linecap:round;}
   /* entrance: the face settles in with a soft scale */
   #sleepOverlay.on #sleepFace{animation:sleep-in 1.15s cubic-bezier(.22,1,.36,1) both;}
   @keyframes sleep-in{from{opacity:0; transform:scale(.965);}to{opacity:1; transform:scale(1);}}
@@ -630,6 +634,7 @@
       </g>
       <line id="sleepHourHand" x1="500" y1="500" x2="500" y2="240"/>
       <line id="sleepMinuteHand" x1="500" y1="500" x2="500" y2="122"/>
+      <line id="sleepSecondHand" x1="500" y1="572" x2="500" y2="76"/>
       <circle cx="500" cy="500" r="10" fill="#f5f5f7"/>
     </svg>
   </div>
@@ -890,14 +895,15 @@
 
   /* ---------- clock ---------- */
   var DOW = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
-  /* sleep face: rotate the hour/minute hands to the real time
-     (the minute hand glides with seconds + milliseconds) */
+  /* sleep face: rotate the hands to the real time — the second hand
+     sweeps with milliseconds, the minute hand glides with it */
   function updateSleepFace(now){
     var sec = now.getSeconds() + now.getMilliseconds()/1000;
     var min = now.getMinutes() + sec/60;
     var hr = (now.getHours()%12) + min/60;
     $("sleepHourHand").setAttribute("transform", "rotate("+(hr*30).toFixed(3)+" 500 500)");
     $("sleepMinuteHand").setAttribute("transform", "rotate("+(min*6).toFixed(3)+" 500 500)");
+    $("sleepSecondHand").setAttribute("transform", "rotate("+(sec*6).toFixed(3)+" 500 500)");
   }
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function sleepSweep(){
