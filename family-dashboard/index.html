@@ -341,44 +341,32 @@
   #bucketVoiceBar{margin-top:12px;}
   #bucketMicBtn{right:18px; bottom:25px; z-index:3;}
 
-  /* ---------- sleep mode : minimal night clock ----------
-     Pure black, three centred lines only: 오전/오후, the time,
-     then date and weekday. Nothing else. The whole block glides
-     a few pixels each minute so nothing bright sits on the same
-     pixels all night. Tap to peek at the dashboard; it fades
-     back alone. */
+  /* ---------- sleep mode : Numerals-style analog face ----------
+     Black background; giant green numerals (12/3/6/9) so they stay
+     visible on black, thick white hour/minute hands, a thin second
+     hand, and weekday + date in the bottom-left corner — after the
+     Apple Watch Numerals face, inverted for the night. System font
+     only (SF Pro on iPad/iPhone, no webfont), so the numerals always
+     render, including on iPad Air 2 / iOS 15 Safari. Tap to peek at
+     the dashboard; it fades back alone. */
   #sleepOverlay{position:fixed; top:0; left:0; right:0; bottom:0; background:#000; z-index:90;
-    display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
     opacity:0; transition:opacity .9s ease; cursor:pointer;}
   #sleepOverlay.on{opacity:1;}
   #sleepOverlay.peek{opacity:0; pointer-events:none;}
-  #sleepClockWrap{position:relative; padding:24px; display:flex; flex-direction:column;
-    align-items:center; transition:transform 9s ease-in-out;}
-  #sleepAmpm{font-size:23px; font-weight:300; letter-spacing:.52em; padding-left:.52em;
-    color:rgba(168,182,224,.78); line-height:1;}
-  #sleepTime{line-height:1; margin-top:14px;}
-  /* System numerals only (SF Pro Display ultralight on iPad/iPhone):
-     no webfont to load, so the digits always render — including on
-     iPad Air 2 / iOS 15 Safari, where the previous webfont plus
-     transparent text-fill could leave the clock invisible. Solid
-     colour, no background-clip:text, for the same reason. Hour and
-     minute each get a fixed slot so the colon never drifts. */
-  #sleepClock{font-family:-apple-system,"SF Pro Display","Helvetica Neue","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-    font-size:min(300px,34vw); font-weight:200; letter-spacing:-.01em; line-height:1;
-    font-variant-numeric:tabular-nums;
-    -webkit-font-smoothing:antialiased; color:#f2f4fb;}
-  #sleepHour,#sleepMinute{display:inline-block; min-width:1.14em; text-align:center;}
-  #sleepColon{display:inline-block; font-size:.72em; padding:0 .02em; transform:translateY(-.06em);
-    color:#aebadd;
-    animation:sleep-colon 2.4s ease-in-out infinite;}
-  @keyframes sleep-colon{0%,100%{opacity:.3;}50%{opacity:.85;}}
-  #sleepDate{margin-top:20px; font-size:20px; font-weight:300; letter-spacing:.14em; padding-left:.14em;
-    color:rgba(235,240,255,.52); font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1.3;}
-  /* entrance: the three lines rise in a soft stagger */
-  #sleepOverlay.on #sleepAmpm{animation:sleep-rise 1.15s cubic-bezier(.22,1,.36,1) both;}
-  #sleepOverlay.on #sleepTime{animation:sleep-rise 1.15s cubic-bezier(.22,1,.36,1) .12s both;}
-  #sleepOverlay.on #sleepDate{animation:sleep-rise 1.15s cubic-bezier(.22,1,.36,1) .24s both;}
-  @keyframes sleep-rise{from{opacity:0; transform:translateY(16px);}to{opacity:1; transform:translateY(0);}}
+  #sleepClockWrap{position:relative; line-height:0; transition:transform 9s ease-in-out;}
+  #sleepFace{display:block; width:98vmin; height:98vmin;}
+  .sleep-num{font-family:-apple-system,"SF Pro Display","Helvetica Neue","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:540px; font-weight:500; letter-spacing:-.045em; fill:#57a773;}
+  #sleepDate{font-family:-apple-system,"SF Pro Display","Helvetica Neue","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:46px; font-weight:700; letter-spacing:.04em; fill:#57a773;}
+  #sleepHourHand,#sleepMinuteHand{stroke:#fff; stroke-linecap:round;}
+  #sleepHourHand{stroke-width:36;}
+  #sleepMinuteHand{stroke-width:30;}
+  #sleepSecondHand{stroke:rgba(255,255,255,.82); stroke-width:5; stroke-linecap:round;}
+  /* entrance: the face settles in with a soft scale */
+  #sleepOverlay.on #sleepFace{animation:sleep-in 1.15s cubic-bezier(.22,1,.36,1) both;}
+  @keyframes sleep-in{from{opacity:0; transform:scale(.965);}to{opacity:1; transform:scale(1);}}
   #sleepBtn.active{color:var(--blue);}
 
   /* settings rows for sleep mode */
@@ -419,10 +407,6 @@
     body{overflow:hidden;}
     :root{--card-radius:24px;}
     #dashboard{padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px; gap:14px; grid-template-rows:166px minmax(0,1fr) 88px;}
-    #sleepClock{font-size:272px;}
-    #sleepAmpm{font-size:20px;}
-    #sleepTime{margin-top:10px;}
-    #sleepDate{font-size:18px; margin-top:16px;}
     .card{padding:16px 19px; border-radius:var(--card-radius);}
     #photoCard{padding:0;}
     #members{gap:14px;}
@@ -499,10 +483,6 @@
     #clockCard{min-height:158px;}
     #clock{font-size:64px;}
     #photoCard{height:378px;}
-    #sleepClock{font-size:min(280px,36vw);}
-    #sleepAmpm{font-size:15px;}
-    #sleepTime{margin-top:8px;}
-    #sleepDate{font-size:15px; margin-top:14px;}
     #members{grid-template-columns:1fr; gap:14px;}
     .member-card{gap:13px; padding:10px 16px;}
     .member-name{font-size:16.5px;}
@@ -542,9 +522,7 @@
     #photoCard .slide,.progress i,.member-progress i,#toast,.icon-btn,.member-card,.pill-btn,.ghost-btn,.glass-btn,.nav-arrow,#photoBar,.check-circle,#backBtn,#bucketEditBtn,.cal-nav,#sleepOverlay,#sleepClockWrap{transition:none;}
     #photoCard .slide{transform:none;}
     #weatherRefresh.spinning svg{animation:none;}
-    #sleepColon{animation:none;}
-    #sleepOverlay.on #sleepAmpm,#sleepOverlay.on #sleepTime,
-    #sleepOverlay.on #sleepDate{animation:none;}
+    #sleepOverlay.on #sleepFace{animation:none;}
     .mic-btn.recording::after{animation:none; opacity:0;}
   }
 </style>
@@ -642,9 +620,18 @@
 <!-- ================= SLEEP MODE ================= -->
 <div id="sleepOverlay" class="hidden" role="button" tabindex="0" aria-label="슬립 모드. 눌러서 잠깐 보기">
   <div id="sleepClockWrap">
-    <div id="sleepAmpm"></div>
-    <div id="sleepTime"><span id="sleepClock"><span id="sleepHour">--</span><span id="sleepColon" aria-hidden="true">:</span><span id="sleepMinute">--</span></span></div>
-    <div id="sleepDate"></div>
+    <svg id="sleepFace" viewBox="0 0 1000 1000" aria-hidden="true">
+      <text class="sleep-num" x="500" y="422" text-anchor="middle">12</text>
+      <text class="sleep-num" x="818" y="692" text-anchor="middle">3</text>
+      <text class="sleep-num" x="500" y="962" text-anchor="middle">6</text>
+      <text class="sleep-num" x="182" y="692" text-anchor="middle">9</text>
+      <text id="sleepDate" x="52" y="938"></text>
+      <line id="sleepHourHand" x1="500" y1="500" x2="500" y2="252"/>
+      <line id="sleepMinuteHand" x1="500" y1="500" x2="500" y2="128"/>
+      <line id="sleepSecondHand" x1="500" y1="592" x2="500" y2="86"/>
+      <circle cx="500" cy="500" r="21" fill="#000" stroke="#fff" stroke-width="7"/>
+      <circle cx="500" cy="500" r="6" fill="#57a773"/>
+    </svg>
   </div>
 </div>
 
@@ -716,7 +703,7 @@
     <p>모든 내용은 이 기기 브라우저에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 아래에서 내보내기로 백업해 두세요.</p>
 
     <h3>슬립 모드</h3>
-    <p>밤에는 검은 화면에 오전/오후, 큰 시계, 날짜·요일만 은은하게 보여줘요. 슬립 화면을 터치하면 잠깐 밝아졌다가 10초 뒤 다시 어두워지고, 시계 위 달 아이콘으로 언제든 켜고 끌 수 있어요.</p>
+    <p>밤에는 검은 배경에 큰 숫자(12·3·6·9)와 시침·분침·초침, 좌하단 요일·날짜만 보여줘요. 슬립 화면을 터치하면 잠깐 밝아졌다가 10초 뒤 다시 어두워지고, 시계 위 달 아이콘으로 언제든 켜고 끌 수 있어요.</p>
     <div class="setting-row">
       <span class="setting-label">자동으로 켜기<small>아래 시간대가 되면 저절로 슬립 모드가 돼요.</small></span>
       <label class="switch"><input type="checkbox" id="sleepAuto" aria-label="슬립 모드 자동 켜기"><span class="track"></span></label>
@@ -852,6 +839,7 @@
   /* sleep-mode runtime state (declared early: the clock tick reads it) */
   var sleepActive = false, sleepManual = false, sleepPeeking = false;
   var peekTimer = null, sleepFadeTimer = null, autoSleepSuppressed = false;
+  var sleepRaf = null;
 
   var toastTimer = null;
   function toast(msg){
@@ -902,6 +890,33 @@
 
   /* ---------- clock ---------- */
   var DOW = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
+  var DOW_ENG = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+  /* sleep face: rotate the hands to the real time (second hand
+     sweeps with milliseconds) and set the corner weekday + date */
+  function updateSleepFace(now){
+    var ms = now.getMilliseconds();
+    var sec = now.getSeconds() + ms/1000;
+    var min = now.getMinutes() + sec/60;
+    var hr = (now.getHours()%12) + min/60;
+    $("sleepHourHand").setAttribute("transform", "rotate("+(hr*30).toFixed(3)+" 500 500)");
+    $("sleepMinuteHand").setAttribute("transform", "rotate("+(min*6).toFixed(3)+" 500 500)");
+    $("sleepSecondHand").setAttribute("transform", "rotate("+(sec*6).toFixed(3)+" 500 500)");
+    $("sleepDate").textContent = DOW_ENG[now.getDay()]+" "+now.getDate();
+  }
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sleepSweep(){
+    if(!sleepActive){ sleepRaf = null; return; }
+    updateSleepFace(new Date());
+    sleepRaf = window.requestAnimationFrame(sleepSweep);
+  }
+  function startSleepSweep(){
+    if(reduceMotion || sleepRaf !== null || !window.requestAnimationFrame) return;
+    sleepRaf = window.requestAnimationFrame(sleepSweep);
+  }
+  function stopSleepSweep(){
+    if(sleepRaf !== null && window.cancelAnimationFrame) window.cancelAnimationFrame(sleepRaf);
+    sleepRaf = null;
+  }
   function tickClock(){
     var now = new Date(), h = now.getHours();
     var greet = h<5 ? "늦은 밤이에요" : h<9 ? "좋은 아침이에요" : h<12 ? "좋은 오전이에요"
@@ -912,13 +927,11 @@
     var h12 = h%12; if(h12===0) h12=12;
     $("clock").textContent = h12+":"+pad(now.getMinutes());
     $("seconds").textContent = pad(now.getSeconds());
-    /* sleep screen: 오전/오후, time, date and weekday only. The
-       block glides on a slow ellipse (a few pixels a minute, eased
-       over seconds) so nothing bright sits still all night */
-    $("sleepAmpm").textContent = h<12 ? "오전" : "오후";
-    $("sleepHour").textContent = h12;
-    $("sleepMinute").textContent = pad(now.getMinutes());
-    $("sleepDate").textContent = (now.getMonth()+1)+"월 "+now.getDate()+"일 "+DOW[now.getDay()];
+    /* sleep face hands + corner date (the rAF sweep refines this
+       between ticks while sleep is on). The face glides on a slow
+       ellipse (a few pixels a minute, eased over seconds) so
+       nothing bright sits still all night */
+    updateSleepFace(now);
     var sec = now.getSeconds();
     var driftAngle = (now.getMinutes() + sec/60)/60 * Math.PI * 2;
     var driftX = Math.sin(driftAngle)*11, driftY = Math.cos(driftAngle)*8;
@@ -1904,6 +1917,8 @@
     btn.setAttribute("aria-label", "슬립 모드 끄기");
     var meta = $("themeColor");
     if(meta) meta.setAttribute("content", "#000000");
+    updateSleepFace(new Date());
+    startSleepSweep();
   }
   function exitSleep(byUser){
     if(!sleepActive) return;
@@ -1911,6 +1926,7 @@
     sleepActive = false;
     sleepManual = false;
     sleepPeeking = false;
+    stopSleepSweep();
     if(peekTimer){ clearTimeout(peekTimer); peekTimer = null; }
     var overlay = $("sleepOverlay");
     overlay.className = "";
