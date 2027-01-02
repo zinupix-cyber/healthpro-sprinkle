@@ -341,30 +341,22 @@
   #bucketVoiceBar{margin-top:12px;}
   #bucketMicBtn{right:18px; bottom:25px; z-index:3;}
 
-  /* ---------- sleep mode : Numerals-style analog face ----------
-     Black background; giant grey numerals (12/3/6/9) dimmed for the
-     night, white hour/minute hands of one equal weight with rounded
-     ends (only their lengths differ), a thin second hand, and weekday
-     + date in the bottom-left corner — after the Apple Watch Numerals
-     face, inverted for the night. System font only (SF Pro on
-     iPad/iPhone, no webfont), so the numerals always render,
-     including on iPad Air 2 / iOS 15 Safari. Tap to peek at the
-     dashboard; it fades back alone. */
+  /* ---------- sleep mode : ultra-simple analog face ----------
+     Black background, nothing but twelve short tick marks, thin
+     white hour/minute hands of one equal weight (only their lengths
+     differ) and a small centre dot — no numerals, no second hand,
+     no date. Tap to peek at the dashboard; it fades back alone. */
   #sleepOverlay{position:fixed; top:0; left:0; right:0; bottom:0; background:#000; z-index:90;
     display:flex; align-items:center; justify-content:center; overflow:hidden;
     opacity:0; transition:opacity .9s ease; cursor:pointer;}
   #sleepOverlay.on{opacity:1;}
   #sleepOverlay.peek{opacity:0; pointer-events:none;}
   #sleepClockWrap{position:relative; line-height:0; transition:transform 9s ease-in-out;}
-  #sleepFace{display:block; width:98vmin; height:98vmin;}
-  .sleep-num{font-family:-apple-system,"SF Pro Display","Helvetica Neue","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-    font-size:540px; font-weight:500; letter-spacing:-.045em; fill:#3a3a3c;}
-  #sleepDate{font-family:-apple-system,"SF Pro Display","Helvetica Neue","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-    font-size:46px; font-weight:700; letter-spacing:.04em; fill:#8e8e93;}
+  #sleepFace{display:block; width:82vmin; height:82vmin;}
+  .sleep-tick{stroke:#c7c7cc; stroke-width:10; stroke-linecap:round;}
   /* hour and minute hands share one slim weight and rounded caps;
      length alone tells them apart */
-  #sleepHourHand,#sleepMinuteHand{stroke:#f5f5f7; stroke-width:17; stroke-linecap:round;}
-  #sleepSecondHand{stroke:rgba(255,255,255,.72); stroke-width:3; stroke-linecap:round;}
+  #sleepHourHand,#sleepMinuteHand{stroke:#f5f5f7; stroke-width:8; stroke-linecap:round;}
   /* entrance: the face settles in with a soft scale */
   #sleepOverlay.on #sleepFace{animation:sleep-in 1.15s cubic-bezier(.22,1,.36,1) both;}
   @keyframes sleep-in{from{opacity:0; transform:scale(.965);}to{opacity:1; transform:scale(1);}}
@@ -622,16 +614,23 @@
 <div id="sleepOverlay" class="hidden" role="button" tabindex="0" aria-label="슬립 모드. 눌러서 잠깐 보기">
   <div id="sleepClockWrap">
     <svg id="sleepFace" viewBox="0 0 1000 1000" aria-hidden="true">
-      <text class="sleep-num" x="500" y="422" text-anchor="middle">12</text>
-      <text class="sleep-num" x="818" y="692" text-anchor="middle">3</text>
-      <text class="sleep-num" x="500" y="962" text-anchor="middle">6</text>
-      <text class="sleep-num" x="182" y="692" text-anchor="middle">9</text>
-      <text id="sleepDate" x="52" y="938"></text>
-      <line id="sleepHourHand" x1="500" y1="532" x2="500" y2="258"/>
-      <line id="sleepMinuteHand" x1="500" y1="532" x2="500" y2="124"/>
-      <line id="sleepSecondHand" x1="500" y1="592" x2="500" y2="86"/>
-      <circle cx="500" cy="500" r="13" fill="#000" stroke="#f5f5f7" stroke-width="4.5"/>
-      <circle cx="500" cy="500" r="4" fill="#aeaeb2"/>
+      <g>
+        <line class="sleep-tick" x1="500" y1="48" x2="500" y2="108"/>
+        <line class="sleep-tick" x1="500" y1="48" x2="500" y2="108" transform="rotate(30 500 500)"/>
+        <line class="sleep-tick" x1="500" y1="48" x2="500" y2="108" transform="rotate(60 500 500)"/>
+        <line class="sleep-tick" x1="500" y1="48" x2="500" y2="108" transform="rotate(90 500 500)"/>
+        <line class="sleep-tick" x1="500" y1="48" x2="500" y2="108" transform="rotate(120 500 500)"/>
+        <line class="sleep-tick" x1="500" y1="48" x2="500" y2="108" transform="rotate(150 500 500)"/>
+        <line class="sleep-tick" x1="500" y1="48" x2="500" y2="108" transform="rotate(180 500 500)"/>
+        <line class="sleep-tick" x1="500" y1="48" x2="500" y2="108" transform="rotate(210 500 500)"/>
+        <line class="sleep-tick" x1="500" y1="48" x2="500" y2="108" transform="rotate(240 500 500)"/>
+        <line class="sleep-tick" x1="500" y1="48" x2="500" y2="108" transform="rotate(270 500 500)"/>
+        <line class="sleep-tick" x1="500" y1="48" x2="500" y2="108" transform="rotate(300 500 500)"/>
+        <line class="sleep-tick" x1="500" y1="48" x2="500" y2="108" transform="rotate(330 500 500)"/>
+      </g>
+      <line id="sleepHourHand" x1="500" y1="500" x2="500" y2="240"/>
+      <line id="sleepMinuteHand" x1="500" y1="500" x2="500" y2="122"/>
+      <circle cx="500" cy="500" r="10" fill="#f5f5f7"/>
     </svg>
   </div>
 </div>
@@ -704,7 +703,7 @@
     <p>모든 내용은 이 기기 브라우저에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 아래에서 내보내기로 백업해 두세요.</p>
 
     <h3>슬립 모드</h3>
-    <p>밤에는 검은 배경에 큰 숫자(12·3·6·9)와 시침·분침·초침, 좌하단 요일·날짜만 보여줘요. 슬립 화면을 터치하면 잠깐 밝아졌다가 10초 뒤 다시 어두워지고, 시계 위 달 아이콘으로 언제든 켜고 끌 수 있어요.</p>
+    <p>밤에는 검은 배경에 12개의 눈금과 얇은 시침·분침만 보여줘요. 슬립 화면을 터치하면 잠깐 밝아졌다가 10초 뒤 다시 어두워지고, 시계 위 달 아이콘으로 언제든 켜고 끌 수 있어요.</p>
     <div class="setting-row">
       <span class="setting-label">자동으로 켜기<small>아래 시간대가 되면 저절로 슬립 모드가 돼요.</small></span>
       <label class="switch"><input type="checkbox" id="sleepAuto" aria-label="슬립 모드 자동 켜기"><span class="track"></span></label>
@@ -891,18 +890,14 @@
 
   /* ---------- clock ---------- */
   var DOW = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
-  var DOW_ENG = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
-  /* sleep face: rotate the hands to the real time (second hand
-     sweeps with milliseconds) and set the corner weekday + date */
+  /* sleep face: rotate the hour/minute hands to the real time
+     (the minute hand glides with seconds + milliseconds) */
   function updateSleepFace(now){
-    var ms = now.getMilliseconds();
-    var sec = now.getSeconds() + ms/1000;
+    var sec = now.getSeconds() + now.getMilliseconds()/1000;
     var min = now.getMinutes() + sec/60;
     var hr = (now.getHours()%12) + min/60;
     $("sleepHourHand").setAttribute("transform", "rotate("+(hr*30).toFixed(3)+" 500 500)");
     $("sleepMinuteHand").setAttribute("transform", "rotate("+(min*6).toFixed(3)+" 500 500)");
-    $("sleepSecondHand").setAttribute("transform", "rotate("+(sec*6).toFixed(3)+" 500 500)");
-    $("sleepDate").textContent = DOW_ENG[now.getDay()]+" "+now.getDate();
   }
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function sleepSweep(){
@@ -928,8 +923,8 @@
     var h12 = h%12; if(h12===0) h12=12;
     $("clock").textContent = h12+":"+pad(now.getMinutes());
     $("seconds").textContent = pad(now.getSeconds());
-    /* sleep face hands + corner date (the rAF sweep refines this
-       between ticks while sleep is on). The face glides on a slow
+    /* sleep face hands (the rAF sweep refines this between ticks
+       while sleep is on). The face glides on a slow
        ellipse (a few pixels a minute, eased over seconds) so
        nothing bright sits still all night */
     updateSleepFace(now);
