@@ -349,51 +349,58 @@
     box-shadow:0 2px 8px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.6);}
   .seg-tab:active{opacity:.75;}
 
-  /* 생활계획표 : a 24-hour circular chart (0시 at the top, clockwise)
-     with coloured segment arcs, hour ticks, a red now-marker and the
-     current segment named in the centre; editable rows sit beside it
-     (below it in portrait). Tapping an arc edits that segment. */
+  /* 생활계획표 : hand-drawn timetable style — a white paper disc
+     divided into pie slices by thin lines (0시 at the top, clockwise),
+     the segment name written inside its slice, hour numbers every
+     2 hours outside, and only a pale colour along each slice's rim.
+     The current slice gets a faint warm wash and a thin red now-hand;
+     a one-line caption under the disc names the current segment.
+     Editable rows sit beside it (below it in portrait); tapping a
+     slice edits that segment. The disc stays white in dark mode too,
+     like a sheet of paper on the card. */
   #scheduleView{flex:1; min-height:0; display:flex; flex-direction:column;}
   #dayCircleWrap{position:relative; flex:0 0 auto; align-self:center;
-    width:min(72vw,330px); margin-top:10px;}
+    width:min(78vw,340px); margin-top:6px;}
   #dayCircle svg{display:block; width:100%; height:auto;}
-  .day-track{fill:none; stroke:var(--fill);}
-  .day-arc{fill:none; cursor:pointer; transition:opacity .15s ease;}
-  @media (hover:hover){ .day-arc:hover{opacity:.82;} }
-  .day-arc.now-arc{filter:saturate(1.22) brightness(1.05);}
-  .day-tick{stroke:var(--track); stroke-linecap:round;}
-  .day-tick.major{stroke:var(--faint);}
-  .day-hour{fill:var(--sub); font-size:13.5px; font-weight:650;
+  .day-paper{fill:#ffffff;}
+  .day-slice{fill:#ffffff; stroke:#3a3a3c; stroke-width:1.1; cursor:pointer;
+    transition:fill .15s ease;}
+  @media (hover:hover){ .day-slice:hover{fill:#f6f6f8;} .day-slice.now-slice:hover{fill:#fbe9d4;} }
+  .day-slice.now-slice{fill:#fdf0e0;}
+  .day-rim{fill:none; pointer-events:none;}
+  .day-outline{fill:none; stroke:rgba(58,58,60,.4); stroke-width:1; pointer-events:none;}
+  .day-tick{stroke:var(--faint); stroke-linecap:round;}
+  .day-hour{fill:var(--sub); font-size:15px; font-weight:500;
     font-variant-numeric:tabular-nums; text-anchor:middle; dominant-baseline:central;}
-  .day-arc-label{font-weight:700; text-anchor:middle; dominant-baseline:central;
-    pointer-events:none; paint-order:stroke; stroke:rgba(0,0,0,.14); stroke-width:2.5px;}
-  .day-arc-range{font-weight:600; text-anchor:middle; dominant-baseline:central;
-    pointer-events:none; paint-order:stroke; stroke:rgba(0,0,0,.14); stroke-width:2.5px;}
+  .day-arc-label{fill:#2c2c2e; font-weight:600; letter-spacing:-.01em;
+    text-anchor:middle; dominant-baseline:central; pointer-events:none;}
+  .day-arc-range{fill:#8a8a8e; font-weight:500; text-anchor:middle;
+    dominant-baseline:central; pointer-events:none; font-variant-numeric:tabular-nums;}
   .now-hand{stroke:var(--red); stroke-linecap:round;}
-  .now-dot{fill:var(--red); stroke:var(--card); stroke-width:2.5px;}
-  #circleCenter{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
-    width:44%; text-align:center; pointer-events:none;}
-  #circleNowTime{font-size:13px; font-weight:600; color:var(--faint);
-    font-variant-numeric:tabular-nums; line-height:1.3; white-space:nowrap;}
-  #circleNowLabel{font-size:clamp(19px,2.6vw,27px); font-weight:750; letter-spacing:-.025em;
-    line-height:1.22; margin-top:3px; word-break:keep-all;}
-  #circleNowSub{font-size:12.5px; font-weight:550; color:var(--sub);
-    font-variant-numeric:tabular-nums; line-height:1.45; margin-top:4px;
-    word-break:keep-all; white-space:pre-line;}
+  .now-dot{fill:var(--red); stroke:#ffffff; stroke-width:2px;}
+  .day-center{fill:#ffffff; stroke:#3a3a3c; stroke-width:1.1;}
+  .day-center-dot{fill:#3a3a3c;}
+  #circleCenter{margin-top:4px; text-align:center; pointer-events:none;
+    display:flex; justify-content:center; align-items:baseline; flex-wrap:wrap; gap:2px 8px;}
+  #circleNowTime{font-size:13px; font-weight:500; color:var(--faint);
+    font-variant-numeric:tabular-nums; line-height:1.35; white-space:nowrap;}
+  #circleNowLabel{font-size:16.5px; font-weight:700; letter-spacing:-.02em;
+    line-height:1.35; word-break:keep-all;}
+  #circleNowSub{font-size:12.5px; font-weight:500; color:var(--sub);
+    font-variant-numeric:tabular-nums; line-height:1.35; word-break:keep-all;}
   #scheduleSide{flex:1; min-height:0; min-width:0; display:flex; flex-direction:column;}
   @media (min-width:901px) and (orientation:landscape){
-    #scheduleView{flex-direction:row; align-items:stretch; gap:8px;}
-    #dayCircleWrap{align-self:center; width:min(46%,430px); margin-top:0;}
+    #scheduleView{flex-direction:row; align-items:stretch; gap:14px;}
+    #dayCircleWrap{align-self:center; width:min(47%,440px); margin-top:0;}
     .sched-time{min-width:102px;}
   }
   #scheduleList{overflow-y:auto; -webkit-overflow-scrolling:touch; margin:4px -4px 0;
     padding:0 4px 6px; flex:1; min-height:0; scrollbar-width:none;}
   #scheduleList::-webkit-scrollbar{width:0; height:0;}
-  .sched-row{display:flex; align-items:center; gap:13px; width:100%; text-align:left;
-    padding:13px 14px; border-radius:18px; transition:background .18s ease;}
+  .sched-row{display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    padding:12px 8px; border-bottom:1px solid var(--line); transition:background .18s ease;}
   .sched-row:active{background:var(--fill);}
-  .sched-row.now{background:var(--blue-soft);}
-  .sched-dot{flex:0 0 11px; width:11px; height:11px; border-radius:50%;}
+  .sched-dot{flex:0 0 9px; width:9px; height:9px; border-radius:50%;}
   .sched-time{flex:0 0 auto; min-width:118px;}
   .sched-range{display:block; font-size:15.5px; font-weight:650; letter-spacing:-.01em;
     font-variant-numeric:tabular-nums; line-height:1.3; white-space:nowrap;}
@@ -402,8 +409,8 @@
   .sched-label{flex:1; min-width:0; font-size:17px; font-weight:550; letter-spacing:-.015em;
     line-height:1.35; word-break:break-word;}
   .sched-row.now .sched-label{font-weight:700;}
-  .now-pill{flex:0 0 auto; background:var(--blue); color:#fff; font-size:12px; font-weight:700;
-    letter-spacing:-.01em; border-radius:999px; padding:4px 11px; line-height:1.3; white-space:nowrap;}
+  .now-pill{flex:0 0 auto; color:var(--red); font-size:12.5px; font-weight:700;
+    letter-spacing:-.01em; line-height:1.3; white-space:nowrap;}
   .sched-chev{flex:0 0 auto; color:var(--faint); font-size:19px; font-weight:300; line-height:1;}
   .sched-form{background:var(--fill); border-radius:18px; padding:15px 16px; margin:6px 0;}
   .sched-form .time-row{display:flex; align-items:center; gap:9px;}
@@ -419,10 +426,10 @@
   .sched-form .btn-row .pill-btn,.sched-form .btn-row .ghost-btn{min-height:44px; padding:9px 17px; font-size:14.5px;}
   .sched-form .del-text-btn{color:var(--red); font-size:14.5px; font-weight:600;
     min-height:44px; padding:9px 10px; margin-right:auto; white-space:nowrap;}
-  #scheduleAddBtn{flex:0 0 auto; width:100%; color:var(--blue); font-size:15.5px; font-weight:650;
-    letter-spacing:-.01em; min-height:48px; margin-top:8px; border-radius:16px;
-    background:var(--blue-soft); transition:opacity .15s ease,transform .15s ease;}
-  #scheduleAddBtn:active{opacity:.75; transform:scale(.99);}
+  #scheduleAddBtn{flex:0 0 auto; width:100%; color:var(--blue); font-size:15px; font-weight:600;
+    letter-spacing:-.01em; min-height:46px; margin-top:4px;
+    transition:opacity .15s ease,transform .15s ease;}
+  #scheduleAddBtn:active{opacity:.6; transform:scale(.99);}
 
   /* ---------- sleep mode : minimal night clock ----------
      Pure black, three centred lines only: 오전/오후, the time,
@@ -574,8 +581,8 @@
     #bucketList .check-text{font-size:16px;}
     #bucketMicBtn{right:14px; bottom:19px;}
     .seg-tab{font-size:14px; padding:6px 15px; min-height:34px;}
-    #dayCircleWrap{width:min(44%,380px);}
-    .sched-row{padding:11px 13px;}
+    #dayCircleWrap{width:min(43%,352px);}
+    .sched-row{padding:11px 8px;}
     .sched-label{font-size:16px;}
     .sched-range{font-size:15px;}
     #scheduleAddBtn{min-height:44px; margin-top:6px;}
@@ -624,8 +631,14 @@
     #bucketMicBtn{right:10px; bottom:19px;}
     #bucketList .check-text{font-size:15.5px;}
     .seg-tab{font-size:13.5px; padding:6px 13px;}
-    #dayCircleWrap{width:min(66vw,300px); margin-top:6px;}
-    #circleNowLabel{font-size:21px;}
+    #dayCircleWrap{width:min(78vw,322px); margin-top:4px;}
+    #circleNowLabel{font-size:16px;}
+    /* stacked portrait: disc + rows outgrow the card, so the whole
+       schedule area scrolls instead of squeezing the rows away */
+    #scheduleView{overflow-y:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
+    #scheduleView::-webkit-scrollbar{width:0; height:0;}
+    #scheduleSide{flex:0 0 auto;}
+    #scheduleList{flex:0 0 auto; overflow:visible;}
     #bucketListCount{font-size:12.5px;}
     .sched-row{gap:10px; padding:12px 10px;}
     .sched-time{min-width:104px;}
@@ -1292,12 +1305,12 @@
      save to localStorage with everything else, so export/import
      and reset cover them too. Rows sort by start time; a segment
      ending earlier than it starts crosses midnight (e.g. sleep).
-     Tap a row (or its arc) to edit its times/label or delete it;
-     구간 추가 appends a new one. The day is drawn as a 24-hour
-     circle — 0시 at the top, clockwise — with the current segment
-     widened, a red now-marker, and its name in the centre. */
-  var SCHED_COLORS = ["#0a84ff","#30d158","#ff9f0a","#bf5af2",
-                      "#ff375f","#64d2ff","#ffd60a","#ac8e68"];
+     Tap a row (or its slice) to edit its times/label or delete it;
+     구간 추가 appends a new one. The day is drawn like a hand-drawn
+     생활계획표 — a white disc of thin-lined pie slices, 0시 at the
+     top, clockwise, names inside the slices, numbers every 2 hours
+     outside, colour kept pale and only along each slice's rim. */
+  var SCHED_COLORS = ["#8f96c9","#eda873","#aeb4bc","#d29bb8"];
   function schedMinutes(hhmm){
     var p = String(hhmm||"0:0").split(":");
     return (+p[0])*60 + (+p[1]||0);
@@ -1357,8 +1370,8 @@
   $("tabChecklist").addEventListener("click", function(){ setBucketTab("checklist"); });
   $("tabSchedule").addEventListener("click", function(){ setBucketTab("schedule"); });
 
-  /* --- circular chart geometry: minutes -> angle, 0시 at top --- */
-  var CIRC = { c:186, r:116, w:64 }; /* viewBox 372, arc mid-radius, arc thickness */
+  /* --- pie geometry: minutes -> angle, 0시 at top, clockwise --- */
+  var CIRC = { c:200, r:164 }; /* viewBox 400, disc radius; numbers sit outside */
   function circPoint(mins, radius){
     var a = (mins/1440)*Math.PI*2 - Math.PI/2;
     return [CIRC.c + radius*Math.cos(a), CIRC.c + radius*Math.sin(a)];
@@ -1370,72 +1383,103 @@
     return "M"+p1[0].toFixed(2)+" "+p1[1].toFixed(2)+
       " A"+radius+" "+radius+" 0 "+large+" 1 "+p2[0].toFixed(2)+" "+p2[1].toFixed(2);
   }
-  function arcTextColor(hex){
-    var n = parseInt(hex.slice(1), 16);
-    var lum = (0.299*((n>>16)&255) + 0.587*((n>>8)&255) + 0.114*(n&255)) / 255;
-    return lum > 0.62 ? "#1d1d1f" : "#ffffff";
+  function circSlicePath(startMins, durMins){
+    var p1 = circPoint(startMins, CIRC.r);
+    var p2 = circPoint(startMins + durMins, CIRC.r);
+    var large = durMins > 720 ? 1 : 0;
+    return "M"+CIRC.c+" "+CIRC.c+" L"+p1[0].toFixed(2)+" "+p1[1].toFixed(2)+
+      " A"+CIRC.r+" "+CIRC.r+" 0 "+large+" 1 "+p2[0].toFixed(2)+" "+p2[1].toFixed(2)+" Z";
   }
   function renderDayCircle(segs, now, nowMins){
     var parts = [];
-    parts.push('<svg viewBox="0 0 372 372" role="img" aria-label="24시간 원형 생활계획표">');
-    /* empty-day track */
-    parts.push('<circle class="day-track" cx="'+CIRC.c+'" cy="'+CIRC.c+'" r="'+CIRC.r+
-      '" stroke-width="'+CIRC.w+'"/>');
-    /* segment arcs */
+    parts.push('<svg viewBox="0 0 400 400" role="img" aria-label="24시간 원형 생활계획표">');
+    /* white paper disc; uncovered hours simply stay blank */
+    parts.push('<circle class="day-paper" cx="'+CIRC.c+'" cy="'+CIRC.c+'" r="'+CIRC.r+'"/>');
+    /* pie slices divided by thin lines */
     var nowSeg = null;
     segs.forEach(function(seg, i){
       var isNow = segmentContains(seg, nowMins);
       if(isNow && !nowSeg) nowSeg = seg;
-      var color = SCHED_COLORS[i % SCHED_COLORS.length];
-      parts.push('<path class="day-arc'+(isNow ? " now-arc" : "")+'" data-seg="'+esc(String(seg.id))+
-        '" d="'+circArcPath(schedMinutes(seg.start), schedDuration(seg), CIRC.r)+
-        '" stroke="'+color+'" stroke-width="'+(isNow ? CIRC.w+11 : CIRC.w)+'">'+
-        '<title>'+esc(seg.label)+" "+esc(seg.start)+" – "+esc(seg.end)+'</title></path>');
-    });
-    /* hour ticks + numbers every 3 hours */
-    for(var h=0; h<24; h++){
-      var major = h % 3 === 0;
-      var t1 = circPoint(h*60, CIRC.r + CIRC.w/2 + 5);
-      var t2 = circPoint(h*60, CIRC.r + CIRC.w/2 + (major ? 13 : 9));
-      parts.push('<line class="day-tick'+(major ? " major" : "")+'" x1="'+t1[0].toFixed(1)+
-        '" y1="'+t1[1].toFixed(1)+'" x2="'+t2[0].toFixed(1)+'" y2="'+t2[1].toFixed(1)+
-        '" stroke-width="'+(major ? 2.2 : 1.4)+'"/>');
-      if(major){
-        var np = circPoint(h*60, CIRC.r + CIRC.w/2 + 25);
-        parts.push('<text class="day-hour" x="'+np[0].toFixed(1)+'" y="'+np[1].toFixed(1)+'">'+h+'</text>');
-      }
-    }
-    /* labels on arcs wide enough to hold them */
-    segs.forEach(function(seg, i){
-      var dur = schedDuration(seg);
-      if(dur < 100 || seg.label.length > Math.max(4, dur/26)) return;
-      var mid = schedMinutes(seg.start) + dur/2;
-      var lp = circPoint(mid, CIRC.r);
-      var fill = arcTextColor(SCHED_COLORS[i % SCHED_COLORS.length]);
-      if(dur >= 220){
-        parts.push('<text class="day-arc-label" fill="'+fill+'" font-size="16.5" x="'+
-          lp[0].toFixed(1)+'" y="'+(lp[1]-10).toFixed(1)+'">'+esc(seg.label)+'</text>');
-        parts.push('<text class="day-arc-range" fill="'+fill+'" font-size="12" opacity=".88" x="'+
-          lp[0].toFixed(1)+'" y="'+(lp[1]+11).toFixed(1)+'">'+esc(seg.start)+" – "+esc(seg.end)+'</text>');
+      var title = '<title>'+esc(seg.label)+" "+esc(seg.start)+" – "+esc(seg.end)+'</title>';
+      if(schedDuration(seg) >= 1440){
+        parts.push('<circle class="day-slice'+(isNow ? " now-slice" : "")+'" data-seg="'+
+          esc(String(seg.id))+'" cx="'+CIRC.c+'" cy="'+CIRC.c+'" r="'+CIRC.r+'">'+title+'</circle>');
       } else {
-        parts.push('<text class="day-arc-label" fill="'+fill+'" font-size="15.5" x="'+
-          lp[0].toFixed(1)+'" y="'+lp[1].toFixed(1)+'">'+esc(seg.label)+'</text>');
+        parts.push('<path class="day-slice'+(isNow ? " now-slice" : "")+'" data-seg="'+
+          esc(String(seg.id))+'" d="'+circSlicePath(schedMinutes(seg.start), schedDuration(seg))+
+          '">'+title+'</path>');
       }
     });
-    /* now marker: hand from the hole to past the arc, dot on the arc */
+    /* pale colour only along each slice's rim, like marker on paper */
+    segs.forEach(function(seg, i){
+      if(schedDuration(seg) >= 1440) return;
+      parts.push('<path class="day-rim" d="'+
+        circArcPath(schedMinutes(seg.start), schedDuration(seg), CIRC.r - 3.5)+
+        '" stroke="'+SCHED_COLORS[i % SCHED_COLORS.length]+'" stroke-width="7"/>');
+    });
+    parts.push('<circle class="day-outline" cx="'+CIRC.c+'" cy="'+CIRC.c+'" r="'+CIRC.r+'"/>');
+    /* small tick + number every 2 hours, 12 at top and bottom */
+    for(var h=0; h<24; h+=2){
+      var t1 = circPoint(h*60, CIRC.r + 4);
+      var t2 = circPoint(h*60, CIRC.r + 10);
+      parts.push('<line class="day-tick" x1="'+t1[0].toFixed(1)+
+        '" y1="'+t1[1].toFixed(1)+'" x2="'+t2[0].toFixed(1)+'" y2="'+t2[1].toFixed(1)+
+        '" stroke-width="1.4"/>');
+      var np = circPoint(h*60, CIRC.r + 23);
+      parts.push('<text class="day-hour" x="'+np[0].toFixed(1)+'" y="'+np[1].toFixed(1)+'">'+
+        ((h % 12) || 12)+'</text>');
+    }
+    /* segment name inside its slice; narrow slices read along the
+       radius (flipped on the left half so the text stays upright),
+       wide slices stay horizontal and also show their time range */
+    segs.forEach(function(seg){
+      var dur = schedDuration(seg);
+      if(dur < 20) return;
+      var mid = schedMinutes(seg.start) + dur/2;
+      var dist = dur >= 300 ? CIRC.r*0.55 : dur >= 150 ? CIRC.r*0.62 : CIRC.r*0.70;
+      var lp = circPoint(mid, dist);
+      var size = dur >= 300 ? 17 : dur >= 180 ? 16 : dur >= 110 ? 15 : dur >= 60 ? 13.5 : 12;
+      if(seg.label.length > 9) size = Math.min(size, 13.5);
+      var x = lp[0].toFixed(1), y = lp[1].toFixed(1);
+      if(dur < 170){
+        var deg = (mid/1440)*360 - 90;
+        if(Math.cos(deg*Math.PI/180) < 0) deg += 180;
+        parts.push('<text class="day-arc-label" font-size="'+size+'" x="'+x+'" y="'+y+
+          '" transform="rotate('+deg.toFixed(1)+" "+x+" "+y+')">'+esc(seg.label)+'</text>');
+        return;
+      }
+      var words = seg.label.split(" ");
+      var twoLines = seg.label.length > 7 && words.length > 1;
+      if(twoLines){
+        var half = Math.ceil(words.length/2);
+        parts.push('<text class="day-arc-label" font-size="'+size+'" x="'+x+'" y="'+y+'">'+
+          '<tspan x="'+x+'" dy="-0.62em">'+esc(words.slice(0,half).join(" "))+'</tspan>'+
+          '<tspan x="'+x+'" dy="1.24em">'+esc(words.slice(half).join(" "))+'</tspan></text>');
+      } else {
+        var labelY = dur >= 240 ? lp[1] - 11 : lp[1];
+        parts.push('<text class="day-arc-label" font-size="'+size+'" x="'+x+
+          '" y="'+labelY.toFixed(1)+'">'+esc(seg.label)+'</text>');
+        if(dur >= 240){
+          parts.push('<text class="day-arc-range" font-size="12" x="'+x+
+            '" y="'+(lp[1]+12).toFixed(1)+'">'+esc(seg.start)+" – "+esc(seg.end)+'</text>');
+        }
+      }
+    });
+    /* now marker: a thin red hand from the centre to the rim */
     var nowExact = nowMins + now.getSeconds()/60;
-    var hp1 = circPoint(nowExact, CIRC.r - CIRC.w/2 - 7);
-    var hp2 = circPoint(nowExact, CIRC.r + CIRC.w/2 + 3);
-    var dp = circPoint(nowExact, CIRC.r);
-    parts.push('<line class="now-hand" x1="'+hp1[0].toFixed(1)+'" y1="'+hp1[1].toFixed(1)+
-      '" x2="'+hp2[0].toFixed(1)+'" y2="'+hp2[1].toFixed(1)+'" stroke-width="3"/>');
-    parts.push('<circle class="now-dot" cx="'+dp[0].toFixed(1)+'" cy="'+dp[1].toFixed(1)+'" r="6"/>');
+    var hp2 = circPoint(nowExact, CIRC.r - 1);
+    var dp = circPoint(nowExact, CIRC.r - 8);
+    parts.push('<line class="now-hand" x1="'+CIRC.c+'" y1="'+CIRC.c+
+      '" x2="'+hp2[0].toFixed(1)+'" y2="'+hp2[1].toFixed(1)+'" stroke-width="2"/>');
+    parts.push('<circle class="now-dot" cx="'+dp[0].toFixed(1)+'" cy="'+dp[1].toFixed(1)+'" r="4.5"/>');
+    parts.push('<circle class="day-center" cx="'+CIRC.c+'" cy="'+CIRC.c+'" r="9"/>');
+    parts.push('<circle class="day-center-dot" cx="'+CIRC.c+'" cy="'+CIRC.c+'" r="2.2"/>');
     parts.push('</svg>');
     $("dayCircle").innerHTML = parts.join("");
-    /* tapping an arc opens that segment's editor, same as its row */
-    var arcs = $("dayCircle").querySelectorAll(".day-arc");
-    for(var k=0; k<arcs.length; k++){
-      arcs[k].addEventListener("click", function(){
+    /* tapping a slice opens that segment's editor, same as its row */
+    var slices = $("dayCircle").querySelectorAll(".day-slice");
+    for(var k=0; k<slices.length; k++){
+      slices[k].addEventListener("click", function(){
         var id = this.getAttribute("data-seg");
         var m = state.members[bucketIdx];
         for(var j=0; j<m.schedule.length; j++){
@@ -1444,7 +1488,7 @@
         renderSchedule();
       });
     }
-    /* centre: current time + current segment */
+    /* caption under the disc: current time + current segment */
     var hh = now.getHours();
     $("circleNowTime").textContent =
       (hh < 12 ? "오전 " : "오후 ") + ((hh % 12) || 12) + ":" + pad(now.getMinutes());
@@ -1453,7 +1497,7 @@
       if(left <= 0) left += 1440;
       $("circleNowLabel").textContent = nowSeg.label;
       $("circleNowSub").textContent =
-        nowSeg.start + " – " + nowSeg.end + "\n" + formatDuration(left) + " 남음";
+        nowSeg.start + " – " + nowSeg.end + " · " + formatDuration(left) + " 남음";
     } else {
       $("circleNowLabel").textContent = segs.length ? "빈 시간" : "생활계획표";
       $("circleNowSub").textContent = segs.length
