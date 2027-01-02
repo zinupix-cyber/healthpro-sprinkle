@@ -349,24 +349,43 @@
     box-shadow:0 2px 8px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.6);}
   .seg-tab:active{opacity:.75;}
 
-  /* 생활계획표 : 24-hour strip on top, editable rows under it.
-     The segment containing the current time is highlighted and
-     carries a 지금 pill; a red marker on the strip shows now. */
+  /* 생활계획표 : a 24-hour circular chart (0시 at the top, clockwise)
+     with coloured segment arcs, hour ticks, a red now-marker and the
+     current segment named in the centre; editable rows sit beside it
+     (below it in portrait). Tapping an arc edits that segment. */
   #scheduleView{flex:1; min-height:0; display:flex; flex-direction:column;}
-  #dayBarWrap{padding:16px 2px 2px; flex:0 0 auto;}
-  #dayBar{position:relative; height:34px; border-radius:12px; background:var(--fill); overflow:hidden;}
-  .day-seg{position:absolute; top:0; bottom:0; box-shadow:inset -2px 0 0 var(--card);}
-  .day-seg.now-seg{filter:saturate(1.25) brightness(1.06);}
-  #nowMarker{position:absolute; top:0; bottom:0; width:2.5px; margin-left:-1.25px;
-    background:var(--red); border-radius:2px; z-index:2;}
-  #nowMarker::after{content:""; position:absolute; top:-1px; left:50%; width:9px; height:9px;
-    margin-left:-4.5px; border-radius:50%; background:var(--red);
-    box-shadow:0 0 0 2.5px var(--card);}
-  #dayBarHours{position:relative; height:18px; margin-top:5px;}
-  #dayBarHours span{position:absolute; transform:translateX(-50%); font-size:11px; font-weight:600;
-    color:var(--faint); font-variant-numeric:tabular-nums; white-space:nowrap;}
-  #dayBarHours span:first-child{transform:none;}
-  #dayBarHours span:last-child{transform:translateX(-100%);}
+  #dayCircleWrap{position:relative; flex:0 0 auto; align-self:center;
+    width:min(72vw,330px); margin-top:10px;}
+  #dayCircle svg{display:block; width:100%; height:auto;}
+  .day-track{fill:none; stroke:var(--fill);}
+  .day-arc{fill:none; cursor:pointer; transition:opacity .15s ease;}
+  @media (hover:hover){ .day-arc:hover{opacity:.82;} }
+  .day-arc.now-arc{filter:saturate(1.22) brightness(1.05);}
+  .day-tick{stroke:var(--track); stroke-linecap:round;}
+  .day-tick.major{stroke:var(--faint);}
+  .day-hour{fill:var(--sub); font-size:13.5px; font-weight:650;
+    font-variant-numeric:tabular-nums; text-anchor:middle; dominant-baseline:central;}
+  .day-arc-label{font-weight:700; text-anchor:middle; dominant-baseline:central;
+    pointer-events:none; paint-order:stroke; stroke:rgba(0,0,0,.14); stroke-width:2.5px;}
+  .day-arc-range{font-weight:600; text-anchor:middle; dominant-baseline:central;
+    pointer-events:none; paint-order:stroke; stroke:rgba(0,0,0,.14); stroke-width:2.5px;}
+  .now-hand{stroke:var(--red); stroke-linecap:round;}
+  .now-dot{fill:var(--red); stroke:var(--card); stroke-width:2.5px;}
+  #circleCenter{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:44%; text-align:center; pointer-events:none;}
+  #circleNowTime{font-size:13px; font-weight:600; color:var(--faint);
+    font-variant-numeric:tabular-nums; line-height:1.3; white-space:nowrap;}
+  #circleNowLabel{font-size:clamp(19px,2.6vw,27px); font-weight:750; letter-spacing:-.025em;
+    line-height:1.22; margin-top:3px; word-break:keep-all;}
+  #circleNowSub{font-size:12.5px; font-weight:550; color:var(--sub);
+    font-variant-numeric:tabular-nums; line-height:1.45; margin-top:4px;
+    word-break:keep-all; white-space:pre-line;}
+  #scheduleSide{flex:1; min-height:0; min-width:0; display:flex; flex-direction:column;}
+  @media (min-width:901px) and (orientation:landscape){
+    #scheduleView{flex-direction:row; align-items:stretch; gap:8px;}
+    #dayCircleWrap{align-self:center; width:min(46%,430px); margin-top:0;}
+    .sched-time{min-width:102px;}
+  }
   #scheduleList{overflow-y:auto; -webkit-overflow-scrolling:touch; margin:4px -4px 0;
     padding:0 4px 6px; flex:1; min-height:0; scrollbar-width:none;}
   #scheduleList::-webkit-scrollbar{width:0; height:0;}
@@ -555,8 +574,7 @@
     #bucketList .check-text{font-size:16px;}
     #bucketMicBtn{right:14px; bottom:19px;}
     .seg-tab{font-size:14px; padding:6px 15px; min-height:34px;}
-    #dayBarWrap{padding-top:13px;}
-    #dayBar{height:30px;}
+    #dayCircleWrap{width:min(44%,380px);}
     .sched-row{padding:11px 13px;}
     .sched-label{font-size:16px;}
     .sched-range{font-size:15px;}
@@ -606,6 +624,8 @@
     #bucketMicBtn{right:10px; bottom:19px;}
     #bucketList .check-text{font-size:15.5px;}
     .seg-tab{font-size:13.5px; padding:6px 13px;}
+    #dayCircleWrap{width:min(66vw,300px); margin-top:6px;}
+    #circleNowLabel{font-size:21px;}
     #bucketListCount{font-size:12.5px;}
     .sched-row{gap:10px; padding:12px 10px;}
     .sched-time{min-width:104px;}
@@ -764,12 +784,18 @@
       </div>
       <div class="check-list" id="bucketList"></div>
       <div id="scheduleView" class="hidden">
-        <div id="dayBarWrap">
-          <div id="dayBar" aria-hidden="true"></div>
-          <div id="dayBarHours" aria-hidden="true"><span style="left:0">0시</span><span style="left:25%">6시</span><span style="left:50%">12시</span><span style="left:75%">18시</span><span style="left:100%">24시</span></div>
+        <div id="dayCircleWrap">
+          <div id="dayCircle"></div>
+          <div id="circleCenter">
+            <div id="circleNowTime"></div>
+            <div id="circleNowLabel"></div>
+            <div id="circleNowSub"></div>
+          </div>
         </div>
-        <div id="scheduleList"></div>
-        <button id="scheduleAddBtn" type="button">+ 구간 추가</button>
+        <div id="scheduleSide">
+          <div id="scheduleList"></div>
+          <button id="scheduleAddBtn" type="button">+ 구간 추가</button>
+        </div>
       </div>
       <div class="voice-bar hidden" id="bucketVoiceBar">
         <p class="voice-text" id="bucketVoiceText" aria-live="polite"></p>
@@ -1266,9 +1292,10 @@
      save to localStorage with everything else, so export/import
      and reset cover them too. Rows sort by start time; a segment
      ending earlier than it starts crosses midnight (e.g. sleep).
-     Tap a row to edit its times/label or delete it; 구간 추가
-     appends a new one. The segment containing the current time
-     is highlighted, with a marker on the 24-hour strip. */
+     Tap a row (or its arc) to edit its times/label or delete it;
+     구간 추가 appends a new one. The day is drawn as a 24-hour
+     circle — 0시 at the top, clockwise — with the current segment
+     widened, a red now-marker, and its name in the centre. */
   var SCHED_COLORS = ["#0a84ff","#30d158","#ff9f0a","#bf5af2",
                       "#ff375f","#64d2ff","#ffd60a","#ac8e68"];
   function schedMinutes(hhmm){
@@ -1330,6 +1357,111 @@
   $("tabChecklist").addEventListener("click", function(){ setBucketTab("checklist"); });
   $("tabSchedule").addEventListener("click", function(){ setBucketTab("schedule"); });
 
+  /* --- circular chart geometry: minutes -> angle, 0시 at top --- */
+  var CIRC = { c:186, r:116, w:64 }; /* viewBox 372, arc mid-radius, arc thickness */
+  function circPoint(mins, radius){
+    var a = (mins/1440)*Math.PI*2 - Math.PI/2;
+    return [CIRC.c + radius*Math.cos(a), CIRC.c + radius*Math.sin(a)];
+  }
+  function circArcPath(startMins, durMins, radius){
+    var p1 = circPoint(startMins, radius);
+    var p2 = circPoint(startMins + durMins, radius);
+    var large = durMins > 720 ? 1 : 0;
+    return "M"+p1[0].toFixed(2)+" "+p1[1].toFixed(2)+
+      " A"+radius+" "+radius+" 0 "+large+" 1 "+p2[0].toFixed(2)+" "+p2[1].toFixed(2);
+  }
+  function arcTextColor(hex){
+    var n = parseInt(hex.slice(1), 16);
+    var lum = (0.299*((n>>16)&255) + 0.587*((n>>8)&255) + 0.114*(n&255)) / 255;
+    return lum > 0.62 ? "#1d1d1f" : "#ffffff";
+  }
+  function renderDayCircle(segs, now, nowMins){
+    var parts = [];
+    parts.push('<svg viewBox="0 0 372 372" role="img" aria-label="24시간 원형 생활계획표">');
+    /* empty-day track */
+    parts.push('<circle class="day-track" cx="'+CIRC.c+'" cy="'+CIRC.c+'" r="'+CIRC.r+
+      '" stroke-width="'+CIRC.w+'"/>');
+    /* segment arcs */
+    var nowSeg = null;
+    segs.forEach(function(seg, i){
+      var isNow = segmentContains(seg, nowMins);
+      if(isNow && !nowSeg) nowSeg = seg;
+      var color = SCHED_COLORS[i % SCHED_COLORS.length];
+      parts.push('<path class="day-arc'+(isNow ? " now-arc" : "")+'" data-seg="'+esc(String(seg.id))+
+        '" d="'+circArcPath(schedMinutes(seg.start), schedDuration(seg), CIRC.r)+
+        '" stroke="'+color+'" stroke-width="'+(isNow ? CIRC.w+11 : CIRC.w)+'">'+
+        '<title>'+esc(seg.label)+" "+esc(seg.start)+" – "+esc(seg.end)+'</title></path>');
+    });
+    /* hour ticks + numbers every 3 hours */
+    for(var h=0; h<24; h++){
+      var major = h % 3 === 0;
+      var t1 = circPoint(h*60, CIRC.r + CIRC.w/2 + 5);
+      var t2 = circPoint(h*60, CIRC.r + CIRC.w/2 + (major ? 13 : 9));
+      parts.push('<line class="day-tick'+(major ? " major" : "")+'" x1="'+t1[0].toFixed(1)+
+        '" y1="'+t1[1].toFixed(1)+'" x2="'+t2[0].toFixed(1)+'" y2="'+t2[1].toFixed(1)+
+        '" stroke-width="'+(major ? 2.2 : 1.4)+'"/>');
+      if(major){
+        var np = circPoint(h*60, CIRC.r + CIRC.w/2 + 25);
+        parts.push('<text class="day-hour" x="'+np[0].toFixed(1)+'" y="'+np[1].toFixed(1)+'">'+h+'</text>');
+      }
+    }
+    /* labels on arcs wide enough to hold them */
+    segs.forEach(function(seg, i){
+      var dur = schedDuration(seg);
+      if(dur < 100 || seg.label.length > Math.max(4, dur/26)) return;
+      var mid = schedMinutes(seg.start) + dur/2;
+      var lp = circPoint(mid, CIRC.r);
+      var fill = arcTextColor(SCHED_COLORS[i % SCHED_COLORS.length]);
+      if(dur >= 220){
+        parts.push('<text class="day-arc-label" fill="'+fill+'" font-size="16.5" x="'+
+          lp[0].toFixed(1)+'" y="'+(lp[1]-10).toFixed(1)+'">'+esc(seg.label)+'</text>');
+        parts.push('<text class="day-arc-range" fill="'+fill+'" font-size="12" opacity=".88" x="'+
+          lp[0].toFixed(1)+'" y="'+(lp[1]+11).toFixed(1)+'">'+esc(seg.start)+" – "+esc(seg.end)+'</text>');
+      } else {
+        parts.push('<text class="day-arc-label" fill="'+fill+'" font-size="15.5" x="'+
+          lp[0].toFixed(1)+'" y="'+lp[1].toFixed(1)+'">'+esc(seg.label)+'</text>');
+      }
+    });
+    /* now marker: hand from the hole to past the arc, dot on the arc */
+    var nowExact = nowMins + now.getSeconds()/60;
+    var hp1 = circPoint(nowExact, CIRC.r - CIRC.w/2 - 7);
+    var hp2 = circPoint(nowExact, CIRC.r + CIRC.w/2 + 3);
+    var dp = circPoint(nowExact, CIRC.r);
+    parts.push('<line class="now-hand" x1="'+hp1[0].toFixed(1)+'" y1="'+hp1[1].toFixed(1)+
+      '" x2="'+hp2[0].toFixed(1)+'" y2="'+hp2[1].toFixed(1)+'" stroke-width="3"/>');
+    parts.push('<circle class="now-dot" cx="'+dp[0].toFixed(1)+'" cy="'+dp[1].toFixed(1)+'" r="6"/>');
+    parts.push('</svg>');
+    $("dayCircle").innerHTML = parts.join("");
+    /* tapping an arc opens that segment's editor, same as its row */
+    var arcs = $("dayCircle").querySelectorAll(".day-arc");
+    for(var k=0; k<arcs.length; k++){
+      arcs[k].addEventListener("click", function(){
+        var id = this.getAttribute("data-seg");
+        var m = state.members[bucketIdx];
+        for(var j=0; j<m.schedule.length; j++){
+          if(String(m.schedule[j].id) === id){ scheduleEditingId = m.schedule[j].id; break; }
+        }
+        renderSchedule();
+      });
+    }
+    /* centre: current time + current segment */
+    var hh = now.getHours();
+    $("circleNowTime").textContent =
+      (hh < 12 ? "오전 " : "오후 ") + ((hh % 12) || 12) + ":" + pad(now.getMinutes());
+    if(nowSeg){
+      var left = schedMinutes(nowSeg.end) - nowMins;
+      if(left <= 0) left += 1440;
+      $("circleNowLabel").textContent = nowSeg.label;
+      $("circleNowSub").textContent =
+        nowSeg.start + " – " + nowSeg.end + "\n" + formatDuration(left) + " 남음";
+    } else {
+      $("circleNowLabel").textContent = segs.length ? "빈 시간" : "생활계획표";
+      $("circleNowSub").textContent = segs.length
+        ? "지금은 정해진 구간이 없어요"
+        : "구간을 추가해 하루를 채워 보세요";
+    }
+  }
+
   function renderSchedule(){
     var m = state.members[bucketIdx];
     var list = $("scheduleList");
@@ -1343,28 +1475,8 @@
     var now = new Date();
     var nowMins = now.getHours()*60 + now.getMinutes();
 
-    /* 24-hour strip */
-    var bar = $("dayBar");
-    bar.innerHTML = "";
-    $("dayBarWrap").className = segs.length ? "" : "hidden";
-    segs.forEach(function(seg, i){
-      var s = schedMinutes(seg.start), e = schedMinutes(seg.end);
-      var pieces = s<e ? [[s,e]] : [[s,1440],[0,e]];
-      pieces.forEach(function(piece){
-        var el = document.createElement("div");
-        el.className = "day-seg" + (segmentContains(seg, nowMins) ? " now-seg" : "");
-        el.style.left = (piece[0]/1440*100)+"%";
-        el.style.width = ((piece[1]-piece[0])/1440*100)+"%";
-        el.style.background = SCHED_COLORS[i % SCHED_COLORS.length];
-        bar.appendChild(el);
-      });
-    });
-    if(segs.length){
-      var marker = document.createElement("div");
-      marker.id = "nowMarker";
-      marker.style.left = ((nowMins + now.getSeconds()/60)/1440*100)+"%";
-      bar.appendChild(marker);
-    }
+    /* 24-hour circular chart */
+    renderDayCircle(segs, now, nowMins);
 
     /* rows */
     list.innerHTML = "";
