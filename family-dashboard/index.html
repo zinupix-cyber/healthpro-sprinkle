@@ -342,13 +342,14 @@
   #bucketMicBtn{right:18px; bottom:25px; z-index:3;}
 
   /* ---------- sleep mode : Numerals-style analog face ----------
-     Black background; giant green numerals (12/3/6/9) so they stay
-     visible on black, thick white hour/minute hands, a thin second
-     hand, and weekday + date in the bottom-left corner — after the
-     Apple Watch Numerals face, inverted for the night. System font
-     only (SF Pro on iPad/iPhone, no webfont), so the numerals always
-     render, including on iPad Air 2 / iOS 15 Safari. Tap to peek at
-     the dashboard; it fades back alone. */
+     Black background; giant grey numerals (12/3/6/9) dimmed for the
+     night, white hour/minute hands of one equal weight with rounded
+     ends (only their lengths differ), a thin second hand, and weekday
+     + date in the bottom-left corner — after the Apple Watch Numerals
+     face, inverted for the night. System font only (SF Pro on
+     iPad/iPhone, no webfont), so the numerals always render,
+     including on iPad Air 2 / iOS 15 Safari. Tap to peek at the
+     dashboard; it fades back alone. */
   #sleepOverlay{position:fixed; top:0; left:0; right:0; bottom:0; background:#000; z-index:90;
     display:flex; align-items:center; justify-content:center; overflow:hidden;
     opacity:0; transition:opacity .9s ease; cursor:pointer;}
@@ -357,13 +358,13 @@
   #sleepClockWrap{position:relative; line-height:0; transition:transform 9s ease-in-out;}
   #sleepFace{display:block; width:98vmin; height:98vmin;}
   .sleep-num{font-family:-apple-system,"SF Pro Display","Helvetica Neue","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-    font-size:540px; font-weight:500; letter-spacing:-.045em; fill:#57a773;}
+    font-size:540px; font-weight:500; letter-spacing:-.045em; fill:#6c6c70;}
   #sleepDate{font-family:-apple-system,"SF Pro Display","Helvetica Neue","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-    font-size:46px; font-weight:700; letter-spacing:.04em; fill:#57a773;}
-  #sleepHourHand,#sleepMinuteHand{stroke:#fff; stroke-linecap:round;}
-  #sleepHourHand{stroke-width:36;}
-  #sleepMinuteHand{stroke-width:30;}
-  #sleepSecondHand{stroke:rgba(255,255,255,.82); stroke-width:5; stroke-linecap:round;}
+    font-size:46px; font-weight:700; letter-spacing:.04em; fill:#8e8e93;}
+  /* hour and minute hands share one weight and rounded caps, like the
+     reference face; length alone tells them apart */
+  #sleepHourHand,#sleepMinuteHand{stroke:#fff; stroke-width:33; stroke-linecap:round;}
+  #sleepSecondHand{stroke:rgba(255,255,255,.78); stroke-width:5; stroke-linecap:round;}
   /* entrance: the face settles in with a soft scale */
   #sleepOverlay.on #sleepFace{animation:sleep-in 1.15s cubic-bezier(.22,1,.36,1) both;}
   @keyframes sleep-in{from{opacity:0; transform:scale(.965);}to{opacity:1; transform:scale(1);}}
@@ -626,11 +627,11 @@
       <text class="sleep-num" x="500" y="962" text-anchor="middle">6</text>
       <text class="sleep-num" x="182" y="692" text-anchor="middle">9</text>
       <text id="sleepDate" x="52" y="938"></text>
-      <line id="sleepHourHand" x1="500" y1="500" x2="500" y2="252"/>
-      <line id="sleepMinuteHand" x1="500" y1="500" x2="500" y2="128"/>
+      <line id="sleepHourHand" x1="500" y1="532" x2="500" y2="258"/>
+      <line id="sleepMinuteHand" x1="500" y1="532" x2="500" y2="124"/>
       <line id="sleepSecondHand" x1="500" y1="592" x2="500" y2="86"/>
-      <circle cx="500" cy="500" r="21" fill="#000" stroke="#fff" stroke-width="7"/>
-      <circle cx="500" cy="500" r="6" fill="#57a773"/>
+      <circle cx="500" cy="500" r="20" fill="#000" stroke="#fff" stroke-width="6.5"/>
+      <circle cx="500" cy="500" r="6" fill="#aeaeb2"/>
     </svg>
   </div>
 </div>
